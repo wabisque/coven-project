@@ -1,0 +1,43 @@
+{
+  "name": "@ighx/hex-project",
+  "version": "0.0.0",
+  "description": "The basic project template for employing the Hex framework",
+  "type": "module",
+  "main": "index.js",
+  "imports": {
+    "#~/*": "./*",
+    "#app/*": "./app/*",
+    "#bootstrap/*": "./bootstrap/*",
+    "#config/*": "./config/*",
+    "#providers/*": "./app/providers/*",
+    "#routes/*": "./routes/*"
+  },
+  "scripts": {
+    "start": "node ."
+  },
+  "engines": {
+    "node": ">=25.6.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/innova-ghx/hex-project.git"
+  },
+  "keywords": [
+    "hex",
+    "project",
+    "web",
+    "client",
+    "application",
+    "app",
+    "frontend"
+  ],
+  "author": "Innova GHX",
+  "license": "UNLICENSED",
+  "bugs": {
+    "url": "https://github.com/innova-ghx/hex-project/issues"
+  },
+  "homepage": "https://github.com/innova-ghx/hex-project#readme",
+  "dependencies": {
+    "@ighx/hex": "file:/Users/wabisque/Documents/GitHub/innova-ghx/hex-framework"
+  }
+}
