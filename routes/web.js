@@ -1,3 +1,5 @@
 import { RouteFacade as Route } from '@ighx/hex';
 
-Route.get('/greetings/{name}', request => ({ message: `Hello ${request.params.get('name')}!` })).build();
+import TestController from '#controllers/TestController.js';
+
+Route.get('/greetings/{name}', [TestController, 'test']).build();

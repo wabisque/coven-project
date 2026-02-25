@@ -9,6 +9,7 @@
     "#app/*": "./app/*",
     "#bootstrap/*": "./bootstrap/*",
     "#config/*": "./config/*",
+    "#controllers/*": "./app/controllers/*",
     "#providers/*": "./app/providers/*",
     "#routes/*": "./routes/*"
   },
