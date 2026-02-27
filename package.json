@@ -14,7 +14,8 @@
     "#routes/*": "./routes/*"
   },
   "scripts": {
-    "start": "node ."
+    "start": "node .",
+    "dev": "node --watch-path . ."
   },
   "engines": {
     "node": ">=25.6.0"

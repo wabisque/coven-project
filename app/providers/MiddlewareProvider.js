@@ -1,4 +1,4 @@
-import { MiddlewareHandler, Provider } from '@ighx/hex';
+import { MiddlewareHandler, ParsesJsonBodyMiddleware, ParsesQueryMiddleware, Provider } from '@ighx/hex';
 
 export default class MiddlewareProvider extends Provider {
   /**
@@ -8,7 +8,10 @@ export default class MiddlewareProvider extends Provider {
   async boot() {
     const middlewareHandler = this._app.make(MiddlewareHandler);
 
-    // Register middleware here...
+    middlewareHandler.use(
+      ParsesQueryMiddleware,
+      ParsesJsonBodyMiddleware,
+    );
   }
 
   /**

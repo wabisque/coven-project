@@ -10,6 +10,10 @@ export default class TestController extends Controller {
    * @returns {*}
    */
   test(request) {
-    return { message: `Hello ${request.params.get('name')}!` };
+    return {
+      message: `Hello ${request.get('name')}!`,
+      query: request.query.all,
+      input: request.input.all,
+    };
   }
 }
