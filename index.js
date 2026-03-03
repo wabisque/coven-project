@@ -30,7 +30,7 @@ new HttpServer(app).listen(port, () => {
   console.log('\x1b[32m✓\x1b[0m Server running');
   console.log('\x1b[36m%s\x1b[0m', `  → Local:   http://localhost:${port}`);
 
-  if (!!ipAddress)
+  if (ipAddress)
     console.log('\x1b[36m%s\x1b[0m', `  → Network: http://${ipAddress}:${port}`);
 
   console.log();
