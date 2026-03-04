@@ -15,7 +15,7 @@ export default class RouteProvider extends Provider {
    * @returns {void}
    */
   register() {
-    this._app.singleton(Router, app => new Router(app));
+    this._app.singleton(Router, app => new Router);
   }
 }
 
