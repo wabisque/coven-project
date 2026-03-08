@@ -12,7 +12,6 @@ Error.stackTraceLimit = 50;
 
 const port = env('APP_PORT', 7777);
 const mode = env('NODE_ENV', 'local');
-const restarted = env('RESTARTED') === 'true';
 
 new HttpServer(app).listen(port, () => {
   let ipAddress;

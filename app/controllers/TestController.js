@@ -2,7 +2,7 @@
  * @import { Request } from '@ighx/hex';
  */
 
-import Controller from './Controller.js';
+import Controller from '#app/controllers/Controller.js';
 
 export default class TestController extends Controller {
   /**
@@ -12,8 +12,8 @@ export default class TestController extends Controller {
   test(request) {
     return {
       message: `Hello ${request.get('name')}!`,
-      query: request.query.all,
-      input: request.input.all,
+      query: request.query.all(),
+      input: request.input.all(),
     };
   }
 }
