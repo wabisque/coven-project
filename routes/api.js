@@ -1,3 +1,5 @@
 import { RouteFacade as Route } from '@ighx/hex';
 
-// Register API routes...
+export default function routes() {
+  // Register API routes...
+}

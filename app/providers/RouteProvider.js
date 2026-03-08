@@ -1,13 +1,16 @@
 import { Provider, RouteFacade as Route, Router } from '@ighx/hex';
 
+import api from '#routes/api.js';
+import web from '#routes/web.js';
+
 export default class RouteProvider extends Provider {
   /**
    * @override
    * @returns {Promise<void>}
    */
   async boot() {
-    await Route.group({}, import.meta.resolve('#routes/web.js'));
-    await Route.prefix('api').group(import.meta.resolve('#routes/api.js'));
+    Route.group({}, web);
+    Route.prefix('api').group(api);
   }
 
   /**
