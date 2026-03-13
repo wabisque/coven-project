@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title.toLocaleUpperCase() }}</title>
+</head>
+
+<body>
+  {{-- This is a comment --}}
+  <h1>{{ message }}</h1>
+
+  <p>{{ a = 1 + 3 }}</p>
+
+  <p>{{ '<img src="" onerror="console.log()">' }}</p>
+
+  <p>{!! '<img src="" onerror="console.log()">' !!}</p>
+  @@
+
+  <p>@{!! $escape('<img src="" onerror="console.log()">') !!}</p>
+  
+  @if (a > 15)
+    Hello world! If statement here!
+
+    @if(true)
+    Hello world! Inner If statement here!
+    @endif
+  @elseif (a > 3)
+    Hello world! Elseif sub-statement here!
+
+    @if(true)
+    Hello world! Inner If statement in elseif here!
+    @endif
+  @else
+    Hello world! Else sub-statement here!
+  @endif
+
+  @for:main(let i = 1; i <= 10; i++)
+
+    Iteration {{i}}
+
+    @for(let j = 1; j <= 10; j++)
+      Inner {{j}} 
+      @if(i > 5 && i == j)
+
+        @break(main)
+      @endif
+    @endfor
+  @endfor
+</body>
+
+</html>

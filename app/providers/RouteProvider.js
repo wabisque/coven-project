@@ -1,7 +1,7 @@
-import { Provider, RouteFacade as Route, Router } from '@ighx/hex';
+import { Provider, RouteFacade as Route, Router } from "@ighx/hex";
 
-import api from '#routes/api.js';
-import web from '#routes/web.js';
+import api from "#routes/api.js";
+import web from "#routes/web.js";
 
 export default class RouteProvider extends Provider {
   /**
@@ -10,7 +10,7 @@ export default class RouteProvider extends Provider {
    */
   async boot() {
     Route.group({}, web);
-    Route.prefix('api').group(api);
+    Route.prefix("api").group(api);
   }
 
   /**
@@ -18,7 +18,6 @@ export default class RouteProvider extends Provider {
    * @returns {void}
    */
   register() {
-    this._app.singleton(Router, app => new Router);
+    this._app.singleton(Router, (app) => new Router());
   }
 }
-

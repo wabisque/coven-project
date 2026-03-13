@@ -1,4 +1,11 @@
-import { ConvertsStringsToNullMiddleware, MiddlewareHandler, ParsesJsonBodyMiddleware, ParsesQueryMiddleware, Provider, TrimsStringsMiddleware } from '@ighx/hex';
+import {
+  ConvertsStringsToNullMiddleware,
+  MiddlewareHandler,
+  ParsesJsonBodyMiddleware,
+  ParsesQueryMiddleware,
+  Provider,
+  TrimsStringsMiddleware,
+} from "@ighx/hex";
 
 export default class MiddlewareProvider extends Provider {
   /**

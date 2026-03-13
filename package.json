@@ -7,13 +7,16 @@
   "imports": {
     "#~/*": "./*",
     "#app/*": "./app/*",
+    "#controllers/*": "./app/controllers/*",
+    "#providers/*": "./app/providers/*",
     "#bootstrap/*": "./bootstrap/*",
     "#config/*": "./config/*",
     "#routes/*": "./routes/*"
   },
   "scripts": {
     "start": "node .",
-    "dev": "node --watch-path . ."
+    "dev": "node --watch-path . .",
+    "format": "npx prettier --write \"**/*.js\""
   },
   "engines": {
     "node": ">=25.6.0"
