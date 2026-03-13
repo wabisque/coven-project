@@ -6,11 +6,11 @@ import {
   ConfigurationProvider,
   EnvironmentProvider,
   ViewProvider,
-} from "@ighx/hex";
+} from '@ighx/hex';
 
-import ApplicationProvider from "#app/providers/ApplicationProvider.js";
-import MiddlewareProvider from "#app/providers/MiddlewareProvider.js";
-import RouteProvider from "#app/providers/RouteProvider.js";
+import ApplicationProvider from '#app/providers/ApplicationProvider.js';
+import MiddlewareProvider from '#app/providers/MiddlewareProvider.js';
+import RouteProvider from '#app/providers/RouteProvider.js';
 
 /** @type {[typeof Provider, ...typeof Provider[]]} */
 export default [

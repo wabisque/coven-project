@@ -15,8 +15,7 @@
   },
   "scripts": {
     "start": "node .",
-    "dev": "node --watch-path . .",
-    "format": "npx prettier --write \"**/*.js\""
+    "dev": "node --watch-path . ."
   },
   "engines": {
     "node": ">=25.6.0"

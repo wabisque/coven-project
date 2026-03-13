@@ -5,7 +5,7 @@ import {
   ParsesQueryMiddleware,
   Provider,
   TrimsStringsMiddleware,
-} from "@ighx/hex";
+} from '@ighx/hex';
 
 export default class MiddlewareProvider extends Provider {
   /**

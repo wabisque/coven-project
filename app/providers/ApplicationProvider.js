@@ -1,4 +1,4 @@
-import { Provider } from "@ighx/hex";
+import { Provider } from '@ighx/hex';
 
 export default class ApplicationProvider extends Provider {
   /**
