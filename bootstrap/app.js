@@ -6,7 +6,7 @@ const app = new Application(import.meta.resolve('..'));
 
 app.register(...providers);
 
-app.singleton(ErrorHandler);
+app.singleton(ErrorHandler, app => new ErrorHandler(app));
 
 await app.boot();
 

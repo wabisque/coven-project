@@ -14,8 +14,8 @@
     "#routes/*": "./routes/*"
   },
   "scripts": {
-    "start": "node .",
-    "dev": "node --watch-path . ."
+    "start": "node . --async-stack-traces",
+    "dev": "node --watch-path . . --async-stack-traces"
   },
   "engines": {
     "node": ">=25.6.0"

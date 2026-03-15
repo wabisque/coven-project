@@ -1,5 +1,6 @@
 import {
   ConvertsStringsToNullMiddleware,
+  MarksAsApiMiddleware,
   MiddlewareHandler,
   ParsesJsonBodyMiddleware,
   ParsesQueryMiddleware,
@@ -21,6 +22,8 @@ export default class MiddlewareProvider extends Provider {
       TrimsStringsMiddleware,
       ConvertsStringsToNullMiddleware,
     );
+
+    middlewareHandler.group('api', MarksAsApiMiddleware);
   }
 
   /**
