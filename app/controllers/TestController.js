@@ -3,7 +3,6 @@
  */
 
 import { view } from '@ighx/hex';
-
 import Controller from '#controllers/Controller.js';
 
 export default class TestController extends Controller {
@@ -14,20 +13,20 @@ export default class TestController extends Controller {
   greet(request) {
     return {
       message: `Hello ${request.get('name')}!`,
-      query: request.query.all(),
-      input: request.input.all(),
+      query: request.query.all,
+      input: request.input.all,
     };
   }
 
   /**
    * @param {Request} request
-   * @returns {Promise<*>}
+   * @returns {*}
    */
-  async view(request) {
-    return await view('test', {
+  view(request) {
+    return view('test', {
       title: 'My Test View',
       message: 'This is a test!',
-      ...request.all(),
+      ...request.all,
     });
   }
 }

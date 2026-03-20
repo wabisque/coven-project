@@ -1,12 +1,4 @@
-import {
-  ConvertsStringsToNullMiddleware,
-  MarksAsApiMiddleware,
-  MiddlewareHandler,
-  ParsesJsonBodyMiddleware,
-  ParsesQueryMiddleware,
-  Provider,
-  TrimsStringsMiddleware,
-} from '@ighx/hex';
+import { ConvertsStringsToNullMiddleware, MiddlewareHandler, ParsesJsonBodyMiddleware, ParsesQueryMiddleware, Provider, TrimsStringsMiddleware } from '@ighx/hex';
 
 export default class MiddlewareProvider extends Provider {
   /**
@@ -22,8 +14,6 @@ export default class MiddlewareProvider extends Provider {
       TrimsStringsMiddleware,
       ConvertsStringsToNullMiddleware,
     );
-
-    middlewareHandler.group('api', MarksAsApiMiddleware);
   }
 
   /**

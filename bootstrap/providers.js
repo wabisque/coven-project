@@ -2,17 +2,12 @@
  * @import { Provider } from '@ighx/hex';
  */
 
-import {
-  ConfigurationProvider,
-  EnvironmentProvider,
-  ViewProvider,
-} from '@ighx/hex';
-
+import { ConfigurationProvider, EnvironmentProvider, ViewProvider } from '@ighx/hex';
 import ApplicationProvider from '#app/providers/ApplicationProvider.js';
 import MiddlewareProvider from '#app/providers/MiddlewareProvider.js';
 import RouteProvider from '#app/providers/RouteProvider.js';
 
-/** @type {[typeof Provider, ...typeof Provider[]]} */
+/** @type {typeof Provider[]} */
 export default [
   ApplicationProvider,
   EnvironmentProvider,

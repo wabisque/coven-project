@@ -1,5 +1,4 @@
 import { RouteFacade } from '@ighx/hex';
-
 import TestController from '#app/controllers/TestController.js';
 
 export default function routes() {

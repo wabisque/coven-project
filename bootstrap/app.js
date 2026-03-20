@@ -1,6 +1,5 @@
 import { Application, ErrorHandler } from '@ighx/hex';
-
-import providers from './providers.js';
+import providers from '#bootstrap/providers.js';
 
 const app = new Application(import.meta.resolve('..'));
 
