@@ -2,19 +2,18 @@
  * @import { Request } from '@ighx/hex';
  */
 
-import { view } from '@ighx/hex';
+import { request, view } from '@ighx/hex';
 import Controller from '#controllers/Controller.js';
 
 export default class TestController extends Controller {
   /**
-   * @param {Request} request
    * @returns {*}
    */
-  greet(request) {
+  greet() {
     return {
-      message: `Hello ${request.get('name')}!`,
-      query: request.query.all,
-      input: request.input.all,
+      message: `Hello ${request().get('name')}!`,
+      query: request().query.all,
+      input: request().input.all,
     };
   }
 
