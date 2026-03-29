@@ -23,9 +23,11 @@ export default class TestController extends Controller {
    */
   view(request) {
     return view('test', {
-      title: 'My Test View',
-      message: 'This is a test!',
-      ...request.all,
+      data: {
+        title: 'My Test View',
+        message: 'This is a test!',
+        ...request.all,
+      },
     });
   }
 }

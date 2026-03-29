@@ -1,0 +1,6 @@
+<p>The title is: {{ title }}</p>
+
+<q>
+  I'm sure this is supposed to be a partial.<br>
+  Here's you're code: {{ code }}
+</q>

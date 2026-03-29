@@ -18,6 +18,8 @@
     @@
 
     <p>@{!! $escape('<img src="" onerror="console.log()">') !!}</p>
+
+    @include('partials.partial', { data: { code: 346251 } })
     
     @if (a > 15)
       Hello world! If statement here!
