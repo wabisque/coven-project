@@ -1,53 +1,48 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ title.toLocaleUpperCase() }}</title>
-  </head>
+@extends('layouts.base')
 
-  <body>
-    {{-- This is a comment --}}
-    <h1>{{ message }}</h1>
+@section('title', title)
 
-    <p>{{ a = 1 + 3 }}</p>
+@section('content')
+  {{-- This is a comment --}}
+  <h1>{{ message }}</h1>
 
-    <p>{{ '<img src="" onerror="console.log()">' }}</p>
+  <p>{{ a = 1 + 3 }}</p>
 
-    <p>{!! '<img src="" onerror="console.log()">' !!}</p>
-    @@
+  <p>{{ '<img src="" onerror="console.log()">' }}</p>
 
-    <p>@{!! $escape('<img src="" onerror="console.log()">') !!}</p>
+  <p>{!! '<img src="" onerror="console.log()">' !!}</p>
+  @@
 
-    @include('partials.partial', { data: { code: 346251 } })
-    
-    @if (a > 15)
-      Hello world! If statement here!
+  <p>@{!! $escape('<img src="" onerror="console.log()">') !!}</p>
 
-      @if(true)
-      Hello world! Inner If statement here!
-      @endif
-    @elseif (a > 3)
-      Hello world! Elseif sub-statement here!
+  @include('partials.partial', { data: { code: 346251 } })
 
-      @if(true)
-      Hello world! Inner If statement in elseif here!
-      @endif
-    @else
-      Hello world! Else sub-statement here!
+  @if (a > 15)
+    Hello world! If statement here!
+
+    @if(true)
+    Hello world! Inner If statement here!
     @endif
+  @elseif (a > 3)
+    Hello world! Elseif sub-statement here!
 
-    @for:main(let i = 1; i <= 10; i++)
+    @if(true)
+    Hello world! Inner If statement in elseif here!
+    @endif
+  @else
+    Hello world! Else sub-statement here!
+  @endif
 
-      Iteration {{i}}
+  @for:main(let i = 1; i <= 10; i++)
 
-      @for(let j = 1; j <= 10; j++)
-        Inner {{j}} 
-        @if(i > 5 && i == j)
+    Iteration {{i}}
 
-          @break(main)
-        @endif
-      @endfor
+    @for(let j = 1; j <= 10; j++)
+      Inner {{j}} 
+      @if(i > 5 && i == j)
+
+        @break(main)
+      @endif
     @endfor
-  </body>
-</html>
+  @endfor
+@endsection
