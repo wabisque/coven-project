@@ -1,8 +1,26 @@
 @extends('layouts.base')
 
+@append('styles')
+  <style>
+  #append {
+    color: rebeccapurple;
+  }
+  </style>
+@endappend
+
+@prepend('styles')
+  <style>
+  #prepend {
+    color: blanchedalmond;
+  }
+  </style>
+@endprepend
+
 @section('title', title)
 
 @section('content')
+  @parent
+
   {{-- This is a comment --}}
   <h1>{{ message }}</h1>
 

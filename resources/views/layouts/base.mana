@@ -4,9 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'My Document')</title>
+
+    @stack('styles')
   </head>
 
   <body>
     @yield('content')
   </body>
 </html>
+
+@section('content')
+  <p>Look at your face.</p>
+@endsection
