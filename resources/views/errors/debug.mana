@@ -7,6 +7,6 @@
     <title>Error</title>
   </head>
   <body>
-    
+    {{ error.toString() }}
   </body>
 </html>

@@ -1,4 +1,4 @@
-import { ConvertsStringsToNullMiddleware, MiddlewareHandler, ParsesJsonBodyMiddleware, ParsesQueryMiddleware, Provider, TrimsStringsMiddleware } from '@ighx/hex';
+import { ConvertsStringsToNullMiddleware, HandlesStaticFilesMiddleware, MiddlewareHandler, ParsesJsonBodyMiddleware, ParsesQueryMiddleware, Provider, TrimsStringsMiddleware } from '@ighx/hex';
 
 export default class MiddlewareProvider extends Provider {
   /**
@@ -9,6 +9,8 @@ export default class MiddlewareProvider extends Provider {
     const middlewareHandler = this._app.make(MiddlewareHandler);
 
     middlewareHandler.use(
+      HandlesStaticFilesMiddleware,
+
       ParsesQueryMiddleware,
       ParsesJsonBodyMiddleware,
       TrimsStringsMiddleware,
