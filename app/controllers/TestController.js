@@ -12,6 +12,8 @@ export default class TestController extends Controller {
   greet() {
     return {
       message: `Hello ${request().get('name')}!`,
+      path: request().path,
+      search: request().search,
       query: request().query.all,
       input: request().input.all,
     };
