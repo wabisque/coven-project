@@ -1,12 +1,1178 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    <title>Error</title>
-  </head>
-  <body>
-    {{ error.toString() }}
-  </body>
+<html lang="en" data-theme="system">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>{{ config('app.name') }} — {{ error.name }}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      color: inherit;
+      margin: 0;
+      padding: 0;
+      position: relative;
+    }
+
+    :root {
+      --logo-1: #413B28;
+      --logo-2: #524B33;
+      --logo-3: #62593C;
+      --logo-4: #C2A857;
+      --logo-5: #967E36;
+      --gold: #C2A857;
+      --gold-b: #C99A12;
+      --gold-d: #62593C;
+      --gold-s: #15130e;
+      --gold-r: #62593C;
+      --bg: #0C0C0A;
+      --bg2: #111109;
+      --bg3: #191710;
+      --sf: #171714;
+      --sf2: #1F1F1A;
+      --bo: #2A2A22;
+      --bo2: #363628;
+      --tx: #E8E6DC;
+      --txm: #7A7860;
+      --txd: #4A4A38;
+      --red: #C0392B;
+      --red-d: #3D1410;
+      --red-b: #7A2010;
+      --red-t: #FF6B5B;
+      --lc: white;
+      --scan: rgba(0, 0, 0, .07);
+      --tok-tag: #81A8C9;
+      --tok-attr: #A8C97A;
+      --tok-str: #7DAF7A;
+      --tok-kw: #C89A2A;
+      --tok-cm: #4A4A38;
+      --tok-pu: #7A7860;
+      --tok-md: #C89A2A;
+      --tok-me: #7DAF7A;
+      --tok-mr: #FF9A6B;
+      --mono: 'IBM Plex Mono', monospace;
+      --sans: 'DM Sans', sans-serif;
+    }
+
+    @media(prefers-color-scheme:light) {
+      :root:not([data-theme=dark]):not([data-theme=light]) {
+        --logo-1: #C2A857;
+        --logo-2: #BB9E44;
+        --logo-3: #A88E3D;
+        --logo-4: #413B28;
+        --logo-5: #6F6444;
+        --gold: #8A6A08;
+        --gold-b: #6B5206;
+        --gold-d: #B8920F;
+        --gold-s: #f5f5ed;
+        --gold-r: #E8C84A;
+        --bg: #F5F4F0;
+        --bg2: #EEEDE8;
+        --bg3: #E6E5DF;
+        --sf: #FAFAF7;
+        --sf2: #F0EFE9;
+        --bo: #DDDCD4;
+        --bo2: #CCCBB8;
+        --tx: #1A1A14;
+        --txm: #5A5A44;
+        --txd: #9A9A80;
+        --red: #C0392B;
+        --red-d: #FDECEA;
+        --red-b: #F0B0A8;
+        --red-t: #B02A1E;
+        --lc: black;
+        --scan: transparent;
+        --tok-tag: #2056A0;
+        --tok-attr: #2E6E2E;
+        --tok-str: #2E6E2E;
+        --tok-kw: #7A5C00;
+        --tok-cm: #9A9A80;
+        --tok-pu: #9A9A80;
+        --tok-md: #7A5C00;
+        --tok-me: #2E6E2E;
+        --tok-mr: #A03000
+      }
+    }
+
+    [data-theme=light] {
+      --logo-1: #C2A857;
+      --logo-2: #BB9E44;
+      --logo-3: #A88E3D;
+      --logo-4: #413B28;
+      --logo-5: #6F6444;
+      --gold: #8A6A08;
+      --gold-b: #6B5206;
+      --gold-d: #B8920F;
+      --gold-s: #FDF6E0;
+      --gold-r: #E8C84A;
+      --bg: #F5F4F0;
+      --bg2: #EEEDE8;
+      --bg3: #E6E5DF;
+      --sf: #FAFAF7;
+      --sf2: #F0EFE9;
+      --bo: #DDDCD4;
+      --bo2: #CCCBB8;
+      --tx: #1A1A14;
+      --txm: #5A5A44;
+      --txd: #9A9A80;
+      --red: #C0392B;
+      --red-d: #FDECEA;
+      --red-b: #F0B0A8;
+      --red-t: #B02A1E;
+      --lc: black;
+      --scan: transparent;
+      --tok-tag: #2056A0;
+      --tok-attr: #2E6E2E;
+      --tok-str: #2E6E2E;
+      --tok-kw: #7A5C00;
+      --tok-cm: #9A9A80;
+      --tok-pu: #9A9A80;
+      --tok-md: #7A5C00;
+      --tok-me: #2E6E2E;
+      --tok-mr: #A03000
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      background-image: repeating-linear-gradient(0deg, transparent, transparent 0.15rem, var(--scan) 0.15rem, var(--scan) 0.285rem)
+    }
+
+    html,
+    body {
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--tx);
+      font-family: var(--sans);
+      font-size: min(14px, 100vi * 14 / 360);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased
+    }
+
+    .page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto
+    }
+
+    /* ── Header ── */
+    header {
+      border-bottom: calc(1rem / 14) solid var(--bo);
+      padding: 0 2.85rem;
+      height: 4.25rem;
+      background-color: var(--bg2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none
+    }
+
+    .logo svg {
+      height: 2rem;
+      width: auto
+    }
+
+    .logo-name {
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: var(--tx);
+      letter-spacing: -0.05em;
+    }
+
+    .logo-name span {
+      color: var(--gold)
+    }
+
+    .hdr-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap
+    }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: calc(1rem / 14) solid var(--gold-d);
+      background-color: var(--gold-s);
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.15rem
+    }
+
+    .ts {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--txd)
+    }
+
+    .theme-toggle {
+      display: flex;
+      border: calc(1rem / 14) solid var(--bo2);
+      border-radius: 0.285rem;
+      overflow: hidden;
+      background-color: var(--sf)
+    }
+
+    .tbtn {
+      width: 2.15rem;
+      height: 1.85rem;
+      border: none;
+      background-color: transparent;
+      color: var(--txd);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color .15s, color .15s;
+      border-right: calc(1rem / 14) solid var(--bo)
+    }
+
+    .tbtn:last-child {
+      border-right: none
+    }
+
+    .tbtn:hover {
+      background-color: var(--sf2);
+      color: var(--txm)
+    }
+
+    .tbtn.active {
+      background-color: var(--gold-s);
+      color: var(--gold)
+    }
+
+    .tbtn svg {
+      width: 0.9rem;
+      height: 0.9rem
+    }
+
+    /* ── Main ── */
+    main {
+      padding: 2.85rem;
+      max-width: 92rem;
+      width: 100%;
+      margin: 0 auto
+    }
+
+    /* Error identity */
+    .err-id {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .err-glyph {
+      width: 3.15rem;
+      height: 3.15rem;
+      flex-shrink: 0;
+      margin-top: 0.15rem
+    }
+
+    .err-glyph svg {
+      width: 100%;
+      height: 100%
+    }
+
+    .err-type {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: .12em;
+      color: var(--gold);
+      margin-bottom: 0.35rem;
+    }
+
+    .err-msg {
+      font-size: 1.75rem;
+      font-weight: 500;
+      color: var(--tx);
+      line-height: 1.3;
+      letter-spacing: -.01em;
+      overflow-wrap: anywhere;
+      hyphens: auto;
+    }
+
+    .err-loc {
+      margin-top: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap
+    }
+
+    .err-loc .lf {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--txm);
+      overflow-wrap: anywhere;
+    }
+
+    .err-loc .sep {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--txd)
+    }
+
+    .err-loc .lp {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--gold)
+    }
+
+    .gold-rule {
+      height: calc(1rem / 14);
+      background-image: linear-gradient(90deg, var(--gold-r) 0%, transparent 60%);
+      margin-bottom: 2.5rem;
+    }
+
+    /* Actions bar */
+    .actions-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 2.35rem;
+      flex-wrap: wrap
+    }
+
+    .btn {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: .05em;
+      padding: 0.5rem 1rem;
+      border-radius: 0.25rem;
+      cursor: pointer;
+      transition: background-color .15s, color .15s, border-color .15s;
+      border: calc(1rem / 14) solid var(--bo2);
+      background-color: var(--sf);
+      color: var(--txm);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn:hover {
+      background-color: var(--sf2);
+      color: var(--tx);
+      border-color: var(--txd)
+    }
+
+    .btn.primary {
+      background-color: var(--gold);
+      color: var(--bg);
+      border-color: var(--gold)
+    }
+
+    .btn.primary:hover {
+      background-color: var(--gold-b);
+      border-color: var(--gold-b)
+    }
+
+    .btn.copied {
+      background-color: var(--gold-s);
+      color: var(--gold);
+      border-color: var(--gold-d)
+    }
+
+    .btn svg {
+      width: 0.85rem;
+      height: 0.85rem;
+      flex-shrink: 0
+    }
+
+    /* Section label */
+    .sec-lbl {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--txd);
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem
+    }
+
+    .sec-lbl::after {
+      content: '';
+      flex: 1;
+      height: calc(1rem / 14);
+      background-color: var(--bo)
+    }
+
+    .section {
+      margin-bottom: 2.5rem;
+    }
+
+    /* ── Stack trace side-by-side ── */
+    .stack-trace {
+      border: calc(1rem / 14) solid var(--bo);
+      border-radius: 0.285rem;
+      overflow: hidden;
+      background-color: var(--sf);
+      display: grid;
+      grid-template-columns: 1fr 21.5rem;
+    }
+
+    .st-preview {
+      border-right: calc(1rem / 14) solid var(--bo);
+      min-width: 0
+    }
+
+    .st-phdr {
+      padding: 0.65rem 1.125rem;
+      background-color: var(--bg3);
+      border-bottom: calc(1rem / 14) solid var(--bo);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      min-height: 2.625rem
+    }
+
+    .st-file {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--txm);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0
+    }
+
+    .st-file strong {
+      color: var(--tx);
+      font-weight: 500
+    }
+
+    .st-lang {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--txd);
+      flex-shrink: 0
+    }
+
+    .st-pbody {
+      overflow-x: auto
+    }
+
+    .no-src {
+      padding: 2.5rem 1.5rem;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--txd);
+      text-align: center
+    }
+
+    .code-lines {
+      display: table;
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .code-line {
+      display: table-row
+    }
+
+    .code-line:first-child .ln,
+    .code-line:first-child .lc {
+      padding-top: 1rem
+    }
+
+    .code-line:last-child .ln,
+    .code-line:last-child .lc {
+      padding-bottom: 1rem
+    }
+
+    .code-line.el {
+      background-color: var(--red-d);
+    }
+
+    .ln {
+      background-color: var(--bg3);
+      display: table-cell;
+      padding: 0.15rem 1rem 0.15rem 1.25rem;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--txd);
+      text-align: right;
+      user-select: none;
+      white-space: nowrap;
+      vertical-align: top;
+      width: 1%;
+      position: sticky;
+      left: 0;
+      z-index: 1;
+
+      &::after {
+        background-color: var(--bo);
+        content: '';
+        height: 100%;
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: calc(1rem / 14);
+      }
+    }
+
+    .code-line.el .ln {
+      color: var(--red-t);
+      background-color: var(--red-d);
+
+      &::after {
+        background-color: var(--red-b);
+      }
+    }
+
+    .lc {
+      display: table-cell;
+      padding: 0.15rem 1.25rem;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      line-height: 1.7;
+      white-space: pre;
+      vertical-align: top
+    }
+
+    .cr {
+      display: block;
+      color: var(--red-t);
+      padding-bottom: 0.25rem;
+    }
+
+    .st-list {
+      overflow-y: auto;
+      height: 32.5rem;
+      scrollbar-width: thin;
+    }
+
+    .st-list::-webkit-scrollbar-thumb {
+      background-color: var(--bo2);
+      border-radius: 0.15rem
+    }
+
+    .st-entry {
+      display: grid;
+      grid-template-columns: 1.85rem 1fr;
+      grid-template-rows: auto auto;
+      column-gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-bottom: calc(1rem / 14) solid var(--bo);
+      cursor: pointer;
+      transition: background-color .1s
+    }
+
+    .st-entry:last-child {
+      border-bottom: none
+    }
+
+    .st-entry:hover {
+      background-color: var(--sf2)
+    }
+
+    .st-entry.active {
+      background-color: var(--gold-s);
+      border-left: 0.15rem solid var(--gold);
+      padding-left: 0.85rem
+    }
+
+    .st-entry.active:hover {
+      background-color: var(--gold-s)
+    }
+
+    .st-entry.dim {
+      cursor: default
+    }
+
+    .st-entry.dim:hover {
+      background-color: transparent
+    }
+
+    .st-n {
+      grid-row: 1/3;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--txd);
+      text-align: right;
+      padding-top: 0.25rem
+    }
+
+    .st-entry.active .st-n {
+      color: var(--gold-d)
+    }
+
+    .st-fn {
+      grid-row: 1;
+      grid-column: 2;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--txm);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .st-fn strong {
+      color: var(--tx);
+      font-weight: 500
+    }
+
+    .st-entry.active .st-fn strong {
+      color: var(--gold-b)
+    }
+
+    .st-entry.dim .st-fn,
+    .st-entry.dim .st-fn strong {
+      color: var(--txd)
+    }
+
+    .st-loc {
+      grid-row: 2;
+      grid-column: 2;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--txd);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .st-entry.active .st-loc {
+      color: var(--gold-d)
+    }
+
+    /* Request info */
+    .req-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(18.5rem, 1fr));
+      gap: 0.85rem
+    }
+
+    .req-card {
+      background-color: var(--sf);
+      border: calc(1rem / 14) solid var(--bo);
+      border-radius: 0.285rem;
+      overflow: hidden
+    }
+
+    .req-card-hdr {
+      padding: 0.5rem 1rem;
+      background-color: var(--bg3);
+      border-bottom: calc(1rem / 14) solid var(--bo);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--txd)
+    }
+
+    .req-rows {
+      padding: 0
+    }
+
+    .req-row {
+      display: flex;
+      border-bottom: calc(1rem / 14) solid var(--bo);
+      align-items: baseline
+    }
+
+    .req-row:last-child {
+      border-bottom: none
+    }
+
+    .req-k {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--txm);
+      padding: 0.5rem 0.85rem;
+      white-space: nowrap;
+      min-width: 9rem;
+      background-color: var(--bg3);
+      border-right: calc(1rem / 14) solid var(--bo)
+    }
+
+    .req-v {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--tx);
+      padding: 0.5rem 0.85rem;
+      word-break: break-all;
+      flex: 1
+    }
+
+    .req-v.method {
+      color: var(--gold);
+      font-weight: 500
+    }
+
+    .req-v.status-ok {
+      color: #7DAF7A
+    }
+
+    .req-v.status-err {
+      color: var(--red-t)
+    }
+
+    /* Prism tokens */
+    .token.tag {
+      color: var(--tok-tag)
+    }
+
+    .token.attr-name {
+      color: var(--tok-attr)
+    }
+
+    .token.attr-value,
+    .token.attr-value .punctuation {
+      color: var(--tok-str)
+    }
+
+    .token.string {
+      color: var(--tok-str)
+    }
+
+    .token.keyword {
+      color: var(--tok-kw)
+    }
+
+    .token.comment {
+      color: var(--tok-cm);
+      font-style: italic
+    }
+
+    .token.punctuation {
+      color: var(--tok-pu)
+    }
+
+    .token.number {
+      color: var(--tok-tag)
+    }
+
+    .token.mana-directive {
+      color: var(--tok-md);
+      font-weight: 500
+    }
+
+    .token.mana-expression {
+      color: var(--tok-me)
+    }
+
+    .token.mana-unsafe {
+      color: var(--tok-mr)
+    }
+
+    .token.mana-comment {
+      color: var(--tok-cm);
+      font-style: italic
+    }
+
+    /* Footer */
+    footer {
+      border-top: calc(1rem / 14) solid var(--bo);
+      padding: 1rem 2.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--bg2);
+      flex-wrap: wrap;
+      gap: 0.85rem
+    }
+
+    .ft-l {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--txd)
+    }
+
+    .ft-l span {
+      color: var(--gold-d)
+    }
+
+    .ft-r {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap
+    }
+
+    .ft-r a {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--txd);
+      text-decoration: none;
+      transition: color .15s
+    }
+
+    .ft-r a:hover {
+      color: var(--gold-b)
+    }
+
+    /* Diamond watermark */
+    .wm {
+      position: fixed;
+      bottom: 4.25rem;
+      right: -11.75rem;
+      width: 28.5rem;
+      opacity: .035;
+      pointer-events: none;
+      z-index: 0
+    }
+
+    /* ── Responsive ── */
+    @media(max-width:64rem) {
+      header {
+        padding: 0 1.5rem;
+        height: auto;
+        min-height: 4.25rem;
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem
+      }
+
+      main {
+        padding: 2rem 1.5rem
+      }
+
+      footer {
+        padding: 1rem 1.5rem
+      }
+
+      .stack-trace {
+        grid-template-columns: 1fr
+      }
+
+      .st-preview {
+        border-right: none;
+        border-bottom: calc(1rem / 14) solid var(--bo);
+        height: auto;
+      }
+
+      .st-list {
+        max-height: calc((1.5rem + 1.5rlh + 1rem / 14) * 5 - 1rem / 14);
+      }
+
+      .err-msg {
+        font-size: 1.5rem
+      }
+    }
+
+    @media(max-width:48rem) {
+      .actions-bar {
+        gap: 0.5rem;
+      }
+
+      .btn {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.75rem
+      }
+
+      .req-k {
+        min-width: 7rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <header>
+      <a class="logo" href="/">
+        <!-- Hex logo mark: hex + IGHX X -->
+        <svg viewBox="0 0 192 192" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M173 53.75L97.5 10L22 53.75L97.5 97.5L173 53.75Z" fill="var(--logo-3)"/>
+          <path d="M22 141.25L97.5 185L97.5 97.5L22 53.75V141.25Z" fill="var(--logo-1)"/>
+          <path d="M173 141.25V53.75L97.5 97.5L97.5 185L173 141.25Z" fill="var(--logo-2)"/>
+          <path d="M173 53.7501V141.25L97.5 185L22 141.25V53.7501L97.5 10.0001L173 53.7501ZM36.959 138.359L97.5 173.442L158.04 138.359L97.5 103.278L36.959 138.359ZM32 59.5128V129.676L94.9932 93.1739L97.5 91.7208L100.007 93.1739L163 129.676V59.5128L97.5 21.5577L32 59.5128Z" fill="var(--logo-4)"/>
+        </svg>
+      </a>
+
+      <div class="hdr-right">
+        <div class="theme-toggle" role="group" aria-label="Theme">
+          <button class="tbtn" data-mode="system" title="System" onclick="setTheme('system')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <path d="M22 10.63V12.78C22 16.34 21.11 17.22 17.56 17.22H6.44C2.89 17.22 2 16.33 2 12.78V6.44C2 2.89 2.89 2 6.44 2H17.55C21.11 2 22 2.89 22 6.44" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12 17.22V22" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M2 13H22" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M7.5 22H16.5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button class="tbtn" data-mode="light" title="Light" onclick="setTheme('light')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <path d="M7 7.85C6.06 8.98 5.5 10.42 5.5 12C5.5 15.59 8.41 18.5 12 18.5C15.59 18.5 18.5 15.59 18.5 12C18.5 8.41 15.59 5.5 12 5.5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M19.14 19.14L19.01 19.01M19.01 4.99L19.14 4.86L19.01 4.99ZM4.86 19.14L4.99 19.01L4.86 19.14ZM12 2.08V2V2.08ZM12 22V21.92V22ZM2.08 12H2H2.08ZM22 12H21.92H22ZM4.99 4.99L4.86 4.86L4.99 4.99Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button class="tbtn" data-mode="dark" title="Dark" onclick="setTheme('dark')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4.18024 5.37996C2.67024 7.29996 1.84024 9.75996 2.03024 12.42C2.39024 17.57 6.76024 21.76 11.9902 21.99C15.6802 22.15 18.9802 20.43 20.9602 17.72C21.7802 16.61 21.3402 15.87 19.9702 16.12C19.3002 16.24 18.6102 16.29 17.8902 16.26C13.0002 16.06 9.00024 11.97 8.98024 7.13996C8.97024 5.83996 9.24024 4.60996 9.73024 3.48996C10.2702 2.24996 9.62024 1.65996 8.37024 2.18996" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- Error identity -->
+      <div class="err-id">
+        <div class="err-glyph">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path opacity="0.4" d="M10.7499 2.45007C11.4499 1.86007 12.5799 1.86007 13.2599 2.45007L14.8399 3.80007C15.1399 4.05007 15.7099 4.26007 16.1099 4.26007H17.8099C18.8699 4.26007 19.7399 5.13007 19.7399 6.19007V7.89007C19.7399 8.29007 19.9499 8.85007 20.1999 9.15007L21.5499 10.7301C22.1399 11.4301 22.1399 12.5601 21.5499 13.2401L20.1999 14.8201C19.9499 15.1201 19.7399 15.6801 19.7399 16.0801V17.7801C19.7399 18.8401 18.8699 19.7101 17.8099 19.7101H16.1099C15.7099 19.7101 15.1499 19.9201 14.8499 20.1701L13.2699 21.5201C12.5699 22.1101 11.4399 22.1101 10.7599 21.5201L9.17988 20.1701C8.87988 19.9201 8.30988 19.7101 7.91988 19.7101H6.16988C5.10988 19.7101 4.23988 18.8401 4.23988 17.7801V16.0701C4.23988 15.6801 4.03988 15.1101 3.78988 14.8201L2.43988 13.2301C1.85988 12.5401 1.85988 11.4201 2.43988 10.7301L3.78988 9.14007C4.03988 8.84007 4.23988 8.28007 4.23988 7.89007V6.20007C4.23988 5.14007 5.10988 4.27007 6.16988 4.27007H7.89988C8.29988 4.27007 8.85988 4.06007 9.15988 3.81007L10.7499 2.45007Z" fill="#FF6B5B"/>
+            <path d="M12 16.8701C11.45 16.8701 11 16.4201 11 15.8701C11 15.3201 11.44 14.8701 12 14.8701C12.55 14.8701 13 15.3201 13 15.8701C13 16.4201 12.56 16.8701 12 16.8701Z" fill="#C0392B"/>
+            <path d="M12 13.7199C11.59 13.7199 11.25 13.3799 11.25 12.9699V8.12988C11.25 7.71988 11.59 7.37988 12 7.37988C12.41 7.37988 12.75 7.71988 12.75 8.12988V12.9599C12.75 13.3799 12.42 13.7199 12 13.7199Z" fill="#C0392B"/>
+          </svg>
+        </div>
+        <div>
+          <div class="err-type" id="err-type">{{ error.name }}</div>
+          <div class="err-msg" id="err-msg">{{ error.message }}</div>
+
+          @if(trace.length)
+            <div class="err-loc">
+              <span class="lf" id="err-file">{{ trace[0].file }}</span>
+              <span class="sep">·</span>
+              <span class="lp" id="err-pos">line {{ trace[0].line }}, col {{ trace[0].column }}</span>
+            </div>
+          @endif
+        </div>
+      </div>
+
+      <div class="gold-rule"></div>
+
+      <!-- Actions bar -->
+      {{-- <div class="actions-bar">
+        <button class="btn" id="copy-btn" onclick="copyError()">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+            stroke-linejoin="round">
+            <rect x="5" y="5" width="9" height="9" rx="1.5" />
+            <path d="M10 5V3.5A1.5 1.5 0 0 0 8.5 2h-5A1.5 1.5 0 0 0 2 3.5v5A1.5 1.5 0 0 0 3.5 10H5" />
+          </svg>
+          Copy error
+        </button>
+        <button class="btn" onclick="searchError()">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <circle cx="6.5" cy="6.5" r="4" />
+            <path d="M11 11l3 3" />
+          </svg>
+          Search online
+        </button>
+        <button class="btn" onclick="reportError()">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M2 2h12l-1.5 7H3.5L2 2z" />
+            <path d="M9 9v4M7 9v4M5 13h6" />
+          </svg>
+          Report issue
+        </button>
+      </div> --}}
+
+      <!-- Stack trace -->
+      <div class="section">
+        <div class="sec-lbl">Stack Trace</div>
+        <div class="stack-trace">
+          <div class="st-preview">
+            <div class="st-phdr">
+              <span class="st-file" id="st-file">&nbsp;</span>
+              <span class="st-lang" id="st-lang"></span>
+            </div>
+            <div class="st-pbody">
+              <div class="code-lines" id="code-lines"></div>
+            </div>
+          </div>
+          <div class="st-list" id="trace-list"></div>
+        </div>
+      </div>
+
+      <!-- Request info -->
+      {{-- <div class="section">
+        <div class="sec-lbl">Request</div>
+        <div class="req-grid">
+          <div class="req-card">
+            <div class="req-card-hdr">HTTP</div>
+            <div class="req-rows">
+              <div class="req-row"><span class="req-k">method</span><span class="req-v method">GET</span></div>
+              <div class="req-row"><span class="req-k">url</span><span class="req-v">/dashboard/users</span></div>
+              <div class="req-row"><span class="req-k">status</span><span class="req-v status-err">500 Internal Server
+                  Error</span></div>
+              <div class="req-row"><span class="req-k">timestamp</span><span class="req-v" id="req-ts"></span></div>
+            </div>
+          </div>
+          <div class="req-card">
+            <div class="req-card-hdr">Environment</div>
+            <div class="req-rows">
+              <div class="req-row"><span class="req-k">node</span><span class="req-v" id="node-ver">v22.x</span></div>
+              <div class="req-row"><span class="req-k">app</span><span class="req-v">hex / 0.1.0</span></div>
+              <div class="req-row"><span class="req-k">mode</span><span class="req-v">development</span></div>
+              <div class="req-row"><span class="req-k">pid</span><span class="req-v" id="pid">—</span></div>
+            </div>
+          </div>
+        </div>
+      </div> --}}
+
+    </main>
+
+    {{-- <footer>
+      <div class="ft-l">Hex / <span>InnovaGHX</span> · Mana Engine</div>
+      <div class="ft-r">
+        <a href="#">Documentation</a>
+        <a href="#">GitHub</a>
+        <a href="mailto:info@innovaghx.com">Support</a>
+      </div>
+    </footer> --}}
+
+  </div>
+
+  <!-- Diamond watermark -->
+  <svg class="wm" viewBox="0 0 326 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M215 69.75L139.5 26L64 69.75L139.5 113.5L215 69.75Z" fill="var(--logo-3)"/>
+    <path d="M64 157.25L139.5 201L139.5 113.5L64 69.75V157.25Z" fill="var(--logo-1)"/>
+    <path d="M215 157.25V69.75L139.5 113.5L139.5 201L215 157.25Z" fill="var(--logo-2)"/>
+    <path d="M215 69.7501V157.25L139.5 201L64 157.25V69.7501L139.5 26.0001L215 69.7501ZM78.959 154.359L139.5 189.442L200.04 154.359L139.5 119.278L78.959 154.359ZM74 75.5128V145.676L136.993 109.174L139.5 107.721L142.007 109.174L205 145.676V75.5128L139.5 37.5577L74 75.5128Z" fill="var(--logo-4)"/>
+    <path d="M59 229.188C83.5499 217.526 111.013 211 140 211C168.987 211 196.45 217.526 221 229.188" stroke="var(--logo-5)" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="12 12"/>
+    <path d="M49 196C76.5808 183.176 107.434 176 140 176C172.566 176 203.419 183.176 231 196" stroke="var(--logo-5)" stroke-opacity="0.15" stroke-width="3" stroke-dasharray="12 12"/>
+    <path d="M140 11L144.051 21.9486L155 26L144.051 30.0514L140 41L135.949 30.0514L125 26L135.949 21.9486L140 11Z" fill="var(--logo-5)" fill-opacity="0.85"/>
+    <path d="M259 162L261.431 168.569L268 171L261.431 173.431L259 180L256.569 173.431L250 171L256.569 168.569L259 162Z" fill="var(--logo-5)" fill-opacity="0.5"/>
+    <circle cx="269" cy="104" r="3" fill="var(--logo-5)" fill-opacity="0.25"/>
+    <circle cx="34" cy="159" r="3" fill="var(--logo-5)" fill-opacity="0.25"/>
+    <circle cx="282" cy="97" r="2" fill="var(--logo-5)" fill-opacity="0.15"/>
+    <circle cx="25" cy="143" r="2" fill="var(--logo-5)" fill-opacity="0.15"/>
+    <circle cx="289" cy="116" r="5" fill="var(--logo-5)" fill-opacity="0.35"/>
+  </svg>
+
+
+  <!-- Syntax highlight dependencies -->
+  <script data-manual>
+    var _self="undefined"!=typeof window?window:"undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?self:{},Prism=function(l){var n=/(?:^|\s)lang(?:uage)?-([\w-]+)(?=\s|$)/i,t=0,e={},j={manual:l.Prism&&l.Prism.manual,disableWorkerMessageHandler:l.Prism&&l.Prism.disableWorkerMessageHandler,util:{encode:function e(t){return t instanceof C?new C(t.type,e(t.content),t.alias):Array.isArray(t)?t.map(e):t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\u00a0/g," ")},type:function(e){return Object.prototype.toString.call(e).slice(8,-1)},objId:function(e){return e.__id||Object.defineProperty(e,"__id",{value:++t}),e.__id},clone:function n(e,a){var r,t;switch(a=a||{},j.util.type(e)){case"Object":if(t=j.util.objId(e),a[t])return a[t];for(var s in r={},a[t]=r,e)e.hasOwnProperty(s)&&(r[s]=n(e[s],a));return r;case"Array":return(t=j.util.objId(e),a[t])?a[t]:(r=[],a[t]=r,e.forEach(function(e,t){r[t]=n(e,a)}),r);default:return e}},getLanguage:function(e){for(;e;){var t=n.exec(e.className);if(t)return t[1].toLowerCase();e=e.parentElement}return"none"},setLanguage:function(e,t){e.className=e.className.replace(RegExp(n,"gi"),""),e.classList.add("language-"+t)},currentScript:function(){if("undefined"==typeof document)return null;if("currentScript"in document)return document.currentScript;try{throw new Error}catch(e){var t=(/at [^(\r\n]*\((.*):[^:]+:[^:]+\)$/i.exec(e.stack)||[])[1];if(t){var n,a=document.getElementsByTagName("script");for(n in a)if(a[n].src==t)return a[n]}return null}},isActive:function(e,t,n){for(var a="no-"+t;e;){var r=e.classList;if(r.contains(t))return!0;if(r.contains(a))return!1;e=e.parentElement}return!!n}},languages:{plain:e,plaintext:e,text:e,txt:e,extend:function(e,t){var n,a=j.util.clone(j.languages[e]);for(n in t)a[n]=t[n];return a},insertBefore:function(n,e,t,a){var r,s=(a=a||j.languages)[n],i={};for(r in s)if(s.hasOwnProperty(r)){if(r==e)for(var o in t)t.hasOwnProperty(o)&&(i[o]=t[o]);t.hasOwnProperty(r)||(i[r]=s[r])}var l=a[n];return a[n]=i,j.languages.DFS(j.languages,function(e,t){t===l&&e!=n&&(this[e]=i)}),i},DFS:function e(t,n,a,r){r=r||{};var s,i,o,l=j.util.objId;for(s in t)t.hasOwnProperty(s)&&(n.call(t,s,t[s],a||s),i=t[s],"Object"!==(o=j.util.type(i))||r[l(i)]?"Array"!==o||r[l(i)]||(r[l(i)]=!0,e(i,n,s,r)):(r[l(i)]=!0,e(i,n,null,r)))}},plugins:{},highlightAll:function(e,t){j.highlightAllUnder(document,e,t)},highlightAllUnder:function(e,t,n){var a={callback:n,container:e,selector:'code[class*="language-"], [class*="language-"] code, code[class*="lang-"], [class*="lang-"] code'};j.hooks.run("before-highlightall",a),a.elements=Array.prototype.slice.apply(a.container.querySelectorAll(a.selector)),j.hooks.run("before-all-elements-highlight",a);for(var r,s=0;r=a.elements[s++];)j.highlightElement(r,!0===t,a.callback)},highlightElement:function(e,t,n){var a=j.util.getLanguage(e),r=j.languages[a],s=(j.util.setLanguage(e,a),e.parentElement);s&&"pre"===s.nodeName.toLowerCase()&&j.util.setLanguage(s,a);var i={element:e,language:a,grammar:r,code:e.textContent};function o(e){i.highlightedCode=e,j.hooks.run("before-insert",i),i.element.innerHTML=i.highlightedCode,j.hooks.run("after-highlight",i),j.hooks.run("complete",i),n&&n.call(i.element)}if(j.hooks.run("before-sanity-check",i),(s=i.element.parentElement)&&"pre"===s.nodeName.toLowerCase()&&!s.hasAttribute("tabindex")&&s.setAttribute("tabindex","0"),!i.code)return j.hooks.run("complete",i),void(n&&n.call(i.element));j.hooks.run("before-highlight",i),i.grammar?t&&l.Worker?((a=new Worker(j.filename)).onmessage=function(e){o(e.data)},a.postMessage(JSON.stringify({language:i.language,code:i.code,immediateClose:!0}))):o(j.highlight(i.code,i.grammar,i.language)):o(j.util.encode(i.code))},highlight:function(e,t,n){e={code:e,grammar:t,language:n};if(j.hooks.run("before-tokenize",e),e.grammar)return e.tokens=j.tokenize(e.code,e.grammar),j.hooks.run("after-tokenize",e),C.stringify(j.util.encode(e.tokens),e.language);throw new Error('The language "'+e.language+'" has no grammar.')},tokenize:function(e,t){var n=t.rest;if(n){for(var a in n)t[a]=n[a];delete t.rest}for(var r=new u,s=(z(r,r.head,e),!function e(t,n,a,r,s,i){for(var o in a)if(a.hasOwnProperty(o)&&a[o]){var l=a[o];l=Array.isArray(l)?l:[l];for(var u=0;u<l.length;++u){if(i&&i.cause==o+","+u)return;for(var g,c=l[u],d=c.inside,p=!!c.lookbehind,m=!!c.greedy,h=c.alias,f=(m&&!c.pattern.global&&(g=c.pattern.toString().match(/[imsuy]*$/)[0],c.pattern=RegExp(c.pattern.source,g+"g")),c.pattern||c),b=r.next,y=s;b!==n.tail&&!(i&&y>=i.reach);y+=b.value.length,b=b.next){var v=b.value;if(n.length>t.length)return;if(!(v instanceof C)){var F,x=1;if(m){if(!(F=L(f,y,t,p))||F.index>=t.length)break;var k=F.index,w=F.index+F[0].length,A=y;for(A+=b.value.length;A<=k;)b=b.next,A+=b.value.length;if(A-=b.value.length,y=A,b.value instanceof C)continue;for(var P=b;P!==n.tail&&(A<w||"string"==typeof P.value);P=P.next)x++,A+=P.value.length;x--,v=t.slice(y,A),F.index-=y}else if(!(F=L(f,0,v,p)))continue;var k=F.index,$=F[0],S=v.slice(0,k),E=v.slice(k+$.length),v=y+v.length,_=(i&&v>i.reach&&(i.reach=v),b.prev),S=(S&&(_=z(n,_,S),y+=S.length),O(n,_,x),new C(o,d?j.tokenize($,d):$,h,$));b=z(n,_,S),E&&z(n,b,E),1<x&&($={cause:o+","+u,reach:v},e(t,n,a,b.prev,y,$),i&&$.reach>i.reach&&(i.reach=$.reach))}}}}}(e,r,t,r.head,0),r),i=[],o=s.head.next;o!==s.tail;)i.push(o.value),o=o.next;return i},hooks:{all:{},add:function(e,t){var n=j.hooks.all;n[e]=n[e]||[],n[e].push(t)},run:function(e,t){var n=j.hooks.all[e];if(n&&n.length)for(var a,r=0;a=n[r++];)a(t)}},Token:C};function C(e,t,n,a){this.type=e,this.content=t,this.alias=n,this.length=0|(a||"").length}function L(e,t,n,a){e.lastIndex=t;t=e.exec(n);return t&&a&&t[1]&&(e=t[1].length,t.index+=e,t[0]=t[0].slice(e)),t}function u(){var e={value:null,prev:null,next:null},t={value:null,prev:e,next:null};e.next=t,this.head=e,this.tail=t,this.length=0}function z(e,t,n){var a=t.next,n={value:n,prev:t,next:a};return t.next=n,a.prev=n,e.length++,n}function O(e,t,n){for(var a=t.next,r=0;r<n&&a!==e.tail;r++)a=a.next;(t.next=a).prev=t,e.length-=r}if(l.Prism=j,C.stringify=function t(e,n){if("string"==typeof e)return e;var a;if(Array.isArray(e))return a="",e.forEach(function(e){a+=t(e,n)}),a;var r,s={type:e.type,content:t(e.content,n),tag:"span",classes:["token",e.type],attributes:{},language:n},e=e.alias,i=(e&&(Array.isArray(e)?Array.prototype.push.apply(s.classes,e):s.classes.push(e)),j.hooks.run("wrap",s),"");for(r in s.attributes)i+=" "+r+'="'+(s.attributes[r]||"").replace(/"/g,"&quot;")+'"';return"<"+s.tag+' class="'+s.classes.join(" ")+'"'+i+">"+s.content+"</"+s.tag+">"},!l.document)return l.addEventListener&&(j.disableWorkerMessageHandler||l.addEventListener("message",function(e){var e=JSON.parse(e.data),t=e.language,n=e.code,e=e.immediateClose;l.postMessage(j.highlight(n,j.languages[t],t)),e&&l.close()},!1)),j;var a,e=j.util.currentScript();function r(){j.manual||j.highlightAll()}return e&&(j.filename=e.src,e.hasAttribute("data-manual")&&(j.manual=!0)),j.manual||("loading"===(a=document.readyState)||"interactive"===a&&e&&e.defer?document.addEventListener("DOMContentLoaded",r):window.requestAnimationFrame?window.requestAnimationFrame(r):window.setTimeout(r,16)),j}(_self);"undefined"!=typeof module&&module.exports&&(module.exports=Prism),"undefined"!=typeof global&&(global.Prism=Prism),Prism.languages.markup={comment:{pattern:/<!--(?:(?!<!--)[\s\S])*?-->/,greedy:!0},prolog:{pattern:/<\?[\s\S]+?\?>/,greedy:!0},doctype:{pattern:/<!DOCTYPE(?:[^>"'[\]]|"[^"]*"|'[^']*')+(?:\[(?:[^<"'\]]|"[^"]*"|'[^']*'|<(?!!--)|<!--(?:[^-]|-(?!->))*-->)*\]\s*)?>/i,greedy:!0,inside:{"internal-subset":{pattern:/(^[^\[]*\[)[\s\S]+(?=\]>$)/,lookbehind:!0,greedy:!0,inside:null},string:{pattern:/"[^"]*"|'[^']*'/,greedy:!0},punctuation:/^<!|>$|[[\]]/,"doctype-tag":/^DOCTYPE/i,name:/[^\s<>'"]+/}},cdata:{pattern:/<!\[CDATA\[[\s\S]*?\]\]>/i,greedy:!0},tag:{pattern:/<\/?(?!\d)[^\s>\/=$<%]+(?:\s(?:\s*[^\s>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+(?=[\s>]))|(?=[\s/>])))+)?\s*\/?>/,greedy:!0,inside:{tag:{pattern:/^<\/?[^\s>\/]+/,inside:{punctuation:/^<\/?/,namespace:/^[^\s>\/:]+:/}},"special-attr":[],"attr-value":{pattern:/=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+)/,inside:{punctuation:[{pattern:/^=/,alias:"attr-equals"},{pattern:/^(\s*)["']|["']$/,lookbehind:!0}]}},punctuation:/\/?>/,"attr-name":{pattern:/[^\s>\/]+/,inside:{namespace:/^[^\s>\/:]+:/}}}},entity:[{pattern:/&[\da-z]{1,8};/i,alias:"named-entity"},/&#x?[\da-f]{1,8};/i]},Prism.languages.markup.tag.inside["attr-value"].inside.entity=Prism.languages.markup.entity,Prism.languages.markup.doctype.inside["internal-subset"].inside=Prism.languages.markup,Prism.hooks.add("wrap",function(e){"entity"===e.type&&(e.attributes.title=e.content.replace(/&amp;/,"&"))}),Object.defineProperty(Prism.languages.markup.tag,"addInlined",{value:function(e,t){var n={},n=(n["language-"+t]={pattern:/(^<!\[CDATA\[)[\s\S]+?(?=\]\]>$)/i,lookbehind:!0,inside:Prism.languages[t]},n.cdata=/^<!\[CDATA\[|\]\]>$/i,{"included-cdata":{pattern:/<!\[CDATA\[[\s\S]*?\]\]>/i,inside:n}}),t=(n["language-"+t]={pattern:/[\s\S]+/,inside:Prism.languages[t]},{});t[e]={pattern:RegExp(/(<__[^>]*>)(?:<!\[CDATA\[(?:[^\]]|\](?!\]>))*\]\]>|(?!<!\[CDATA\[)[\s\S])*?(?=<\/__>)/.source.replace(/__/g,function(){return e}),"i"),lookbehind:!0,greedy:!0,inside:n},Prism.languages.insertBefore("markup","cdata",t)}}),Object.defineProperty(Prism.languages.markup.tag,"addAttribute",{value:function(e,t){Prism.languages.markup.tag.inside["special-attr"].push({pattern:RegExp(/(^|["'\s])/.source+"(?:"+e+")"+/\s*=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+(?=[\s>]))/.source,"i"),lookbehind:!0,inside:{"attr-name":/^[^\s=]+/,"attr-value":{pattern:/=[\s\S]+/,inside:{value:{pattern:/(^=\s*(["']|(?!["'])))\S[\s\S]*(?=\2$)/,lookbehind:!0,alias:[t,"language-"+t],inside:Prism.languages[t]},punctuation:[{pattern:/^=/,alias:"attr-equals"},/"|'/]}}}})}}),Prism.languages.html=Prism.languages.markup,Prism.languages.mathml=Prism.languages.markup,Prism.languages.svg=Prism.languages.markup,Prism.languages.xml=Prism.languages.extend("markup",{}),Prism.languages.ssml=Prism.languages.xml,Prism.languages.atom=Prism.languages.xml,Prism.languages.rss=Prism.languages.xml,function(e){var t=/(?:"(?:\\(?:\r\n|[\s\S])|[^"\\\r\n])*"|'(?:\\(?:\r\n|[\s\S])|[^'\\\r\n])*')/,t=(e.languages.css={comment:/\/\*[\s\S]*?\*\//,atrule:{pattern:RegExp("@[\\w-](?:"+/[^;{\s"']|\s+(?!\s)/.source+"|"+t.source+")*?"+/(?:;|(?=\s*\{))/.source),inside:{rule:/^@[\w-]+/,"selector-function-argument":{pattern:/(\bselector\s*\(\s*(?![\s)]))(?:[^()\s]|\s+(?![\s)])|\((?:[^()]|\([^()]*\))*\))+(?=\s*\))/,lookbehind:!0,alias:"selector"},keyword:{pattern:/(^|[^\w-])(?:and|not|only|or)(?![\w-])/,lookbehind:!0}}},url:{pattern:RegExp("\\burl\\((?:"+t.source+"|"+/(?:[^\\\r\n()"']|\\[\s\S])*/.source+")\\)","i"),greedy:!0,inside:{function:/^url/i,punctuation:/^\(|\)$/,string:{pattern:RegExp("^"+t.source+"$"),alias:"url"}}},selector:{pattern:RegExp("(^|[{}\\s])[^{}\\s](?:[^{};\"'\\s]|\\s+(?![\\s{])|"+t.source+")*(?=\\s*\\{)"),lookbehind:!0},string:{pattern:t,greedy:!0},property:{pattern:/(^|[^-\w\xA0-\uFFFF])(?!\s)[-_a-z\xA0-\uFFFF](?:(?!\s)[-\w\xA0-\uFFFF])*(?=\s*:)/i,lookbehind:!0},important:/!important\b/i,function:{pattern:/(^|[^-a-z0-9])[-a-z0-9]+(?=\()/i,lookbehind:!0},punctuation:/[(){};:,]/},e.languages.css.atrule.inside.rest=e.languages.css,e.languages.markup);t&&(t.tag.addInlined("style","css"),t.tag.addAttribute("style","css"))}(Prism),Prism.languages.clike={comment:[{pattern:/(^|[^\\])\/\*[\s\S]*?(?:\*\/|$)/,lookbehind:!0,greedy:!0},{pattern:/(^|[^\\:])\/\/.*/,lookbehind:!0,greedy:!0}],string:{pattern:/(["'])(?:\\(?:\r\n|[\s\S])|(?!\1)[^\\\r\n])*\1/,greedy:!0},"class-name":{pattern:/(\b(?:class|extends|implements|instanceof|interface|new|trait)\s+|\bcatch\s+\()[\w.\\]+/i,lookbehind:!0,inside:{punctuation:/[.\\]/}},keyword:/\b(?:break|catch|continue|do|else|finally|for|function|if|in|instanceof|new|null|return|throw|try|while)\b/,boolean:/\b(?:false|true)\b/,function:/\b\w+(?=\()/,number:/\b0x[\da-f]+\b|(?:\b\d+(?:\.\d*)?|\B\.\d+)(?:e[+-]?\d+)?/i,operator:/[<>]=?|[!=]=?=?|--?|\+\+?|&&?|\|\|?|[?*/~^%]/,punctuation:/[{}[\];(),.:]/},Prism.languages.javascript=Prism.languages.extend("clike",{"class-name":[Prism.languages.clike["class-name"],{pattern:/(^|[^$\w\xA0-\uFFFF])(?!\s)[_$A-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\.(?:constructor|prototype))/,lookbehind:!0}],keyword:[{pattern:/((?:^|\})\s*)catch\b/,lookbehind:!0},{pattern:/(^|[^.]|\.\.\.\s*)\b(?:as|assert(?=\s*\{)|async(?=\s*(?:function\b|\(|[$\w\xA0-\uFFFF]|$))|await|break|case|class|const|continue|debugger|default|delete|do|else|enum|export|extends|finally(?=\s*(?:\{|$))|for|from(?=\s*(?:['"]|$))|function|(?:get|set)(?=\s*(?:[#\[$\w\xA0-\uFFFF]|$))|if|implements|import|in|instanceof|interface|let|new|null|of|package|private|protected|public|return|static|super|switch|this|throw|try|typeof|undefined|var|void|while|with|yield)\b/,lookbehind:!0}],function:/#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*(?:\.\s*(?:apply|bind|call)\s*)?\()/,number:{pattern:RegExp(/(^|[^\w$])/.source+"(?:"+/NaN|Infinity/.source+"|"+/0[bB][01]+(?:_[01]+)*n?/.source+"|"+/0[oO][0-7]+(?:_[0-7]+)*n?/.source+"|"+/0[xX][\dA-Fa-f]+(?:_[\dA-Fa-f]+)*n?/.source+"|"+/\d+(?:_\d+)*n/.source+"|"+/(?:\d+(?:_\d+)*(?:\.(?:\d+(?:_\d+)*)?)?|\.\d+(?:_\d+)*)(?:[Ee][+-]?\d+(?:_\d+)*)?/.source+")"+/(?![\w$])/.source),lookbehind:!0},operator:/--|\+\+|\*\*=?|=>|&&=?|\|\|=?|[!=]==|<<=?|>>>?=?|[-+*/%&|^!=<>]=?|\.{3}|\?\?=?|\?\.?|[~:]/}),Prism.languages.javascript["class-name"][0].pattern=/(\b(?:class|extends|implements|instanceof|interface|new)\s+)[\w.\\]+/,Prism.languages.insertBefore("javascript","keyword",{regex:{pattern:RegExp(/((?:^|[^$\w\xA0-\uFFFF."'\])\s]|\b(?:return|yield))\s*)/.source+/\//.source+"(?:"+/(?:\[(?:[^\]\\\r\n]|\\.)*\]|\\.|[^/\\\[\r\n])+\/[dgimyus]{0,7}/.source+"|"+/(?:\[(?:[^[\]\\\r\n]|\\.|\[(?:[^[\]\\\r\n]|\\.|\[(?:[^[\]\\\r\n]|\\.)*\])*\])*\]|\\.|[^/\\\[\r\n])+\/[dgimyus]{0,7}v[dgimyus]{0,7}/.source+")"+/(?=(?:\s|\/\*(?:[^*]|\*(?!\/))*\*\/)*(?:$|[\r\n,.;:})\]]|\/\/))/.source),lookbehind:!0,greedy:!0,inside:{"regex-source":{pattern:/^(\/)[\s\S]+(?=\/[a-z]*$)/,lookbehind:!0,alias:"language-regex",inside:Prism.languages.regex},"regex-delimiter":/^\/|\/$/,"regex-flags":/^[a-z]+$/}},"function-variable":{pattern:/#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*[=:]\s*(?:async\s*)?(?:\bfunction\b|(?:\((?:[^()]|\([^()]*\))*\)|(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*)\s*=>))/,alias:"function"},parameter:[{pattern:/(function(?:\s+(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*)?\s*\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\))/,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/(^|[^$\w\xA0-\uFFFF])(?!\s)[_$a-z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*=>)/i,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/(\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\)\s*=>)/,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/((?:\b|\s|^)(?!(?:as|async|await|break|case|catch|class|const|continue|debugger|default|delete|do|else|enum|export|extends|finally|for|from|function|get|if|implements|import|in|instanceof|interface|let|new|null|of|package|private|protected|public|return|set|static|super|switch|this|throw|try|typeof|undefined|var|void|while|with|yield)(?![$\w\xA0-\uFFFF]))(?:(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*\s*)\(\s*|\]\s*\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\)\s*\{)/,lookbehind:!0,inside:Prism.languages.javascript}],constant:/\b[A-Z](?:[A-Z_]|\dx?)*\b/}),Prism.languages.insertBefore("javascript","string",{hashbang:{pattern:/^#!.*/,greedy:!0,alias:"comment"},"template-string":{pattern:/`(?:\\[\s\S]|\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})+\}|(?!\$\{)[^\\`])*`/,greedy:!0,inside:{"template-punctuation":{pattern:/^`|`$/,alias:"string"},interpolation:{pattern:/((?:^|[^\\])(?:\\{2})*)\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})+\}/,lookbehind:!0,inside:{"interpolation-punctuation":{pattern:/^\$\{|\}$/,alias:"punctuation"},rest:Prism.languages.javascript}},string:/[\s\S]+/}},"string-property":{pattern:/((?:^|[,{])[ \t]*)(["'])(?:\\(?:\r\n|[\s\S])|(?!\2)[^\\\r\n])*\2(?=\s*:)/m,lookbehind:!0,greedy:!0,alias:"property"}}),Prism.languages.insertBefore("javascript","operator",{"literal-property":{pattern:/((?:^|[,{])[ \t]*)(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*:)/m,lookbehind:!0,alias:"property"}}),Prism.languages.markup&&(Prism.languages.markup.tag.addInlined("script","javascript"),Prism.languages.markup.tag.addAttribute(/on(?:abort|blur|change|click|composition(?:end|start|update)|dblclick|error|focus(?:in|out)?|key(?:down|up)|load|mouse(?:down|enter|leave|move|out|over|up)|reset|resize|scroll|select|slotchange|submit|unload|wheel)/.source,"javascript")),Prism.languages.js=Prism.languages.javascript,function(){var l,u,g,c,e;void 0!==Prism&&"undefined"!=typeof document&&(Element.prototype.matches||(Element.prototype.matches=Element.prototype.msMatchesSelector||Element.prototype.webkitMatchesSelector),l={js:"javascript",py:"python",rb:"ruby",ps1:"powershell",psm1:"powershell",sh:"bash",bat:"batch",h:"c",tex:"latex"},c="pre[data-src]:not(["+(u="data-src-status")+'="loaded"]):not(['+u+'="'+(g="loading")+'"])',Prism.hooks.add("before-highlightall",function(e){e.selector+=", "+c}),Prism.hooks.add("before-sanity-check",function(e){var r,t,n,a,s,i,o=e.element;o.matches(c)&&(e.code="",o.setAttribute(u,g),(r=o.appendChild(document.createElement("CODE"))).textContent="Loading…",t=o.getAttribute("data-src"),"none"===(e=e.language)&&(n=(/\.(\w+)$/.exec(t)||[,"none"])[1],e=l[n]||n),Prism.util.setLanguage(r,e),Prism.util.setLanguage(o,e),(n=Prism.plugins.autoloader)&&n.loadLanguages(e),n=t,a=function(e){o.setAttribute(u,"loaded");var t,n,a=function(e){var t,n;if(e=/^\s*(\d+)\s*(?:(,)\s*(?:(\d+)\s*)?)?$/.exec(e||""))return t=Number(e[1]),n=e[2],e=e[3],n?e?[t,Number(e)]:[t,void 0]:[t,t]}(o.getAttribute("data-range"));a&&(t=e.split(/\r\n?|\n/g),n=a[0],a=null==a[1]?t.length:a[1],n<0&&(n+=t.length),n=Math.max(0,Math.min(n-1,t.length)),a<0&&(a+=t.length),a=Math.max(0,Math.min(a,t.length)),e=t.slice(n,a).join("\n"),o.hasAttribute("data-start")||o.setAttribute("data-start",String(n+1))),r.textContent=e,Prism.highlightElement(r)},s=function(e){o.setAttribute(u,"failed"),r.textContent=e},(i=new XMLHttpRequest).open("GET",n,!0),i.onreadystatechange=function(){4==i.readyState&&(i.status<400&&i.responseText?a(i.responseText):400<=i.status?s("✖ Error "+i.status+" while fetching file: "+i.statusText):s("✖ Error: File does not exist or is empty"))},i.send(null))}),e=!(Prism.plugins.fileHighlight={highlight:function(e){for(var t,n=(e||document).querySelectorAll(c),a=0;t=n[a++];)Prism.highlightElement(t)}}),Prism.fileHighlight=function(){e||(console.warn("Prism.fileHighlight is deprecated. Use `Prism.plugins.fileHighlight.highlight` instead."),e=!0),Prism.plugins.fileHighlight.highlight.apply(this,arguments)})}();
+  </script>
+  <script>
+    Prism.languages.markup={comment:{pattern:/<!--(?:(?!<!--)[\s\S])*?-->/,greedy:!0},prolog:{pattern:/<\?[\s\S]+?\?>/,greedy:!0},doctype:{pattern:/<!DOCTYPE(?:[^>"'[\]]|"[^"]*"|'[^']*')+(?:\[(?:[^<"'\]]|"[^"]*"|'[^']*'|<(?!!--)|<!--(?:[^-]|-(?!->))*-->)*\]\s*)?>/i,greedy:!0,inside:{"internal-subset":{pattern:/(^[^\[]*\[)[\s\S]+(?=\]>$)/,lookbehind:!0,greedy:!0,inside:null},string:{pattern:/"[^"]*"|'[^']*'/,greedy:!0},punctuation:/^<!|>$|[[\]]/,"doctype-tag":/^DOCTYPE/i,name:/[^\s<>'"]+/}},cdata:{pattern:/<!\[CDATA\[[\s\S]*?\]\]>/i,greedy:!0},tag:{pattern:/<\/?(?!\d)[^\s>\/=$<%]+(?:\s(?:\s*[^\s>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+(?=[\s>]))|(?=[\s/>])))+)?\s*\/?>/,greedy:!0,inside:{tag:{pattern:/^<\/?[^\s>\/]+/,inside:{punctuation:/^<\/?/,namespace:/^[^\s>\/:]+:/}},"special-attr":[],"attr-value":{pattern:/=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+)/,inside:{punctuation:[{pattern:/^=/,alias:"attr-equals"},{pattern:/^(\s*)["']|["']$/,lookbehind:!0}]}},punctuation:/\/?>/,"attr-name":{pattern:/[^\s>\/]+/,inside:{namespace:/^[^\s>\/:]+:/}}}},entity:[{pattern:/&[\da-z]{1,8};/i,alias:"named-entity"},/&#x?[\da-f]{1,8};/i]},Prism.languages.markup.tag.inside["attr-value"].inside.entity=Prism.languages.markup.entity,Prism.languages.markup.doctype.inside["internal-subset"].inside=Prism.languages.markup,Prism.hooks.add("wrap",(function(a){"entity"===a.type&&(a.attributes.title=a.content.replace(/&amp;/,"&"))})),Object.defineProperty(Prism.languages.markup.tag,"addInlined",{value:function(a,e){var s={};s["language-"+e]={pattern:/(^<!\[CDATA\[)[\s\S]+?(?=\]\]>$)/i,lookbehind:!0,inside:Prism.languages[e]},s.cdata=/^<!\[CDATA\[|\]\]>$/i;var t={"included-cdata":{pattern:/<!\[CDATA\[[\s\S]*?\]\]>/i,inside:s}};t["language-"+e]={pattern:/[\s\S]+/,inside:Prism.languages[e]};var n={};n[a]={pattern:RegExp("(<__[^>]*>)(?:<!\\[CDATA\\[(?:[^\\]]|\\](?!\\]>))*\\]\\]>|(?!<!\\[CDATA\\[)[^])*?(?=</__>)".replace(/__/g,(function(){return a})),"i"),lookbehind:!0,greedy:!0,inside:t},Prism.languages.insertBefore("markup","cdata",n)}}),Object.defineProperty(Prism.languages.markup.tag,"addAttribute",{value:function(a,e){Prism.languages.markup.tag.inside["special-attr"].push({pattern:RegExp("(^|[\"'\\s])(?:"+a+")\\s*=\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s'\">=]+(?=[\\s>]))","i"),lookbehind:!0,inside:{"attr-name":/^[^\s=]+/,"attr-value":{pattern:/=[\s\S]+/,inside:{value:{pattern:/(^=\s*(["']|(?!["'])))\S[\s\S]*(?=\2$)/,lookbehind:!0,alias:[e,"language-"+e],inside:Prism.languages[e]},punctuation:[{pattern:/^=/,alias:"attr-equals"},/"|'/]}}}})}}),Prism.languages.html=Prism.languages.markup,Prism.languages.mathml=Prism.languages.markup,Prism.languages.svg=Prism.languages.markup,Prism.languages.xml=Prism.languages.extend("markup",{}),Prism.languages.ssml=Prism.languages.xml,Prism.languages.atom=Prism.languages.xml,Prism.languages.rss=Prism.languages.xml;
+  </script>
+  <script>
+    Prism.languages.javascript=Prism.languages.extend("clike",{"class-name":[Prism.languages.clike["class-name"],{pattern:/(^|[^$\w\xA0-\uFFFF])(?!\s)[_$A-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\.(?:constructor|prototype))/,lookbehind:!0}],keyword:[{pattern:/((?:^|\})\s*)catch\b/,lookbehind:!0},{pattern:/(^|[^.]|\.\.\.\s*)\b(?:as|assert(?=\s*\{)|async(?=\s*(?:function\b|\(|[$\w\xA0-\uFFFF]|$))|await|break|case|class|const|continue|debugger|default|delete|do|else|enum|export|extends|finally(?=\s*(?:\{|$))|for|from(?=\s*(?:['"]|$))|function|(?:get|set)(?=\s*(?:[#\[$\w\xA0-\uFFFF]|$))|if|implements|import|in|instanceof|interface|let|new|null|of|package|private|protected|public|return|static|super|switch|this|throw|try|typeof|undefined|var|void|while|with|yield)\b/,lookbehind:!0}],function:/#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*(?:\.\s*(?:apply|bind|call)\s*)?\()/,number:{pattern:RegExp("(^|[^\\w$])(?:NaN|Infinity|0[bB][01]+(?:_[01]+)*n?|0[oO][0-7]+(?:_[0-7]+)*n?|0[xX][\\dA-Fa-f]+(?:_[\\dA-Fa-f]+)*n?|\\d+(?:_\\d+)*n|(?:\\d+(?:_\\d+)*(?:\\.(?:\\d+(?:_\\d+)*)?)?|\\.\\d+(?:_\\d+)*)(?:[Ee][+-]?\\d+(?:_\\d+)*)?)(?![\\w$])"),lookbehind:!0},operator:/--|\+\+|\*\*=?|=>|&&=?|\|\|=?|[!=]==|<<=?|>>>?=?|[-+*/%&|^!=<>]=?|\.{3}|\?\?=?|\?\.?|[~:]/}),Prism.languages.javascript["class-name"][0].pattern=/(\b(?:class|extends|implements|instanceof|interface|new)\s+)[\w.\\]+/,Prism.languages.insertBefore("javascript","keyword",{regex:{pattern:RegExp("((?:^|[^$\\w\\xA0-\\uFFFF.\"'\\])\\s]|\\b(?:return|yield))\\s*)/(?:(?:\\[(?:[^\\]\\\\\r\n]|\\\\.)*\\]|\\\\.|[^/\\\\\\[\r\n])+/[dgimyus]{0,7}|(?:\\[(?:[^[\\]\\\\\r\n]|\\\\.|\\[(?:[^[\\]\\\\\r\n]|\\\\.|\\[(?:[^[\\]\\\\\r\n]|\\\\.)*\\])*\\])*\\]|\\\\.|[^/\\\\\\[\r\n])+/[dgimyus]{0,7}v[dgimyus]{0,7})(?=(?:\\s|/\\*(?:[^*]|\\*(?!/))*\\*/)*(?:$|[\r\n,.;:})\\]]|//))"),lookbehind:!0,greedy:!0,inside:{"regex-source":{pattern:/^(\/)[\s\S]+(?=\/[a-z]*$)/,lookbehind:!0,alias:"language-regex",inside:Prism.languages.regex},"regex-delimiter":/^\/|\/$/,"regex-flags":/^[a-z]+$/}},"function-variable":{pattern:/#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*[=:]\s*(?:async\s*)?(?:\bfunction\b|(?:\((?:[^()]|\([^()]*\))*\)|(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*)\s*=>))/,alias:"function"},parameter:[{pattern:/(function(?:\s+(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*)?\s*\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\))/,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/(^|[^$\w\xA0-\uFFFF])(?!\s)[_$a-z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*=>)/i,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/(\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\)\s*=>)/,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/((?:\b|\s|^)(?!(?:as|async|await|break|case|catch|class|const|continue|debugger|default|delete|do|else|enum|export|extends|finally|for|from|function|get|if|implements|import|in|instanceof|interface|let|new|null|of|package|private|protected|public|return|set|static|super|switch|this|throw|try|typeof|undefined|var|void|while|with|yield)(?![$\w\xA0-\uFFFF]))(?:(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*\s*)\(\s*|\]\s*\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\)\s*\{)/,lookbehind:!0,inside:Prism.languages.javascript}],constant:/\b[A-Z](?:[A-Z_]|\dx?)*\b/}),Prism.languages.insertBefore("javascript","string",{hashbang:{pattern:/^#!.*/,greedy:!0,alias:"comment"},"template-string":{pattern:/`(?:\\[\s\S]|\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})+\}|(?!\$\{)[^\\`])*`/,greedy:!0,inside:{"template-punctuation":{pattern:/^`|`$/,alias:"string"},interpolation:{pattern:/((?:^|[^\\])(?:\\{2})*)\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})+\}/,lookbehind:!0,inside:{"interpolation-punctuation":{pattern:/^\$\{|\}$/,alias:"punctuation"},rest:Prism.languages.javascript}},string:/[\s\S]+/}},"string-property":{pattern:/((?:^|[,{])[ \t]*)(["'])(?:\\(?:\r\n|[\s\S])|(?!\2)[^\\\r\n])*\2(?=\s*:)/m,lookbehind:!0,greedy:!0,alias:"property"}}),Prism.languages.insertBefore("javascript","operator",{"literal-property":{pattern:/((?:^|[,{])[ \t]*)(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*:)/m,lookbehind:!0,alias:"property"}}),Prism.languages.markup&&(Prism.languages.markup.tag.addInlined("script","javascript"),Prism.languages.markup.tag.addAttribute("on(?:abort|blur|change|click|composition(?:end|start|update)|dblclick|error|focus(?:in|out)?|key(?:down|up)|load|mouse(?:down|enter|leave|move|out|over|up)|reset|resize|scroll|select|slotchange|submit|unload|wheel)","javascript")),Prism.languages.js=Prism.languages.javascript;
+  </script>
+
+  <!-- Frame data for trace rendering -->
+  <script id="trace-data" type="application/json">
+    {!! trace !!}
+  </script>
+
+  <script>
+    const TK = 'mana-err-theme';
+    function setTheme(m) { localStorage.setItem(TK, m); document.documentElement.dataset.theme = m; document.querySelectorAll('.tbtn').forEach(b => b.classList.toggle('active', b.dataset.mode === m)) }
+    setTheme(localStorage.getItem(TK) || 'system');
+
+    // const now = new Date();
+    // document.getElementById('ts').textContent = now.toLocaleTimeString('en-GB', { hour12: false }) + ' · ' + now.toLocaleDateString('en-GB');
+    // document.getElementById('req-ts').textContent = now.toISOString();
+
+    Prism.languages.mana = Prism.languages.extend('markup', {});
+    Prism.languages.insertBefore('mana', 'comment', {
+      'mana-comment': { pattern: /\{\{--[\s\S]*?--\}\}/, greedy: true },
+      'mana-unsafe': { pattern: /\{!![\s\S]*?!!\}/, greedy: true },
+      'mana-expression': { pattern: /\{\{[\s\S]*?\}\}/, greedy: true },
+      'mana-escape': { pattern: /@@/, greedy: true },
+      'mana-directive': { pattern: /@(?:end)?[a-zA-Z_]\w*\b/ }
+    });
+
+    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') }
+    function splitFn(fn) { const i = fn.lastIndexOf('.'); return i === -1 ? { cls: '', rest: fn } : { cls: fn.slice(0, i), rest: fn.slice(i) } }
+    function shortFile(f) { if (!f) return ''; const p = f.replace(/\\/g, '/').split('/'); const n = p.pop(); const d = p.join('/'); return d ? `${esc(d)}/<strong>${esc(n)}</strong>` : `<strong>${esc(n)}</strong>` }
+    function fileLang(f) { if (!f) return ''; if (f.endsWith('.mana')) return '.mana'; if (f.endsWith('.js')) return '.js'; return '.' + f.split('.').pop() }
+
+    function renderPreview(entry) {
+      document.getElementById('st-file').innerHTML = shortFile(entry.file);
+      document.getElementById('st-lang').textContent = fileLang(entry.file);
+      const el = document.getElementById('code-lines'); el.innerHTML = '';
+      if (!entry.content || !entry.content.lines.length) { el.innerHTML = '<div class="no-src">Source unavailable for this frame.</div>'; return }
+      const isMana = entry.file && entry.file.endsWith('.mana');
+      const grammar = isMana ? Prism.languages.mana : Prism.languages.javascript;
+      const lang = isMana ? 'mana' : 'javascript';
+      entry.content.lines.forEach((code, i) => {
+        const ln = entry.content.start + i; const isErr = ln === entry.line;
+        const row = document.createElement('div'); row.className = 'code-line' + (isErr ? ' el' : '');
+        const num = document.createElement('div'); num.className = 'ln'; num.textContent = ln;
+        const cell = document.createElement('div'); cell.className = 'lc';
+        let hl = Prism.highlight(code, grammar, lang);
+        if (isErr && entry.column) hl += `\n<span class="cr">${' '.repeat(Math.max(0, entry.column - 1))}^</span>`;
+        cell.innerHTML = hl; row.appendChild(num); row.appendChild(cell); el.appendChild(row);
+      })
+    }
+
+    function activate(i) {
+      document.querySelectorAll('.st-entry').forEach(e => e.classList.remove('active'));
+      document.querySelector(`.st-entry[data-i="${i}"]`)?.classList.add('active');
+      renderPreview(frames[i]);
+    }
+
+    const frames = JSON.parse(document.getElementById('trace-data').textContent);
+    const list = document.getElementById('trace-list');
+
+    if (frames.length) {
+      activate(0);
+      const f = frames[0];
+      if (f.file) { document.getElementById('err-file').textContent = f.file; document.getElementById('err-pos').textContent = `line ${f.line}, col ${f.column}` }
+    }
+
+    frames.forEach((e, i) => {
+      const row = document.createElement('div');
+      row.className = 'st-entry' + (e.content ? '' : ' dim') + (i === 0 ? ' active' : '');
+      row.dataset.i = i;
+      const { cls, rest } = splitFn(e.function || '');
+      row.innerHTML = `<span class="st-n">${i + 1}</span>
+    <span class="st-fn">${cls ? `<strong>${esc(cls)}</strong>${esc(rest)}` : esc(e.function || '<anonymous>')}</span>
+    <span class="st-loc">${esc(e.file || '')}:${e.line || 0}:${e.column || 0}</span>`;
+      if (e.content) row.addEventListener('click', () => activate(i));
+      list.appendChild(row);
+    });
+
+    function copyError() {
+      const errType = document.getElementById('err-type').textContent;
+      const errMsg = document.getElementById('err-msg').textContent;
+      const stack = frames.map((e, i) => `  ${i + 1}. ${e.function || '<anonymous>'} — ${e.file}:${e.line}:${e.column}`).join('\n');
+      const text = `${errType}: ${errMsg}\n\nStack trace:\n${stack}`;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('copy-btn');
+        btn.classList.add('copied'); btn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:0.85rem;height:0.85rem"><path d="M2 8l4 4 8-8"/></svg> Copied!';
+        setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:0.85rem;height:0.85rem"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 5V3.5A1.5 1.5 0 0 0 8.5 2h-5A1.5 1.5 0 0 0 2 3.5v5A1.5 1.5 0 0 0 3.5 10H5"/></svg> Copy error' }, 2000);
+      });
+    }
+
+    function searchError() {
+      const q = encodeURIComponent(document.getElementById('err-type').textContent + ' ' + document.getElementById('err-msg').textContent.slice(0, 80));
+      window.open('https://www.google.com/search?q=' + q, '_blank');
+    }
+
+    function reportError() {
+      const errType = document.getElementById('err-type').textContent;
+      const errMsg = document.getElementById('err-msg').textContent;
+      const stack = frames.map((e, i) => `  ${i + 1}. ${e.function} — ${e.file}:${e.line}:${e.column}`).join('\n');
+      const body = encodeURIComponent(`Error: ${errType}: ${errMsg}\n\nStack trace:\n${stack}\n\nSteps to reproduce:\n`);
+      window.open(`mailto:info@innovaghx.com?subject=Bug report: ${encodeURIComponent(errType)}&body=${body}`);
+    }
+  </script>
+</body>
+
 </html>
