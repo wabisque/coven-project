@@ -60,8 +60,8 @@
       --tok-md: #C89A2A;
       --tok-me: #7DAF7A;
       --tok-mr: #FF9A6B;
-      --mono: 'IBM Plex Mono', monospace;
-      --sans: 'DM Sans', sans-serif;
+      --mono: 'IBM Plex Mono', 'Courier New', Courier, monospace;
+      --sans: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
     }
 
     @media(prefers-color-scheme:light) {
@@ -833,13 +833,14 @@
 
     /* Diamond watermark */
     .wm {
-      position: fixed;
-      bottom: 4.25rem;
-      right: -11.75rem;
-      width: 28.5rem;
-      opacity: .035;
-      pointer-events: none;
-      z-index: 0
+      position:fixed;
+      top:60%;
+      left:25%;
+      width:max(28.5rem, 60vw);
+      opacity:.03;
+      pointer-events:none;
+      z-index:0;
+      transform: translate(-25%, -60%)
     }
 
     /* ── Responsive ── */

@@ -6,9 +6,9 @@ export default class MiddlewareProvider extends Provider {
    * @returns {Promise<void>}
    */
   async boot() {
-    const middlewareHandler = this._app.make(MiddlewareHandler);
+    const handler = this._app.make(MiddlewareHandler);
 
-    middlewareHandler.use(
+    handler.use(
       HandlesStaticFilesMiddleware,
 
       ParsesQueryMiddleware,

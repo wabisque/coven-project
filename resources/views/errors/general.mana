@@ -1,182 +1,285 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="system">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>500 — Something went wrong</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>500 Server Error — Hex</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 
-    :root {
-      --gold:        #A7820E;
-      --gold-dim:    #6B5309;
-      --gold-subtle: #1E1608;
-      --red:         #C0392B;
-      --red-dim:     #3D1410;
-      --red-border:  #7A2010;
-      --red-text:    #FF6B5B;
-      --bg:          #0C0C0A;
-      --bg-2:        #111109;
-      --border:      #2A2A22;
-      --text:        #E8E6DC;
-      --text-muted:  #7A7860;
-      --text-dim:    #4A4A38;
-      --mono: 'IBM Plex Mono', monospace;
-      --sans: 'DM Sans', sans-serif;
-    }
+:root{
+  --logo-1: #413B28;
+  --logo-2: #524B33;
+  --logo-3: #62593C;
+  --logo-4: #C2A857;
+  --logo-5: #967E36;
+  --gold: #C2A857;
+  --gold-b: #C99A12;
+  --gold-d: #62593C;
+  --gold-s: #15130e;
+  --gold-r: #62593C;
+  --bg:#0C0C0A;
+  --bg2:#111109;
+  --bg3:#191710;
+  --sf:#171714;
+  --sf2:#1F1F1A;
+  --bo:#2A2A22;
+  --bo2:#363628;
+  --tx:#E8E6DC;
+  --txm:#7A7860;
+  --txd:#4A4A38;
+  --red:#C0392B;--red-d:#3D1410;--red-b:#7A2010;--red-t:#FF6B5B;
+  --scan: #00000011;
+  --mono:'IBM Plex Mono', 'Courier New', Courier, monospace;
+  --sans:'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+@media(prefers-color-scheme:light){
+  :root {
+    --logo-1: #C2A857;
+    --logo-2: #BB9E44;
+    --logo-3: #A88E3D;
+    --logo-4: #413B28;
+    --logo-5: #6F6444;
+    --gold: #8A6A08;
+    --gold-b: #6B5206;
+    --gold-d: #B8920F;
+    --gold-s: #f5f5ed;
+    --gold-r: #E8C84A;
+    --bg:#F5F4F0;
+    --bg2:#EEEDE8;
+    --bg3:#E6E5DF;
+    --sf:#FAFAF7;
+    --sf2:#F0EFE9;
+    --bo:#DDDCD4;
+    --bo2:#CCCBB8;
+    --tx:#1A1A14;
+    --txm:#5A5A44;
+    --txd:#9A9A80;
+    --red:#C0392B;
+    --red-d:#FDECEA;
+    --red-b:#F0B0A8;
+    --red-t:#B02A1E;
+    --scan:transparent;
+  }
+}
 
-    @media (prefers-color-scheme: light) {
-      :root {
-        --gold:        #8A6A08;
-        --gold-dim:    #B8920F;
-        --gold-subtle: #FDF6E0;
-        --red:         #C0392B;
-        --red-dim:     #FDECEA;
-        --red-border:  #F0B0A8;
-        --red-text:    #B02A1E;
-        --bg:          #F5F4F0;
-        --bg-2:        #EEEDE8;
-        --border:      #DDDCD4;
-        --text:        #1A1A14;
-        --text-muted:  #5A5A44;
-        --text-dim:    #9A9A80;
-      }
-    }
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 0.15rem,var(--scan) 0.15rem,var(--scan) 0.285rem)}
 
-    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+html,body{
+  height:100%;
+  background:var(--bg);
+  color:var(--tx);
+  font-family:var(--sans);
+  font-size:min(14px, 100vi * 14 / 360);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
 
-    .page { min-height: 100vh; display: grid; grid-template-rows: auto 1fr auto; }
+.page{min-height:100vh;display:grid;grid-template-rows:auto 1fr auto}
 
-    header {
-      border-bottom: 1px solid var(--border);
-      padding: 0 40px; height: 56px;
-      background: var(--bg-2);
-      display: flex; align-items: center;
-    }
+header{border-bottom:calc(1rem / 14) solid var(--bo);padding:0 2.85rem;height:4.275rem;background:var(--bg2);
+  display:flex;align-items:center;justify-content:space-between}
 
-    .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-    .logo-name { font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: 0.06em; color: var(--text); }
+.logo{display:flex;align-items:center;gap:0.75rem;text-decoration:none}
+.logo svg{height:2rem;width:auto}
+.logo-name{font-family:var(--mono);font-size:0.9rem;color:var(--tx);letter-spacing:-0.05em}
+.logo-name span{color:var(--gold)}
 
-    main {
-      display: flex; align-items: center; justify-content: center;
-      padding: 60px 24px; position: relative; overflow: hidden;
-    }
+.theme-toggle{display:flex;border:calc(1rem / 14) solid var(--bo2);border-radius:0.285rem;overflow:hidden;background:var(--sf)}
+.tbtn{width:2.15rem;height:1.85rem;border:none;background:transparent;color:var(--txd);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s;border-right:calc(1rem / 14) solid var(--bo)}
+.tbtn:last-child{border-right:none}
+.tbtn:hover{background:var(--sf2);color:var(--txm)}
+.tbtn.active{background:var(--gold-s);color:var(--gold)}
+.tbtn svg{width:0.9rem;height:0.9rem}
 
-    .watermark {
-      position: absolute;
-      font-family: var(--mono); font-size: clamp(120px, 25vw, 240px); font-weight: 500;
-      color: var(--red-text); opacity: 0.04; user-select: none; pointer-events: none;
-      letter-spacing: -0.04em; line-height: 1;
-    }
+main{display:flex;align-items:center;justify-content:center;padding:4.275rem 2.85rem;min-height:100vh}
 
-    .error-display { text-align: center; max-width: 460px; position: relative; z-index: 1; }
+.card{max-width:36rem;width:100%;text-align:center}
 
-    /* Error glyph */
-    .error-glyph { margin: 0 auto 24px; width: 52px; height: 52px; }
-    .error-glyph svg { width: 100%; height: 100%; }
+.status{
+  font-family:var(--mono);font-size:12rem;font-weight:300;line-height:1;
+  letter-spacing:-.05em;color:var(--red-b);user-select:none;margin-bottom:2rem;
 
-    .status-badge {
-      display: inline-block;
-      font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
-      color: var(--red-text); border: 1px solid var(--red-border); background: var(--red-dim);
-      padding: 4px 10px; border-radius: 2px; margin-bottom: 28px;
-    }
+  @supports(-webkit-text-stroke:1px black) {
+    color:transparent;
+    -webkit-text-stroke:0.15rem var(--red-b);
+  }
+}
 
-    .error-title { font-size: clamp(26px, 4vw, 36px); font-weight: 500; color: var(--text); line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 16px; }
+.err-label{font-family:var(--mono);font-size:0.875rem;letter-spacing:.14em;
+  color:var(--txm);margin-bottom:0.75rem}
+h1{font-size:2rem;font-weight:500;color:var(--tx);letter-spacing:-.01em;margin-bottom:0.75rem}
+.sub{font-size:1rem;color:var(--txm);line-height:1.7;margin-bottom:2rem;overflow-wrap:anywhere}
 
-    .error-desc { font-size: 15px; color: var(--text-muted); line-height: 1.7; margin-bottom: 40px; }
+/* Error ref box */
+.ref-box{background:var(--sf);border:calc(1rem / 14) solid var(--bo);border-radius:0.285rem;padding:1rem 1.5rem;
+  margin-bottom:2rem;display:flex;align-items:center;justify-content:space-between;gap:0.85rem}
+.ref-lbl{font-family:var(--mono);font-size:0.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--txd)}
+.ref-id{font-family:var(--mono);font-size:0.85rem;color:var(--tx);letter-spacing:.04em}
+.ref-copy{background:transparent;border:none;cursor:pointer;color:var(--txd);
+  display:flex;align-items:center;gap:0.35rem;font-family:var(--mono);font-size:0.75rem;
+  padding:0.285rem 0.5rem;border-radius:0.15rem;border:calc(1rem / 14) solid transparent;transition:all .15s}
+.ref-copy:hover{background:var(--sf2);color:var(--txm);border-color:var(--bo)}
+.ref-copy svg{width:0.85rem;height:0.85rem}
 
-    .actions { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.divider{width:3.5rem;height:calc(1rem / 14);background:var(--red-b);margin:0 auto 2rem}
 
-    .btn-primary {
-      display: inline-flex; align-items: center; gap: 8px;
-      font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
-      padding: 11px 22px; background: var(--gold-subtle); color: var(--gold);
-      border: 1px solid var(--gold-dim); border-radius: 3px; text-decoration: none; transition: opacity 0.15s;
-    }
+.actions{display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;margin-bottom:2rem}
 
-    .btn-primary:hover { opacity: 0.8; }
+.btn{font-family:var(--mono);font-size:0.85rem;letter-spacing:.05em;padding:0.75rem 1.5rem;
+  border-radius:0.25rem;text-decoration:none;cursor:pointer;
+  transition:background .15s,color .15s,border-color .15s;border:calc(1rem / 14) solid var(--bo2);
+  background:var(--sf);color:var(--txm);display:inline-flex;align-items:center;gap:0.5rem}
+.btn:hover{background:var(--sf2);color:var(--tx);border-color:var(--txd)}
+.btn.primary{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.btn.primary:hover{background:var(--gold-b);border-color:var(--gold-b)}
+.btn svg{width:0.85rem;height:0.85rem;flex-shrink:0}
 
-    .btn-secondary {
-      display: inline-flex; align-items: center;
-      font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em;
-      color: var(--text-dim); text-decoration: none; transition: color 0.15s;
-    }
+.help-note{font-size:0.9rem;color:var(--txd);line-height:1.6}
+.help-note a{color:var(--txm);text-decoration:none;border-bottom:calc(1rem / 14) solid var(--bo2);transition:color .15s,border-color .15s}
+.help-note a:hover{color:var(--gold);border-color:var(--gold-d)}
 
-    .btn-secondary:hover { color: var(--text-muted); }
-    .divider { color: var(--text-dim); font-size: 12px; }
+.wm{position:fixed;top:60%;left:25%;width:max(28.5rem, 60vw);opacity:.03;pointer-events:none;z-index:0;transform: translate(-25%, -60%)}
 
-    footer {
-      border-top: 1px solid var(--border); padding: 14px 40px;
-      background: var(--bg-2);
-      display: flex; align-items: center; justify-content: space-between;
-    }
+footer{border-top:calc(1rem / 14) solid var(--bo);padding:1rem 2.85rem;display:flex;align-items:center;
+  justify-content:space-between;background:var(--bg2);flex-wrap:wrap;gap:0.75rem}
+.ft-l{font-family:var(--mono);font-size:0.75rem;color:var(--txd)}
+.ft-l span{color:var(--gold-d)}
+.ft-r{display:flex;gap:1.5rem}
+.ft-r a{font-family:var(--mono);font-size:0.75rem;color:var(--txd);text-decoration:none;transition:color .15s}
+.ft-r a:hover{color:var(--gold-b)}
 
-    .footer-msg { font-family: var(--mono); font-size: 11px; color: var(--text-dim); }
-    .footer-msg a { color: var(--gold-dim); text-decoration: none; }
-    .footer-msg a:hover { color: var(--gold); }
-    .footer-status { font-family: var(--mono); font-size: 11px; color: var(--text-dim); }
-
-    @media (max-width: 600px) {
-      header, footer { padding-left: 20px; padding-right: 20px; }
-    }
-  </style>
+@media(max-width:42rem){
+  header{padding:0 1.5rem}
+  main{padding:2.85rem 1.5rem}
+  footer{padding:1rem 1.5rem}
+  .status{font-size:6.25rem}
+  h1{font-size:1.25rem}
+  .ref-box{flex-direction:column;align-items:flex-start;gap:0.5rem}
+  .actions{gap:0.5rem}
+}
+</style>
 </head>
 <body>
 <div class="page">
 
-  <header>
-    <a href="/" class="logo">
-      <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
-        <polygon points="16,2 28.1,9 28.1,23 16,30 3.9,23 3.9,9" stroke="#A7820E" stroke-width="1.6" stroke-linejoin="round"/>
-        <path d="M13,11 L9,16 L13,21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M19,11 L23,16 L19,21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <span class="logo-name">hex</span>
-    </a>
-  </header>
+{{-- <header>
+  <a class="logo" href="/">
+    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs><clipPath id="hc"><polygon points="24,1 43.8,12 43.8,36 24,47 4.2,36 4.2,12"/></clipPath></defs>
+      <g clip-path="url(#hc)">
+        <polygon points="24,1 43.8,12 24,24 4.2,12" fill="#221908"/>
+        <polygon points="43.8,12 43.8,36 24,47 24,24" fill="#3D2D04"/>
+        <polygon points="4.2,12 24,24 24,47 4.2,36" fill="#1A1202"/>
+        <polygon points="16,1 24,24 16,47 4.2,24" fill="#5A4508"/>
+        <polygon points="32,1 43.8,24 32,47 24,24" fill="#C99A12" opacity="0.82"/>
+      </g>
+      <polygon points="24,1 43.8,12 43.8,36 24,47 4.2,36 4.2,12" fill="none" stroke="#A7820E" stroke-width="1.5" stroke-linejoin="round"/>
+    </svg>
+    <span class="logo-name">hex <span>/ mana</span></span>
+  </a>
+  <div class="theme-toggle" role="group" aria-label="Theme">
+    <button class="tbtn" data-mode="system" title="System" onclick="setTheme('system')">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="3" width="12" height="8" rx="1.5"/><path d="M5 13h6M8 11v2"/></svg>
+    </button>
+    <button class="tbtn" data-mode="light" title="Light" onclick="setTheme('light')">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.05 3.05l1.06 1.06M11.89 11.89l1.06 1.06M3.05 12.95l1.06-1.06M11.89 4.11l1.06-1.06"/></svg>
+    </button>
+    <button class="tbtn" data-mode="dark" title="Dark" onclick="setTheme('dark')">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M13.5 10A6 6 0 0 1 6 2.5a5.5 5.5 0 1 0 7.5 7.5z"/></svg>
+    </button>
+  </div>
+</header> --}}
 
-  <main>
-    <div class="watermark" aria-hidden="true">500</div>
+<main>
+  <div class="card">
+    <div class="status">{{ status }}</div>
+    {{-- <div class="err-label">{{ error.name }}</div> --}}
+    <h1>{{ label }}</h1>
+    @if(error.message != label)
+      <p class="sub">{{ error.message }}</p>
+    @endif
 
-    <div class="error-display">
-
-      <div class="error-glyph">
-        <svg viewBox="0 0 52 52" fill="none">
-          <circle cx="26" cy="26" r="22" stroke="#C0392B" stroke-width="1.5" fill="rgba(192,57,43,0.06)"/>
-          <line x1="26" y1="16" x2="26" y2="30" stroke="var(--red-text)" stroke-width="2" stroke-linecap="round"/>
-          <circle cx="26" cy="37" r="1.8" fill="var(--red-text)"/>
-        </svg>
+    {{-- <div class="ref-box">
+      <div>
+        <div class="ref-lbl">Error reference</div>
+        <div class="ref-id" id="ref-id">—</div>
       </div>
-
-      <div class="status-badge">500 Server Error</div>
-      <h1 class="error-title">{{ error.message ?? 'Something went wrong' }}</h1>
-      <p class="error-desc">
-        An unexpected error occurred on our end. Please try again in a moment.
-        If the problem persists, contact support.
-      </p>
-      <div class="actions">
-        <a href="javascript:location.reload()" class="btn-primary">
-          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M13.5 8A5.5 5.5 0 1 1 10 3"/>
-            <path d="M10 1v3.5H13.5"/>
-          </svg>
-          Try again
-        </a>
-        <span class="divider">·</span>
-        <a href="/" class="btn-secondary">Return home</a>
-      </div>
+      <button class="ref-copy" id="ref-copy-btn" onclick="copyRef()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 5V3.5A1.5 1.5 0 0 0 8.5 2h-5A1.5 1.5 0 0 0 2 3.5v5A1.5 1.5 0 0 0 3.5 10H5"/></svg>
+        Copy ref
+      </button>
     </div>
-  </main>
 
-  <footer>
-    <span class="footer-msg">Powered by <a href="#">Hex</a></span>
-    <span class="footer-status">HTTP 500</span>
-  </footer>
+    <div class="divider"></div>
+
+    <div class="actions">
+      <button class="btn primary" onclick="location.reload()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8A5.5 5.5 0 1 1 10 3.1M13.5 8V4.5h-3.5"/></svg>
+        Try again
+      </button>
+      <a href="/" class="btn">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3L3 8l5 5M3 8h10"/></svg>
+        Go home
+      </a>
+    </div>
+
+    <p class="help-note">
+      If this keeps happening, please <a href="mailto:info@innovaghx.com" id="report-link">contact our support team</a>.<br>
+      Include your error reference when you get in touch.
+    </p> --}}
+  </div>
+</main>
+
+<svg class="wm" viewBox="0 0 326 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M215 69.75L139.5 26L64 69.75L139.5 113.5L215 69.75Z" fill="var(--logo-3)"/>
+  <path d="M64 157.25L139.5 201L139.5 113.5L64 69.75V157.25Z" fill="var(--logo-1)"/>
+  <path d="M215 157.25V69.75L139.5 113.5L139.5 201L215 157.25Z" fill="var(--logo-2)"/>
+  <path d="M215 69.7501V157.25L139.5 201L64 157.25V69.7501L139.5 26.0001L215 69.7501ZM78.959 154.359L139.5 189.442L200.04 154.359L139.5 119.278L78.959 154.359ZM74 75.5128V145.676L136.993 109.174L139.5 107.721L142.007 109.174L205 145.676V75.5128L139.5 37.5577L74 75.5128Z" fill="var(--logo-4)"/>
+  <path d="M59 229.188C83.5499 217.526 111.013 211 140 211C168.987 211 196.45 217.526 221 229.188" stroke="var(--logo-5)" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="12 12"/>
+  <path d="M49 196C76.5808 183.176 107.434 176 140 176C172.566 176 203.419 183.176 231 196" stroke="var(--logo-5)" stroke-opacity="0.15" stroke-width="3" stroke-dasharray="12 12"/>
+  <path d="M140 11L144.051 21.9486L155 26L144.051 30.0514L140 41L135.949 30.0514L125 26L135.949 21.9486L140 11Z" fill="var(--logo-5)" fill-opacity="0.85"/>
+  <path d="M259 162L261.431 168.569L268 171L261.431 173.431L259 180L256.569 173.431L250 171L256.569 168.569L259 162Z" fill="var(--logo-5)" fill-opacity="0.5"/>
+  <circle cx="269" cy="104" r="3" fill="var(--logo-5)" fill-opacity="0.25"/>
+  <circle cx="34" cy="159" r="3" fill="var(--logo-5)" fill-opacity="0.25"/>
+  <circle cx="282" cy="97" r="2" fill="var(--logo-5)" fill-opacity="0.15"/>
+  <circle cx="25" cy="143" r="2" fill="var(--logo-5)" fill-opacity="0.15"/>
+  <circle cx="289" cy="116" r="5" fill="var(--logo-5)" fill-opacity="0.35"/>
+</svg>
+
+{{-- <footer>
+  <div class="ft-l">Hex / <span>InnovaGHX</span></div>
+  <div class="ft-r">
+    <a href="#">Documentation</a>
+    <a href="mailto:info@innovaghx.com">Support</a>
+  </div>
+</footer> --}}
 
 </div>
+<script>
+const TK='mana-err-theme';
+function setTheme(m){localStorage.setItem(TK,m);document.documentElement.dataset.theme=m;document.querySelectorAll('.tbtn').forEach(b=>b.classList.toggle('active',b.dataset.mode===m))}
+setTheme(localStorage.getItem(TK)||'system');
+
+// Generate error reference
+const ref='ERR-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+document.getElementById('ref-id').textContent=ref;
+document.getElementById('report-link').href=
+  `mailto:info@innovaghx.com?subject=500 Error: ${ref}&body=Error reference: ${ref}%0A%0AWhat I was doing:%0A`;
+
+function copyRef(){
+  navigator.clipboard.writeText(ref).then(()=>{
+    const btn=document.getElementById('ref-copy-btn');
+    btn.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:0.85rem;height:0.85rem"><path d="M2 8l4 4 8-8"/></svg> Copied!';
+    setTimeout(()=>{btn.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:0.85rem;height:0.85rem"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M10 5V3.5A1.5 1.5 0 0 0 8.5 2h-5A1.5 1.5 0 0 0 2 3.5v5A1.5 1.5 0 0 0 3.5 10H5"/></svg> Copy ref'},2000);
+  });
+}
+</script>
 </body>
 </html>
