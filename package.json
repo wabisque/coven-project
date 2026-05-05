@@ -14,8 +14,8 @@
     "#routes/*": "./routes/*"
   },
   "scripts": {
-    "start": "node .",
-    "dev": "node --watch-path . ."
+    "start": "node --import=tsx index.ts",
+    "dev": "node --import=tsx index.ts --watch . ."
   },
   "engines": {
     "node": ">=25.6.0"
@@ -41,5 +41,10 @@
   "homepage": "https://github.com/innova-ghx/hex-project#readme",
   "dependencies": {
     "@ighx/hex": "file:/Users/wabisque/Documents/GitHub/innova-ghx/hex-framework"
+  },
+  "devDependencies": {
+    "@types/node": "^25.2.3",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
   }
 }

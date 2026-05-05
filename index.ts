@@ -1,8 +1,4 @@
-/**
- * @import { NetworkInterfaceInfo } from 'node:os';
- */
-
-import { networkInterfaces } from 'node:os';
+import { networkInterfaces, type NetworkInterfaceInfo } from 'node:os';
 import { env, HttpServer } from '@ighx/hex';
 import app from '#bootstrap/app.js';
 
@@ -12,8 +8,8 @@ const mode = env('NODE_ENV', 'local');
 new HttpServer(app).listen(port, () => {
   let ipAddress;
 
-  for (const info of /** @type {NetworkInterfaceInfo[][]} */ (Object.values(networkInterfaces()).filter(Boolean))) {
-    for (const alias of info) {
+  for (const info of (Object.values(networkInterfaces()).filter(Boolean))) {
+    for (const alias of info!) {
       if (alias.family == 'IPv4' && !alias.internal) {
         ipAddress = alias.address;
 

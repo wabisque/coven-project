@@ -2,12 +2,8 @@ import { STATUS_CODES } from 'node:http';
 import { ErrorHandler, HttpError, JsonResponse, Provider, ViewResponse } from '@ighx/hex';
 
 export default class ErrorProvider extends Provider {
-  /**
-   * @override
-   * @returns {Promise<void>}
-   */
-  async boot() {
-    const handler = this._app.make(ErrorHandler);
+  override async boot(): Promise<void> {
+    const handler = this.app.make(ErrorHandler);
 
     handler.renderable(HttpError, (error, request) => {
       if (request.isAjax)
@@ -24,11 +20,7 @@ export default class ErrorProvider extends Provider {
     });
   }
 
-  /**
-   * @override
-   * @returns {void}
-   */
-  register() {
-    this._app.singleton(ErrorHandler, app => new ErrorHandler(app));
+  override register(): void {
+    this.app.singleton(ErrorHandler, app => new ErrorHandler(app));
   }
 }
