@@ -5,7 +5,7 @@
   "type": "module",
   "main": "index.js",
   "imports": {
-    "#~/*": "./*",
+    "#!/*": "./*",
     "#app/*": "./app/*",
     "#controllers/*": "./app/controllers/*",
     "#providers/*": "./app/providers/*",
