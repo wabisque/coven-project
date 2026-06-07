@@ -5,13 +5,7 @@
   "type": "module",
   "main": "index.js",
   "imports": {
-    "#!/*": "./*",
-    "#app/*": "./app/*",
-    "#controllers/*": "./app/controllers/*",
-    "#providers/*": "./app/providers/*",
-    "#bootstrap/*": "./bootstrap/*",
-    "#config/*": "./config/*",
-    "#routes/*": "./routes/*"
+    "#!/*": "./*"
   },
   "scripts": {
     "start": "node --import=tsx index.ts",
