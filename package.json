@@ -34,7 +34,7 @@
   },
   "homepage": "https://github.com/innova-ghx/hex-project#readme",
   "dependencies": {
-    "@ighx/hex": "file:/Users/wabisque/Documents/GitHub/innova-ghx/hex-framework"
+    "@hex-js/hex": "file:../hex-framework/packages/hex"
   },
   "devDependencies": {
     "@types/node": "^25.9.1",
