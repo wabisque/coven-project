@@ -1,13 +1,14 @@
 import { fileURLToPath } from "node:url";
-import { Application, RoutingServiceProvider } from "@hex-js/hex";
+import { Application, DatabaseServiceProvider, RoutingServiceProvider } from "@hex-js/hex";
 import AppServiceProvider from "#app/Providers/AppServiceProvider";
 import RouteServiceProvider from "#app/Providers/RouteServiceProvider";
 
 // Makes Ledger's API, as Laravel's bootstrap/app.php does: the app, its base path this project's folder (where
-// `.env` and config/ are), and its providers. server.ts serves it; each test file makes its own.
+// `.env` and config/ are), and its providers. server.ts serves it, hex.ts runs its commands, and each test
+// file makes its own.
 export function createApp(): Application {
   return new Application({
     basePath: fileURLToPath(new URL("..", import.meta.url)),
-    providers: [RoutingServiceProvider, AppServiceProvider, RouteServiceProvider],
+    providers: [RoutingServiceProvider, DatabaseServiceProvider, AppServiceProvider, RouteServiceProvider],
   });
 }

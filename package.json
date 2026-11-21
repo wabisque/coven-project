@@ -8,11 +8,13 @@
     "#app/*": "./app/*.ts",
     "#bootstrap/*": "./bootstrap/*.ts",
     "#config/*": "./config/*.ts",
+    "#database/*": "./database/*.ts",
     "#routes/*": "./routes/*.ts"
   },
   "scripts": {
     "start": "node server.ts",
     "dev": "node --watch server.ts",
+    "hex": "node hex.ts",
     "test": "node --test \"tests/**/*.test.ts\"",
     "typecheck": "tsc"
   },
