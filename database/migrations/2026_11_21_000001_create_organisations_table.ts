@@ -1,6 +1,6 @@
 import { Migration, Schema } from "@hex-js/hex";
 
-// Organizations (S6, S14): their name, base currency (D5), the month their fiscal year starts in (D2), and what
+// Organisations (S6, S14): their name, base currency (D5), the month their fiscal year starts in (D2), and what
 // heads their invoices and credit notes (I9), each of which may be empty.
 export default class extends Migration {
   async up() {

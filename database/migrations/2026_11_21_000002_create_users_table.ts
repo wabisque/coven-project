@@ -1,7 +1,7 @@
 import { Migration, Schema } from "@hex-js/hex";
 
 // Users: who they are, when their email was confirmed and a new one waiting to be (S3), their password's hash,
-// and the organization they're working in (S12).
+// and the organisation they're working in (S12).
 export default class extends Migration {
   async up() {
     await Schema.create("users", (table) => {

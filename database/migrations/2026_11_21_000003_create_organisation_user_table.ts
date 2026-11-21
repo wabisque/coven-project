@@ -1,6 +1,6 @@
 import { Migration, Schema } from "@hex-js/hex";
 
-// Who belongs to which organization, and as what (S5).
+// Who belongs to which organisation, and as what (S5).
 export default class extends Migration {
   async up() {
     await Schema.create("organisation_user", (table) => {

@@ -39,7 +39,7 @@ export default class DatabaseSeeder extends Seeder {
 
     const working: [User, Organisation][] = [[ama, mensah], [kofi, mensah], [esi, mensah], [yaw, mensah], [adjoa, bakery], [kwame, pharmacy]];
 
-    for(const [user, organization] of working)
-      await user.update({ current_organisation_id: organization.id });
+    for(const [user, organisation] of working)
+      await user.update({ current_organisation_id: organisation.id });
   }
 }
