@@ -1,0 +1,8 @@
+// What the config files export, so config() is typed by them (H6). A declaration, so it isn't loaded as one.
+declare module "@hex-js/hex" {
+  interface HexConfig {
+    app: typeof import("./app.ts").default;
+  }
+}
+
+export {};
