@@ -1,0 +1,39 @@
+// The database's tables, as the query builder knows them: written by Hex from the database, after migrating.
+// Write it again when a migration changes a table, rather than editing it.
+import type { Default, Generated } from "@hex-js/hex";
+
+declare module "@hex-js/hex" {
+  interface HexTables {
+    organisation_user: {
+      organisation_id: number;
+      user_id: number;
+      role: "owner" | "admin" | "accountant" | "viewer";
+      created_at: string | null;
+      updated_at: string | null;
+    };
+    organisations: {
+      id: Generated<number>;
+      name: string;
+      currency: string;
+      fiscal_year_start: Default<number>;
+      address: Default<string>;
+      phone: Default<string>;
+      email: Default<string>;
+      tin: Default<string>;
+      vat_number: Default<string>;
+      created_at: string | null;
+      updated_at: string | null;
+    };
+    users: {
+      id: Generated<number>;
+      name: string;
+      email: string;
+      email_verified_at: string | null;
+      pending_email: string | null;
+      password: string;
+      current_organisation_id: number | null;
+      created_at: string | null;
+      updated_at: string | null;
+    };
+  }
+}
