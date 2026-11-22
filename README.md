@@ -37,4 +37,9 @@ Its folders are imported by aliases, as Laravel's namespaces are — `#app/…`,
 - `tests/Feature/` holds its HTTP tests, which each serve the app on a free port; `tests/Unit/` the rest.
   A test file that uses the database calls `useDatabase(app)`.
 
-What it answers so far: `POST /api/forgot-password`.
+Every route under `/api` has a session — kept in the `sessions` table, its id in the `ledger_session` cookie
+(`config/session.ts`) — and refuses a request that changes something without the session's CSRF token, as
+Laravel's Sanctum does for an SPA on its own origin: `GET /api/csrf-cookie` sets the `XSRF-TOKEN` cookie,
+which Ledger sends back as the X-XSRF-TOKEN header (419 without it).
+
+What it answers so far: `GET /api/csrf-cookie`, `POST /api/forgot-password`.

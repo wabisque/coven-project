@@ -24,6 +24,14 @@ declare module "@hex-js/hex" {
       created_at: string | null;
       updated_at: string | null;
     };
+    sessions: {
+      id: string;
+      user_id: number | null;
+      ip_address: string | null;
+      user_agent: string | null;
+      payload: string;
+      last_activity: number;
+    };
     users: {
       id: Generated<number>;
       name: string;
