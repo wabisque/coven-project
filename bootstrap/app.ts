@@ -1,5 +1,12 @@
 import { fileURLToPath } from "node:url";
-import { Application, DatabaseServiceProvider, RoutingServiceProvider, SessionServiceProvider } from "@hex-js/hex";
+import {
+  Application,
+  AuthServiceProvider,
+  CacheServiceProvider,
+  DatabaseServiceProvider,
+  RoutingServiceProvider,
+  SessionServiceProvider,
+} from "@hex-js/hex";
 import AppServiceProvider from "#app/Providers/AppServiceProvider";
 import RouteServiceProvider from "#app/Providers/RouteServiceProvider";
 
@@ -13,6 +20,8 @@ export function createApp(): Application {
       RoutingServiceProvider,
       DatabaseServiceProvider,
       SessionServiceProvider,
+      CacheServiceProvider,
+      AuthServiceProvider,
       AppServiceProvider,
       RouteServiceProvider,
     ],

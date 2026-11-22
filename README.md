@@ -42,4 +42,9 @@ Every route under `/api` has a session — kept in the `sessions` table, its id 
 Laravel's Sanctum does for an SPA on its own origin: `GET /api/csrf-cookie` sets the `XSRF-TOKEN` cookie,
 which Ledger sends back as the X-XSRF-TOKEN header (419 without it).
 
+The cache (`config/cache.ts`) keeps values in the `cache` table, and the rate limiter its counts there with them.
+
+Users sign in through the session (`config/auth.ts`, the `web` guard), as the `User` model, which `HexAuth`
+names there, so `await request.user()` is a `User`.
+
 What it answers so far: `GET /api/csrf-cookie`, `POST /api/forgot-password`.

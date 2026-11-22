@@ -4,6 +4,11 @@ import type { Default, Generated } from "@hex-js/hex";
 
 declare module "@hex-js/hex" {
   interface HexTables {
+    cache: {
+      key: string;
+      value: string;
+      expiration: number;
+    };
     organisation_user: {
       organisation_id: number;
       user_id: number;

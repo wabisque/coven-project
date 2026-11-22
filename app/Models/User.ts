@@ -20,4 +20,9 @@ export default class User extends Model.table("users", {
   get verified() {
     return this.email_verified_at !== null;
   }
+
+  // The same, as Laravel's MustVerifyEmail says it, for the `verified` middleware.
+  hasVerifiedEmail() {
+    return this.verified;
+  }
 }
