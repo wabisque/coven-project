@@ -17,6 +17,15 @@ export default class User extends Model.table("users", {
     currentOrganisation: this.belongsTo(() => Organisation, { foreignKey: "current_organisation_id" }),
   };
 
+  // Them, with their organisations loaded, by name: as their resource answers with them (H24).
+  withOrganisations() {
+    // Loaded through a User, not `this`, whose relations TypeScript can't read inside the class: `this` there is
+    // whichever class extends it.
+    const user: User = this;
+
+    return user.load({ organisations: (query) => query.orderBy("name") });
+  }
+
   // Whether they've confirmed their email (S3).
   get verified() {
     return this.email_verified_at != null;

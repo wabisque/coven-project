@@ -6,6 +6,10 @@ import PasswordResetLinkController from "#app/Http/Controllers/Auth/PasswordRese
 import RegisteredUserController from "#app/Http/Controllers/Auth/RegisteredUserController";
 import VerifyEmailController from "#app/Http/Controllers/Auth/VerifyEmailController";
 import UserController from "#app/Http/Controllers/UserController";
+import LoginRequest from "#app/Http/Requests/Auth/LoginRequest";
+import NewPasswordRequest from "#app/Http/Requests/Auth/NewPasswordRequest";
+import PasswordResetLinkRequest from "#app/Http/Requests/Auth/PasswordResetLinkRequest";
+import RegisterRequest from "#app/Http/Requests/Auth/RegisterRequest";
 
 // Ledger's API, under `/api` (RouteServiceProvider). Its front end's calls — src/api/stub.ts in mana-project —
 // arrive here one by one, the stub leaving as each does. Signing in and its kin first (A, H23), as Laravel
@@ -15,14 +19,15 @@ export default function api() {
   // before anything that changes something (H17).
   Route.get("/csrf-cookie", () => Response.noContent()).name("csrf-cookie");
 
-  // For someone not signed in (409 for someone who is).
-  Route.middleware("guest").group((router) => {
-    router.post("/register", [RegisteredUserController, "store"]).name("register");
-    router.post("/login", [AuthenticatedSessionController, "store"]).name("login");
-    router.post("/forgot-password", [PasswordResetLinkController, "store"])
+  // For someone not signed in (409 for someone who is). Each names its form request after the method (H24),
+  // which checks what's sent before the method runs.
+  Route.middleware("guest").group(() => {
+    Route.post("/register", [RegisteredUserController, "store", RegisterRequest]).name("register");
+    Route.post("/login", [AuthenticatedSessionController, "store", LoginRequest]).name("login");
+    Route.post("/forgot-password", [PasswordResetLinkController, "store", PasswordResetLinkRequest])
       .name("password.email")
       .middleware("throttle:6,1,forgot");
-    router.post("/reset-password", [NewPasswordController, "store"]).name("password.store");
+    Route.post("/reset-password", [NewPasswordController, "store", NewPasswordRequest]).name("password.store");
   });
 
   // A confirmation link, signed or not (S3).
@@ -32,10 +37,10 @@ export default function api() {
     .middleware("signed", "throttle:6,1,verify");
 
   // For someone signed in (401 otherwise).
-  Route.middleware("auth").group((router) => {
-    router.get("/user", [UserController, "show"]).name("user");
-    router.post("/logout", [AuthenticatedSessionController, "destroy"]).name("logout");
-    router.post("/email/verification-notification", [EmailVerificationNotificationController, "store"])
+  Route.middleware("auth").group(() => {
+    Route.get("/user", [UserController, "show"]).name("user");
+    Route.post("/logout", [AuthenticatedSessionController, "destroy"]).name("logout");
+    Route.post("/email/verification-notification", [EmailVerificationNotificationController, "store"])
       .name("verification.send")
       .middleware("throttle:6,1,resend");
   });

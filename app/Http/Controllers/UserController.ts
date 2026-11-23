@@ -10,6 +10,6 @@ export default class UserController {
     if(!user)
       throw new AuthenticationError();
 
-    return new UserResource(user);
+    return new UserResource(await user.withOrganisations());
   }
 }
