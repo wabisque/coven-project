@@ -1,5 +1,5 @@
 import { Auth, DB, Hash, Mail, QueryError, ValidationError } from "@hex-js/hex";
-import type RegisterRequest from "#app/Http/Requests/Auth/RegisterRequest";
+import RegisterRequest from "#app/Http/Requests/Auth/RegisterRequest";
 import UserResource from "#app/Http/Resources/UserResource";
 import VerifyEmailMail from "#app/Mail/VerifyEmailMail";
 import Organisation from "#app/Models/Organisation";
@@ -10,6 +10,8 @@ import User from "#app/Models/User";
 // they're signed in and sent a link to confirm their email, which restricts nothing until then (A2). 201, the
 // user as the API has them. Joining by invitation comes with Members.
 export default class RegisteredUserController {
+  static readonly requests = { store: RegisterRequest };
+
   async store(request: RegisterRequest) {
     const input = request.validated();
 

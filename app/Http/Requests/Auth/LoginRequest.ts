@@ -1,21 +1,14 @@
-import { Auth, FormRequest, RateLimiter, rules, ValidationError } from "@hex-js/hex";
+import { Auth, FormRequest, RateLimiter, ValidationError } from "@hex-js/hex";
 
 // Signing in (A8; the stub's signIn()), as Laravel Breeze's LoginRequest: an email and a password, checked
 // against the user's hash; five wrong tries for an email from an address, and it waits a minute (H18).
-export default class LoginRequest extends FormRequest {
-  rules() {
-    return rules({
-      email: "required|string|email",
-      password: "required|string",
-    });
-  }
-
-  // Signs them in by their email and password, or says why not, on `email`, as Breeze's authenticate(). Its
-  // input is read as Breeze reads it, with string(): it has passed by now, and inside the class validated()
-  // can't be typed, `this` being whichever class extends it.
+export default class LoginRequest extends FormRequest.rules({
+  email: "required|string|email",
+  password: "required|string",
+}) {
+  // Signs them in by their email and password, or says why not, on `email`, as Breeze's authenticate().
   async authenticate() {
-    const email = this.string("email");
-    const password = this.string("password");
+    const { email, password } = this.validated();
     const key = this.throttleKey();
 
     if(await RateLimiter.tooManyAttempts(key, 5)) {
@@ -35,6 +28,6 @@ export default class LoginRequest extends FormRequest {
 
   // What wrong tries are counted by: the email, whatever its case, from the address it's tried from.
   private throttleKey() {
-    return `${this.string("email").toLowerCase()}|${this.ip() ?? ""}`;
+    return `${this.validated("email").toLowerCase()}|${this.ip() ?? ""}`;
   }
 }
