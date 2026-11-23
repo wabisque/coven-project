@@ -6,6 +6,7 @@ this API, `src/api/stub.ts`, whose calls arrive here one by one.
 ```sh
 npm install
 cp .env.example .env    # then set DB_USERNAME and DB_PASSWORD for your MySQL
+npm run hex key:generate  # the app's key, in .env's APP_KEY, which signs its links
 npm run hex migrate     # makes the tables in DB_DATABASE (hex_ledger), and writes database/tables.d.ts
 npm run hex db:seed     # the stub's world: ama@mensah.test and the rest, each with "password"
 npm run dev        # serves it on APP_PORT, restarting on changes
@@ -47,4 +48,7 @@ The cache (`config/cache.ts`) keeps values in the `cache` table, and the rate li
 Users sign in through the session (`config/auth.ts`, the `web` guard), as the `User` model, which `HexAuth`
 names there, so `await request.user()` is a `User`.
 
-What it answers so far: `GET /api/csrf-cookie`, `POST /api/forgot-password`.
+Mail (`config/mail.ts`) is written out to the console while developing, so a reset link can be followed from
+there; its links go to Ledger's pages, at FRONTEND_URL (`http://localhost:5173`, Vite's, unless said).
+
+What it answers so far: `GET /api/csrf-cookie`, `POST /api/forgot-password` (mailing the link).

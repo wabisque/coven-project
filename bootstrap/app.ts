@@ -4,6 +4,7 @@ import {
   AuthServiceProvider,
   CacheServiceProvider,
   DatabaseServiceProvider,
+  MailServiceProvider,
   RoutingServiceProvider,
   SessionServiceProvider,
 } from "@hex-js/hex";
@@ -22,6 +23,7 @@ export function createApp(): Application {
       SessionServiceProvider,
       CacheServiceProvider,
       AuthServiceProvider,
+      MailServiceProvider,
       AppServiceProvider,
       RouteServiceProvider,
     ],

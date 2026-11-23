@@ -29,6 +29,11 @@ declare module "@hex-js/hex" {
       created_at: string | null;
       updated_at: string | null;
     };
+    password_reset_tokens: {
+      email: string;
+      token: string;
+      created_at: string | null;
+    };
     sessions: {
       id: string;
       user_id: number | null;
