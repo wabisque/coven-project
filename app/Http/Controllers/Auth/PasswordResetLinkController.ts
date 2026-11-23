@@ -13,7 +13,9 @@ export default class PasswordResetLinkController {
     await Password.sendResetLink({ email }, async (user, token) => {
       const query = new URLSearchParams({ token, email: user.email });
 
-      await Mail.to(user).send(new ResetPasswordMail(user.name, `${config("app.frontendUrl")}/reset-password?${query}`));
+      const url = `${config("app.frontendUrl")}/reset-password?${query}`;
+
+      await Mail.to(user).send(new ResetPasswordMail(user.name, url));
     });
 
     return null;

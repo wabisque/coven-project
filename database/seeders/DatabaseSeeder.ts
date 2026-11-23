@@ -8,7 +8,13 @@ import User from "#app/Models/User";
 export default class DatabaseSeeder extends Seeder {
   async run() {
     const password = await Hash.make("password");
-    const person = (name: string, email: string) => User.create({ name, email, email_verified_at: new Date(), password });
+    const person = (name: string, email: string) => User.create({
+      name,
+      email,
+      email_verified_at: new Date(),
+      password,
+      terms_accepted_at: new Date(),
+    });
 
     const ama = await person("Ama Mensah", "ama@mensah.test");
     const kofi = await person("Kofi Boateng", "kofi@mensah.test");

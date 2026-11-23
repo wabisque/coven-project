@@ -35,7 +35,7 @@ one at a time, each test in a transaction rolled back after it). It's laid out a
 Its folders are imported by aliases, as Laravel's namespaces are — `#app/…`, `#bootstrap/…`, `#config/…`,
 `#database/…`, `#routes/…` — which `package.json`'s `imports` maps to the `.ts` files, for Node and TypeScript alike:
 `import { createApp } from "#bootstrap/app"`.
-- `tests/Feature/` holds its HTTP tests, which each serve the app on a free port; `tests/Unit/` the rest.
+- `tests/Feature/` holds its HTTP tests (`tests/Feature/Auth/` signing in and its kin), which each serve the app on a free port; `tests/Unit/` the rest.
   A test file that uses the database calls `useDatabase(app)`.
 
 Every route under `/api` has a session — kept in the `sessions` table, its id in the `ledger_session` cookie
@@ -51,4 +51,11 @@ names there, so `await request.user()` is a `User`.
 Mail (`config/mail.ts`) is written out to the console while developing, so a reset link can be followed from
 there; its links go to Ledger's pages, at FRONTEND_URL (`http://localhost:5173`, Vite's, unless said).
 
-What it answers so far: `GET /api/csrf-cookie`, `POST /api/forgot-password` (mailing the link).
+What it answers so far, as Laravel Breeze's API — each answering with the user as `app/Http/Resources/UserResource.ts`
+writes them where it answers with one:
+
+- `GET /api/csrf-cookie` — the XSRF-TOKEN cookie.
+- Signed out (`guest`; 409 when signed in): `POST /api/register` (201), `POST /api/login` (five wrong tries, then a
+  minute's wait), `POST /api/forgot-password` (mailing the link), `POST /api/reset-password`.
+- `POST /api/verify-email/{id}/{hash}?expires=…&signature=…` — the confirmation link, signed in or not.
+- Signed in (`auth`; 401 otherwise): `GET /api/user`, `POST /api/logout`, `POST /api/email/verification-notification`.

@@ -49,6 +49,7 @@ declare module "@hex-js/hex" {
       email_verified_at: string | null;
       pending_email: string | null;
       password: string;
+      terms_accepted_at: string | null;
       current_organisation_id: number | null;
       created_at: string | null;
       updated_at: string | null;
