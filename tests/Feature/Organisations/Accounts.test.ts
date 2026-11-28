@@ -4,7 +4,7 @@ import { createTestClient, useDatabase } from "@hex-js/testing";
 import Account from "#app/Models/Account";
 import Organisation from "#app/Models/Organisation";
 import type User from "#app/Models/User";
-import ChartTemplate from "#app/Support/ChartTemplate";
+import StarterBooks from "#app/Support/StarterBooks";
 import { createApp } from "#bootstrap/app";
 import OrganisationFactory from "#database/factories/OrganisationFactory";
 import UserFactory from "#database/factories/UserFactory";
@@ -48,8 +48,8 @@ async function world() {
   await mensah.related("members").attach(people.Abena, { role: "accountant" });
   await mensah.related("members").attach(people.Efua, { role: "viewer" });
   await bakery.related("members").attach(people.Esi, { role: "owner" });
-  await ChartTemplate.start(mensah, { sample: true });
-  await ChartTemplate.start(bakery);
+  await StarterBooks.start(mensah, { sample: true });
+  await StarterBooks.start(bakery);
 
   return { mensah, bakery, people };
 }

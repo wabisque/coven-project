@@ -79,6 +79,9 @@ export default class AccountController {
     if(await account.hasEntries())
       throw new HttpError(422, "This account has entries, so it can only be archived.");
 
+    if(await this.current.organisation.related("taxRates").where("account_id", account.id).exists())
+      throw new HttpError(422, "A tax rate uses this account, so it can't be deleted.");
+
     await account.delete();
 
     return null;

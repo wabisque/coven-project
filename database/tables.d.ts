@@ -24,6 +24,21 @@ declare module "@hex-js/hex" {
       value: string;
       expiration: number;
     };
+    contacts: {
+      id: Generated<number>;
+      organisation_id: number;
+      name: string;
+      kind: "customer" | "supplier" | "both";
+      email: Default<string>;
+      phone: Default<string>;
+      address: Default<string>;
+      tin: Default<string>;
+      terms: Default<number>;
+      notes: string;
+      archived: Default<number>;
+      created_at: string | null;
+      updated_at: string | null;
+    };
     organisation_invitations: {
       id: Generated<number>;
       organisation_id: number;
@@ -69,6 +84,17 @@ declare module "@hex-js/hex" {
       user_agent: string | null;
       payload: string;
       last_activity: number;
+    };
+    tax_rates: {
+      id: Generated<number>;
+      organisation_id: number;
+      name: string;
+      rate: number;
+      account_id: number | null;
+      is_default: Default<number>;
+      archived: Default<number>;
+      created_at: string | null;
+      updated_at: string | null;
     };
     users: {
       id: Generated<number>;

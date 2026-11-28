@@ -1,5 +1,7 @@
 import { Response, Route } from "@hex-js/hex";
 import AuthenticatedSessionController from "#app/Http/Controllers/Auth/AuthenticatedSessionController";
+import ContactController from "#app/Http/Controllers/Organisations/ContactController";
+import TaxRateController from "#app/Http/Controllers/Organisations/TaxRateController";
 import AccountController from "#app/Http/Controllers/Organisations/AccountController";
 import EmailVerificationNotificationController from "#app/Http/Controllers/Auth/EmailVerificationNotificationController";
 import InvitationController from "#app/Http/Controllers/Organisations/InvitationController";
@@ -100,6 +102,20 @@ export default function api() {
     Route.post("/accounts/{account}/restore", [AccountController, "restore"]).name("organisations.accounts.restore").whereNumber("account");
     Route.delete("/accounts/{account}", [AccountController, "destroy"]).name("organisations.accounts.destroy").whereNumber("account");
     Route.post("/chart/review", [AccountController, "review"]).name("organisations.chart.review");
+    // Its tax rates (I3): read by everyone in it, changed by its owner and admins.
+    Route.get("/tax-rates", [TaxRateController, "index"]).name("organisations.taxRates.index");
+    Route.post("/tax-rates", [TaxRateController, "store"]).name("organisations.taxRates.store");
+    Route.patch("/tax-rates/{taxRate}", [TaxRateController, "update"]).name("organisations.taxRates.update").whereNumber("taxRate");
+    Route.post("/tax-rates/{taxRate}/archive", [TaxRateController, "archive"]).name("organisations.taxRates.archive").whereNumber("taxRate");
+    Route.post("/tax-rates/{taxRate}/restore", [TaxRateController, "restore"]).name("organisations.taxRates.restore").whereNumber("taxRate");
+    Route.delete("/tax-rates/{taxRate}", [TaxRateController, "destroy"]).name("organisations.taxRates.destroy").whereNumber("taxRate");
+    // Its customers and suppliers (K1): read by everyone in it, changed by those who record.
+    Route.get("/contacts", [ContactController, "index"]).name("organisations.contacts.index");
+    Route.post("/contacts", [ContactController, "store"]).name("organisations.contacts.store");
+    Route.patch("/contacts/{contact}", [ContactController, "update"]).name("organisations.contacts.update").whereNumber("contact");
+    Route.post("/contacts/{contact}/archive", [ContactController, "archive"]).name("organisations.contacts.archive").whereNumber("contact");
+    Route.post("/contacts/{contact}/restore", [ContactController, "restore"]).name("organisations.contacts.restore").whereNumber("contact");
+    Route.delete("/contacts/{contact}", [ContactController, "destroy"]).name("organisations.contacts.destroy").whereNumber("contact");
     // Its settings (S14, I9), for its owner and admins.
     Route.get("/settings", [SettingsController, "show"]).name("organisations.settings.show");
     Route.patch("/settings", [SettingsController, "update"]).name("organisations.settings.update");

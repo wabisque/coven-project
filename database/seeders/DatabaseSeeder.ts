@@ -1,7 +1,7 @@
 import { Hash, Seeder } from "@hex-js/hex";
 import Organisation from "#app/Models/Organisation";
 import User from "#app/Models/User";
-import ChartTemplate from "#app/Support/ChartTemplate";
+import StarterBooks from "#app/Support/StarterBooks";
 
 // The world Ledger's stub shows (`src/api/stub.ts`), for development: Ama Mensah owns Mensah & Sons Trading,
 // with Kofi, Esi and Yaw; she keeps the accounts of Adjoa's Bakery; Kwame owns Osei Pharmacy. Everyone signs in
@@ -45,9 +45,9 @@ export default class DatabaseSeeder extends Seeder {
     await pharmacy.related("members").attach(kwame, { role: "owner" });
 
     // Mensah & Sons starts established, with the sample books' extras; the others from the template, to be reviewed.
-    await ChartTemplate.start(mensah, { sample: true });
-    await ChartTemplate.start(bakery);
-    await ChartTemplate.start(pharmacy);
+    await StarterBooks.start(mensah, { sample: true });
+    await StarterBooks.start(bakery);
+    await StarterBooks.start(pharmacy);
     const working: [User, Organisation][] = [[ama, mensah], [kofi, mensah], [esi, mensah], [yaw, mensah], [adjoa, bakery], [kwame, pharmacy]];
 
     for(const [user, organisation] of working)
