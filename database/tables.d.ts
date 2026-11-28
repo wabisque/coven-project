@@ -4,6 +4,21 @@ import type { Default, Generated } from "@hex-js/hex";
 
 declare module "@hex-js/hex" {
   interface HexTables {
+    accounts: {
+      id: Generated<number>;
+      organisation_id: number;
+      code: string | null;
+      name: string;
+      type: "asset" | "liability" | "equity" | "income" | "expense";
+      sub_type: string;
+      currency: string;
+      description: Default<string>;
+      cash_flow: "operating" | "investing" | "financing" | null;
+      system: Default<number>;
+      archived: Default<number>;
+      created_at: string | null;
+      updated_at: string | null;
+    };
     cache: {
       key: string;
       value: string;
@@ -40,6 +55,7 @@ declare module "@hex-js/hex" {
       vat_number: Default<string>;
       created_at: string | null;
       updated_at: string | null;
+      chart_reviewed_at: string | null;
     };
     password_reset_tokens: {
       email: string;

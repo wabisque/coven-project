@@ -1,5 +1,6 @@
 import { Response, Route } from "@hex-js/hex";
 import AuthenticatedSessionController from "#app/Http/Controllers/Auth/AuthenticatedSessionController";
+import AccountController from "#app/Http/Controllers/Organisations/AccountController";
 import EmailVerificationNotificationController from "#app/Http/Controllers/Auth/EmailVerificationNotificationController";
 import InvitationController from "#app/Http/Controllers/Organisations/InvitationController";
 import InvitationLinkController from "#app/Http/Controllers/InvitationLinkController";
@@ -91,6 +92,14 @@ export default function api() {
     Route.post("/invitations", [InvitationController, "store"]).name("organisations.invitations.store");
     Route.post("/invitations/{invitation}/resend", [InvitationController, "resend"]).name("organisations.invitations.resend").whereNumber("invitation").middleware("throttle:6,1,invite");
     Route.delete("/invitations/{invitation}", [InvitationController, "destroy"]).name("organisations.invitations.destroy").whereNumber("invitation");
+    // Its chart of accounts (G): read by everyone in it, changed by those who record; the chart's review ticked off.
+    Route.get("/accounts", [AccountController, "index"]).name("organisations.accounts.index");
+    Route.post("/accounts", [AccountController, "store"]).name("organisations.accounts.store");
+    Route.patch("/accounts/{account}", [AccountController, "update"]).name("organisations.accounts.update").whereNumber("account");
+    Route.post("/accounts/{account}/archive", [AccountController, "archive"]).name("organisations.accounts.archive").whereNumber("account");
+    Route.post("/accounts/{account}/restore", [AccountController, "restore"]).name("organisations.accounts.restore").whereNumber("account");
+    Route.delete("/accounts/{account}", [AccountController, "destroy"]).name("organisations.accounts.destroy").whereNumber("account");
+    Route.post("/chart/review", [AccountController, "review"]).name("organisations.chart.review");
     // Its settings (S14, I9), for its owner and admins.
     Route.get("/settings", [SettingsController, "show"]).name("organisations.settings.show");
     Route.patch("/settings", [SettingsController, "update"]).name("organisations.settings.update");

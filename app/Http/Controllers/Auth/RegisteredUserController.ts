@@ -4,6 +4,7 @@ import UserResource from "#app/Http/Resources/UserResource";
 import VerifyEmailMail from "#app/Mail/VerifyEmailMail";
 import Invitation from "#app/Models/Invitation";
 import Organisation from "#app/Models/Organisation";
+import ChartTemplate from "#app/Support/ChartTemplate";
 import User from "#app/Models/User";
 
 // Registering (A1, A6, A7; the stub's register()), as Laravel's RegisteredUserController: what RegisterRequest
@@ -35,6 +36,7 @@ export default class RegisteredUserController {
       });
 
       await organisation.related("members").attach(made, { role: "owner" });
+      await ChartTemplate.start(organisation);
 
       return made;
     }).catch((error: unknown) => {
