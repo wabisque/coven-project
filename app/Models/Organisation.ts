@@ -1,6 +1,7 @@
 import { Model } from "@hex-js/hex";
 import Account from "#app/Models/Account";
 import Contact from "#app/Models/Contact";
+import Entry from "#app/Models/Entry";
 import TaxRate from "#app/Models/TaxRate";
 import Invitation from "#app/Models/Invitation";
 import Membership from "#app/Models/Membership";
@@ -11,15 +12,16 @@ export default class Organisation extends Model.table("organisations", { casts: 
   readonly relations = {
     accounts: this.hasMany(() => Account),
     contacts: this.hasMany(() => Contact),
+    entries: this.hasMany(() => Entry),
     taxRates: this.hasMany(() => TaxRate),
     memberships: this.hasMany(() => Membership),
     invitations: this.hasMany(() => Invitation),
     members: this.belongsToMany(() => User, { table: "organisation_user", pivot: ["role"], timestamps: true }),
   };
 
-  // Whether anything's been recorded in its books (D5), which fixes its base currency. Nothing can be yet: the books
-  // arrive in Ledger's API after the settings, and this is where they say so.
+  // Whether anything's been recorded in its books (D5), which fixes its base currency: any entry, the opening
+  // balances' too.
   async hasTransactions(): Promise<boolean> {
-    return false;
+    return this.related("entries").exists();
   }
 }

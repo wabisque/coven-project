@@ -2,6 +2,9 @@ import { Response, Route } from "@hex-js/hex";
 import AuthenticatedSessionController from "#app/Http/Controllers/Auth/AuthenticatedSessionController";
 import ContactController from "#app/Http/Controllers/Organisations/ContactController";
 import TaxRateController from "#app/Http/Controllers/Organisations/TaxRateController";
+import BooksController from "#app/Http/Controllers/Organisations/BooksController";
+import OpeningBalanceController from "#app/Http/Controllers/Organisations/OpeningBalanceController";
+import EntryController from "#app/Http/Controllers/Organisations/EntryController";
 import AccountController from "#app/Http/Controllers/Organisations/AccountController";
 import EmailVerificationNotificationController from "#app/Http/Controllers/Auth/EmailVerificationNotificationController";
 import InvitationController from "#app/Http/Controllers/Organisations/InvitationController";
@@ -101,7 +104,22 @@ export default function api() {
     Route.post("/accounts/{account}/archive", [AccountController, "archive"]).name("organisations.accounts.archive").whereNumber("account");
     Route.post("/accounts/{account}/restore", [AccountController, "restore"]).name("organisations.accounts.restore").whereNumber("account");
     Route.delete("/accounts/{account}", [AccountController, "destroy"]).name("organisations.accounts.destroy").whereNumber("account");
+    Route.get("/accounts/{account}/entries", [AccountController, "entries"]).name("organisations.accounts.entries").whereNumber("account");
     Route.post("/chart/review", [AccountController, "review"]).name("organisations.chart.review");
+    // Its journal (T): read by everyone in it, recorded in by those who record. Its form's starting point comes first, so
+    // it isn't taken for an entry.
+    Route.get("/entries", [EntryController, "index"]).name("organisations.entries.index");
+    Route.get("/entries/setup", [EntryController, "setup"]).name("organisations.entries.setup");
+    Route.post("/entries", [EntryController, "store"]).name("organisations.entries.store");
+    Route.get("/entries/{entry}", [EntryController, "show"]).name("organisations.entries.show").whereNumber("entry");
+    Route.patch("/entries/{entry}", [EntryController, "update"]).name("organisations.entries.update").whereNumber("entry");
+    Route.delete("/entries/{entry}", [EntryController, "destroy"]).name("organisations.entries.destroy").whereNumber("entry");
+    // Its opening balances (T9): the day the books start and what each balance-sheet account stood at, as one entry.
+    Route.get("/opening-balances", [OpeningBalanceController, "show"]).name("organisations.openingBalances.show");
+    Route.put("/opening-balances", [OpeningBalanceController, "update"]).name("organisations.openingBalances.update");
+    // How it numbers what it records, and the day its books are closed to (S7, S8), for its owner and admins.
+    Route.get("/books", [BooksController, "show"]).name("organisations.books.show");
+    Route.patch("/books", [BooksController, "update"]).name("organisations.books.update");
     // Its tax rates (I3): read by everyone in it, changed by its owner and admins.
     Route.get("/tax-rates", [TaxRateController, "index"]).name("organisations.taxRates.index");
     Route.post("/tax-rates", [TaxRateController, "store"]).name("organisations.taxRates.store");

@@ -39,6 +39,35 @@ declare module "@hex-js/hex" {
       created_at: string | null;
       updated_at: string | null;
     };
+    entries: {
+      id: Generated<number>;
+      organisation_id: number;
+      date: string;
+      reference: string;
+      description: string;
+      rate: string | null;
+      is_opening: Default<number>;
+      source_type: string | null;
+      source_id: number | null;
+      recorded_by: number | null;
+      changed_by: number | null;
+      changed_at: string | null;
+      created_at: string | null;
+      updated_at: string | null;
+    };
+    entry_lines: {
+      id: Generated<number>;
+      entry_id: number;
+      organisation_id: number;
+      account_id: number;
+      contact_id: number | null;
+      due_date: string | null;
+      memo: Default<string>;
+      debit: Default<number>;
+      credit: Default<number>;
+      base_debit: Default<number>;
+      base_credit: Default<number>;
+    };
     organisation_invitations: {
       id: Generated<number>;
       organisation_id: number;
@@ -71,6 +100,13 @@ declare module "@hex-js/hex" {
       created_at: string | null;
       updated_at: string | null;
       chart_reviewed_at: string | null;
+      reference_prefix: Default<string>;
+      next_reference: number | null;
+      invoice_prefix: Default<string>;
+      next_invoice: number | null;
+      credit_note_prefix: Default<string>;
+      next_credit_note: number | null;
+      lock_date: string | null;
     };
     password_reset_tokens: {
       email: string;

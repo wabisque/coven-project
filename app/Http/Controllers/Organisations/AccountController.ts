@@ -4,9 +4,14 @@ import AccountRequest from "#app/Http/Requests/Accounts/AccountRequest";
 import AccountResource from "#app/Http/Resources/AccountResource";
 import ChartResource from "#app/Http/Resources/ChartResource";
 import Account from "#app/Models/Account";
+import EntryLine from "#app/Models/EntryLine";
+import Balances from "#app/Support/Balances";
 import AccountTypes from "#app/Support/AccountTypes";
 import type CurrentOrganisation from "#app/Support/CurrentOrganisation";
 import type { AccountType, CashFlowClass } from "#app/Support/internal";
+
+// How many of an account's entries a page holds (T8).
+const PER_PAGE = 25;
 
 // An organisation's chart of accounts (G1–G10; the stub's accounts(), createAccount(), updateAccount(),
 // archiveAccount(), restoreAccount(), deleteAccount() and markChartReviewed()). Anyone in the organisation reads it;
@@ -24,7 +29,11 @@ export default class AccountController {
   async index() {
     const organisation = this.current.organisation;
 
-    return new ChartResource(await organisation.load({ accounts: (query) => query.orderBy("id") }));
+    const chart = await organisation.load({ accounts: (query) => query.orderBy("id") });
+
+    await Balances.load(organisation, chart.accounts);
+
+    return new ChartResource(chart);
   }
 
   async store(request: AccountRequest) {
@@ -32,7 +41,7 @@ export default class AccountController {
     // Read again, for the columns the database defaulted (system, archived).
     const account = await (await Account.create({ ...checked, organisation_id: this.current.organisation.id })).refresh();
 
-    return new AccountResource(account).status(201);
+    return (await this.shown(account)).status(201);
   }
 
   async update(request: AccountRequest) {
@@ -40,7 +49,7 @@ export default class AccountController {
 
     await account.update(await this.checked(request, account));
 
-    return new AccountResource(account);
+    return this.shown(account);
   }
 
   // Hides an account from the list and the pickers; its entries stay in the history and reports (G5).
@@ -54,7 +63,7 @@ export default class AccountController {
 
     await account.update({ archived: true });
 
-    return new AccountResource(account);
+    return this.shown(account);
   }
 
   async restore(request: Request) {
@@ -64,7 +73,7 @@ export default class AccountController {
 
     await account.update({ archived: false });
 
-    return new AccountResource(account);
+    return this.shown(account);
   }
 
   // Removes an account for good: only one with no entries, and not one Ledger uses itself (G5).
@@ -93,6 +102,61 @@ export default class AccountController {
     await this.current.organisation.update({ chart_reviewed_at: new Date() });
 
     return null;
+  }
+
+  // One account's entries (T8), newest first within a day range: its debits and credits on each entry in its own
+  // currency, and its balance after each (on its type's normal side, G8), how many match and how many there are on it.
+  async entries(request: Request) {
+    const account = await this.target(request);
+    const sign = account.type == "asset" || account.type == "expense" ? 1 : -1;
+    const lines = await EntryLine.query()
+      .join("entries", "entries.id", "entry_lines.entry_id")
+      .where("entry_lines.organisation_id", this.current.organisation.id)
+      .where("entry_lines.account_id", account.id)
+      .orderBy("entries.date")
+      .orderBy("entries.id")
+      .select("entries.id as id", "entries.date as date", "entries.reference as reference", "entries.description as description", "entry_lines.debit as debit", "entry_lines.credit as credit")
+      .get();
+    const entries: { id: number; date: string; reference: string; description: string; debit: number; credit: number; balance: number }[] = [];
+    let balance = 0;
+
+    // Oldest first, to keep the balance running; one row to an entry, however many of its lines are on the account.
+    for(const line of lines) {
+      const last = entries.at(-1);
+
+      if(last?.id == line.id) {
+        last.debit += line.debit;
+        last.credit += line.credit;
+      } else
+        entries.push({ id: line.id, date: line.date, reference: line.reference, description: line.description, debit: line.debit, credit: line.credit, balance: 0 });
+    }
+
+    for(const entry of entries) {
+      balance += sign * (entry.debit - entry.credit);
+      entry.balance = balance;
+    }
+
+    const from = request.string("from");
+    const to = request.string("to");
+    const matching = entries.filter((entry) => (!from || entry.date >= from) && (!to || entry.date <= to)).reverse();
+    const pages = Math.max(1, Math.ceil(matching.length / PER_PAGE));
+    const page = Math.min(Math.max(1, request.integer("page", 1)), pages);
+
+    return {
+      currency: account.currency,
+      rows: matching.slice((page - 1) * PER_PAGE, page * PER_PAGE),
+      total: matching.length,
+      recorded: entries.length,
+      page,
+      page_size: PER_PAGE,
+    };
+  }
+
+  // The account, with what it stands at, as Accounts shows it.
+  private async shown(account: Account) {
+    await Balances.load(this.current.organisation, [account]);
+
+    return new AccountResource(account);
   }
 
   private target(request: Request) {
