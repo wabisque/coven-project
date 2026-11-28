@@ -2,9 +2,9 @@ import { Model } from "@hex-js/hex";
 import Account from "#app/Models/Account";
 import EntryLine from "#app/Models/EntryLine";
 import Organisation from "#app/Models/Organisation";
+import Settlement from "#app/Support/Settlement";
 
-// A customer or supplier of an organisation (K1). What they owe and are owed comes from the lines that name them (K4),
-// which the journal will keep; until it does, none do.
+// A customer or supplier of an organisation (K1). What they owe and are owed comes from the lines that name them (K4).
 export default class Contact extends Model.table("contacts", {
   casts: { archived: "boolean" },
 }) {
@@ -12,9 +12,12 @@ export default class Contact extends Model.table("contacts", {
     organisation: this.belongsTo(() => Organisation),
   };
 
+  // What Settlement worked out for them, when it was asked of a whole list at once.
+  standing: { owes: number; owed: number; has_lines: boolean } | null = null;
+
   // Whether any line names them (K3): which means they can only be archived.
   async hasLines(): Promise<boolean> {
-    return EntryLine.where("contact_id", this.id).exists();
+    return this.standing?.has_lines ?? await EntryLine.where("contact_id", this.id).exists();
   }
 
   // The sides of the books their lines are on: "Receivables" and "Payables" (K1). A customer who has lines on
@@ -39,10 +42,10 @@ export default class Contact extends Model.table("contacts", {
   // What they owe the organisation on its Receivables accounts, and what it owes them on its Payables, in the base
   // currency's minor units (K1).
   async owes(): Promise<number> {
-    return 0;
+    return this.standing?.owes ?? (await Settlement.balances(this.organisation_id, "Receivables", this.id)).get(this.id) ?? 0;
   }
 
   async owed(): Promise<number> {
-    return 0;
+    return this.standing?.owed ?? (await Settlement.balances(this.organisation_id, "Payables", this.id)).get(this.id) ?? 0;
   }
 }

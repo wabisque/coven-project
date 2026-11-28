@@ -5,6 +5,8 @@ import ContactListResource from "#app/Http/Resources/ContactListResource";
 import ContactResource from "#app/Http/Resources/ContactResource";
 import Contact from "#app/Models/Contact";
 import type CurrentOrganisation from "#app/Support/CurrentOrganisation";
+import Settlement from "#app/Support/Settlement";
+import Today from "#app/Support/Today";
 
 // An organisation's contacts (K1; the stub's contacts(), createContact(), updateContact() and its kin). Anyone in the
 // organisation reads them; those who record — the owner, admins and accountants — change them. Each is found through
@@ -21,7 +23,36 @@ export default class ContactController {
 
   // The base currency, and every contact, archived ones too, by name.
   async index() {
-    return new ContactListResource(await this.current.organisation.load({ contacts: (query) => query.orderBy("name") }));
+    const organisation = await this.current.organisation.load({ contacts: (query) => query.orderBy("name") });
+
+    await Settlement.load(organisation.id, organisation.contacts);
+
+    return new ContactListResource(organisation);
+  }
+
+  // A contact's page (K2, P13): the contact, today, and their receivable and payable sides — each shown for the kind they
+  // are, or when lines are on it — with how overdue what's owed is, and their lines, newest first.
+  async show(request: Request) {
+    const organisation = this.current.organisation;
+    const contact = await this.target(request);
+    const today = Today.date();
+    const side = async (name: "Receivables" | "Payables") => {
+      const settled = (await Settlement.side(organisation, name, { contactId: contact.id })).get(contact.id);
+
+      return { ageing: Settlement.ageing(settled, today), lines: [...settled?.lines ?? []].reverse() };
+    };
+    const receivable = await side("Receivables");
+    const payable = await side("Payables");
+
+    await Settlement.load(organisation.id, [contact]);
+
+    return {
+      currency: organisation.currency,
+      today,
+      contact: await new ContactResource(contact).toArray(),
+      receivable: contact.kind != "supplier" || receivable.lines.length ? receivable : null,
+      payable: contact.kind != "customer" || payable.lines.length ? payable : null,
+    };
   }
 
   async store(request: ContactRequest) {

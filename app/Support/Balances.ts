@@ -26,8 +26,9 @@ export default class Balances {
     return entry?.rate == null ? null : Number(entry.rate);
   }
 
-  // Each account's balances, up to a day: a map by the account's id. Accounts nothing is recorded on are in it too.
-  static async of(organisation: Organisation, accounts: readonly Account[], to = "9999-12-31"): Promise<Map<number, { balance: number; base_balance: number; has_entries: boolean }>> {
+  // What each account's lines add up to, up to a day: debits and credits in its own currency, and what they were recorded
+  // at in the base one (debit minus credit), by the account's id.
+  private static async sums(organisation: Organisation, to: string) {
     const sums = await EntryLine.query()
       .join("entries", "entries.id", "entry_lines.entry_id")
       .where("entry_lines.organisation_id", organisation.id)
@@ -38,8 +39,14 @@ export default class Balances {
         + "sum(cast(entry_lines.base_debit as signed) - cast(entry_lines.base_credit as signed)) as recorded, count(*) as `lines`",
       )
       .get();
+
+    return new Map(sums.map((row) => [row.account_id, row]));
+  }
+
+  // Each account's balances, up to a day: a map by the account's id. Accounts nothing is recorded on are in it too.
+  static async of(organisation: Organisation, accounts: readonly Account[], to = "9999-12-31"): Promise<Map<number, { balance: number; base_balance: number; has_entries: boolean }>> {
+    const found = await Balances.sums(organisation, to);
     const rates = new Map<string, number | null>();
-    const found = new Map(sums.map((row) => [row.account_id, row]));
     const standing = new Map<number, { balance: number; base_balance: number; has_entries: boolean }>();
 
     for(const account of accounts) {
@@ -62,6 +69,51 @@ export default class Balances {
     }
 
     return standing;
+  }
+
+  // What the accounts in other currencies are worth on a day, at the latest rate then, less what they were recorded at
+  // (P10): positive, an unrealised gain. An account with no rate yet is worth what it was recorded at.
+  static async revaluation(organisation: Organisation, accounts: readonly Account[], to: string): Promise<number> {
+    const found = await Balances.sums(organisation, to);
+    const rates = new Map<string, number | null>();
+    let gain = 0;
+
+    for(const account of accounts.filter((one) => one.currency != organisation.currency)) {
+      const row = found.get(account.id);
+      const own = Number(row?.debit ?? 0) - Number(row?.credit ?? 0);
+
+      if(!rates.has(account.currency))
+        rates.set(account.currency, await Balances.latestRate(organisation, account.currency, to));
+
+      const rate = rates.get(account.currency);
+
+      if(rate)
+        gain += Math.round(own * rate) - Number(row?.recorded ?? 0);
+    }
+
+    return gain;
+  }
+
+  // Debits minus credits in the base currency over each account's lines between two days (each included, `from` open
+  // with null): a map by the account's id, without the accounts nothing is recorded on. With `own`, in each account's own
+  // currency.
+  static async net(organisation: Organisation, from: string | null, to: string, own = false): Promise<Map<number, number>> {
+    const query = EntryLine.query()
+      .join("entries", "entries.id", "entry_lines.entry_id")
+      .where("entry_lines.organisation_id", organisation.id)
+      .where("entries.date", "<=", to);
+
+    if(from)
+      query.where("entries.date", ">=", from);
+
+    const sums = await query
+      .groupBy("entry_lines.account_id")
+      .selectRaw<{ account_id: number; net: string }>(own
+        ? "entry_lines.account_id as account_id, sum(cast(entry_lines.debit as signed) - cast(entry_lines.credit as signed)) as net"
+        : "entry_lines.account_id as account_id, sum(cast(entry_lines.base_debit as signed) - cast(entry_lines.base_credit as signed)) as net")
+      .get();
+
+    return new Map(sums.map((row) => [row.account_id, Number(row.net)]));
   }
 
   // Gives each account its standing, so a list of them doesn't ask for it one by one.

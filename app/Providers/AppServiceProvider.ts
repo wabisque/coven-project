@@ -5,6 +5,8 @@ import BooksController from "#app/Http/Controllers/Organisations/BooksController
 import OpeningBalanceController from "#app/Http/Controllers/Organisations/OpeningBalanceController";
 import EntryController from "#app/Http/Controllers/Organisations/EntryController";
 import ContactController from "#app/Http/Controllers/Organisations/ContactController";
+import DashboardController from "#app/Http/Controllers/Organisations/DashboardController";
+import ReportController from "#app/Http/Controllers/Organisations/ReportController";
 import TaxRateController from "#app/Http/Controllers/Organisations/TaxRateController";
 import InvitationController from "#app/Http/Controllers/Organisations/InvitationController";
 import MemberController from "#app/Http/Controllers/Organisations/MemberController";
@@ -24,6 +26,8 @@ export default class AppServiceProvider extends ServiceProvider {
     this.app.bind(OpeningBalanceController, (scope) => new OpeningBalanceController(scope.make(CurrentOrganisation)));
     this.app.bind(EntryController, (scope) => new EntryController(scope.make(CurrentOrganisation)));
     this.app.bind(ContactController, (scope) => new ContactController(scope.make(CurrentOrganisation)));
+    this.app.bind(DashboardController, (scope) => new DashboardController(scope.make(CurrentOrganisation)));
+    this.app.bind(ReportController, (scope) => new ReportController(scope.make(CurrentOrganisation)));
     this.app.bind(TaxRateController, (scope) => new TaxRateController(scope.make(CurrentOrganisation)));
     this.app.bind(InvitationController, (scope) => new InvitationController(scope.make(CurrentOrganisation)));
     this.app.bind(MemberController, (scope) => new MemberController(scope.make(CurrentOrganisation)));

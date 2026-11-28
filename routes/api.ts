@@ -1,6 +1,8 @@
 import { Response, Route } from "@hex-js/hex";
 import AuthenticatedSessionController from "#app/Http/Controllers/Auth/AuthenticatedSessionController";
 import ContactController from "#app/Http/Controllers/Organisations/ContactController";
+import DashboardController from "#app/Http/Controllers/Organisations/DashboardController";
+import ReportController from "#app/Http/Controllers/Organisations/ReportController";
 import TaxRateController from "#app/Http/Controllers/Organisations/TaxRateController";
 import BooksController from "#app/Http/Controllers/Organisations/BooksController";
 import OpeningBalanceController from "#app/Http/Controllers/Organisations/OpeningBalanceController";
@@ -120,6 +122,16 @@ export default function api() {
     // How it numbers what it records, and the day its books are closed to (S7, S8), for its owner and admins.
     Route.get("/books", [BooksController, "show"]).name("organisations.books.show");
     Route.patch("/books", [BooksController, "update"]).name("organisations.books.update");
+    // Its reports (P): worked out from the entries, read by everyone in it.
+    Route.get("/reports/profit-and-loss", [ReportController, "profitAndLoss"]).name("organisations.reports.profitAndLoss");
+    Route.get("/reports/balance-sheet", [ReportController, "balanceSheet"]).name("organisations.reports.balanceSheet");
+    Route.get("/reports/trial-balance", [ReportController, "trialBalance"]).name("organisations.reports.trialBalance");
+    Route.get("/reports/general-ledger", [ReportController, "generalLedger"]).name("organisations.reports.generalLedger");
+    Route.get("/reports/cash-flow", [ReportController, "cashFlow"]).name("organisations.reports.cashFlow");
+    Route.get("/reports/vat-summary", [ReportController, "vatSummary"]).name("organisations.reports.vatSummary");
+    Route.get("/reports/ageing", [ReportController, "ageing"]).name("organisations.reports.ageing");
+    // What its dashboard shows (D), for a period.
+    Route.get("/dashboard", [DashboardController, "show"]).name("organisations.dashboard.show");
     // Its tax rates (I3): read by everyone in it, changed by its owner and admins.
     Route.get("/tax-rates", [TaxRateController, "index"]).name("organisations.taxRates.index");
     Route.post("/tax-rates", [TaxRateController, "store"]).name("organisations.taxRates.store");
@@ -129,6 +141,7 @@ export default function api() {
     Route.delete("/tax-rates/{taxRate}", [TaxRateController, "destroy"]).name("organisations.taxRates.destroy").whereNumber("taxRate");
     // Its customers and suppliers (K1): read by everyone in it, changed by those who record.
     Route.get("/contacts", [ContactController, "index"]).name("organisations.contacts.index");
+    Route.get("/contacts/{contact}", [ContactController, "show"]).name("organisations.contacts.show").whereNumber("contact");
     Route.post("/contacts", [ContactController, "store"]).name("organisations.contacts.store");
     Route.patch("/contacts/{contact}", [ContactController, "update"]).name("organisations.contacts.update").whereNumber("contact");
     Route.post("/contacts/{contact}/archive", [ContactController, "archive"]).name("organisations.contacts.archive").whereNumber("contact");

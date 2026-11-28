@@ -12,6 +12,9 @@ const TYPES = {
 } as const satisfies Record<AccountType, { subTypes: readonly string[]; foreignCurrency: boolean }>;
 
 export default class AccountTypes {
+  // The types in the order a trial balance lists them.
+  static readonly order: readonly AccountType[] = ["asset", "liability", "equity", "income", "expense"];
+
   // The sub-types of a type.
   static subTypes(type: AccountType): readonly string[] {
     return TYPES[type].subTypes;
