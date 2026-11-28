@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { Model } from "@hex-js/hex";
+import { DB, Model } from "@hex-js/hex";
 import Membership from "#app/Models/Membership";
 import Organisation from "#app/Models/Organisation";
 import User from "#app/Models/User";
@@ -63,6 +63,19 @@ export default class Invitation extends Model.table("organisation_invitations", 
       await Membership.create({ organisation_id: this.organisation_id, user_id: user.id, role: this.role });
 
     await user.update({ current_organisation_id: this.organisation_id });
+  }
+
+  // Uses it up for the user and puts them in its organisation: both or neither, and false if someone else used it
+  // up first, so two accepting at once make one membership.
+  redeem(user: User): Promise<boolean> {
+    return DB.transaction(async () => {
+      if(await Invitation.where("id", this.id).delete() == 0)
+        return false;
+
+      await this.admit(user);
+
+      return true;
+    });
   }
 
   // Whether it's for the email, whatever its case.

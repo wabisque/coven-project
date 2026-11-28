@@ -10,4 +10,10 @@ export default class Organisation extends Model.table("organisations") {
     invitations: this.hasMany(() => Invitation),
     members: this.belongsToMany(() => User, { table: "organisation_user", pivot: ["role"], timestamps: true }),
   };
+
+  // Whether anything's been recorded in its books (D5), which fixes its base currency. Nothing can be yet: the books
+  // arrive in Ledger's API after the settings, and this is where they say so.
+  async hasTransactions(): Promise<boolean> {
+    return false;
+  }
 }

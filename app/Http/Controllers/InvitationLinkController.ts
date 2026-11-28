@@ -1,5 +1,5 @@
 import type { Request } from "@hex-js/hex";
-import { AuthenticationError, DB, HttpError, Response } from "@hex-js/hex";
+import { AuthenticationError, HttpError, Response } from "@hex-js/hex";
 import InvitationDetailsResource from "#app/Http/Resources/InvitationDetailsResource";
 import UserResource from "#app/Http/Resources/UserResource";
 import Invitation from "#app/Models/Invitation";
@@ -25,13 +25,9 @@ export default class InvitationLinkController {
     if(invitation.expired)
       throw new HttpError(410, "This invitation has expired.");
 
-    await DB.transaction(async () => {
-      // Used once, even asked twice at the same time: only the one that deleted it joins.
-      if(await Invitation.where("id", invitation.id).delete() == 0)
-        throw notValid();
-
-      await invitation.admit(user);
-    });
+    // Used once, even asked twice at the same time: only the one that deleted it joins.
+    if(!await invitation.redeem(user))
+      throw notValid();
 
     return new UserResource(await (await user.refresh()).withOrganisations());
   }

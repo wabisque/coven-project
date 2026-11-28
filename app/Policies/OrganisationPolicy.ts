@@ -14,4 +14,13 @@ export default class OrganisationPolicy extends Policy.for(Organisation) {
       ? true
       : this.deny("Only the organisation's owner or an admin can do this.");
   }
+
+  // See and change its settings (S14, I9): its name, currency, fiscal year and what heads its invoices.
+  async manageOrganisation(user: User, organisation: Organisation) {
+    const membership = await Membership.of(user, organisation.id);
+
+    return membership && Roles.can(membership.role, "manage-organisation")
+      ? true
+      : this.deny("Only the organisation's owner or an admin can do this.");
+  }
 }

@@ -2,6 +2,7 @@ import { Gate, ServiceProvider } from "@hex-js/hex";
 import EnsureOrganisationMember from "#app/Http/Middleware/EnsureOrganisationMember";
 import InvitationController from "#app/Http/Controllers/Organisations/InvitationController";
 import MemberController from "#app/Http/Controllers/Organisations/MemberController";
+import SettingsController from "#app/Http/Controllers/Organisations/SettingsController";
 import MembershipPolicy from "#app/Policies/MembershipPolicy";
 import OrganisationPolicy from "#app/Policies/OrganisationPolicy";
 import CurrentOrganisation from "#app/Support/CurrentOrganisation";
@@ -14,6 +15,7 @@ export default class AppServiceProvider extends ServiceProvider {
     this.app.scoped(CurrentOrganisation, () => new CurrentOrganisation());
     this.app.bind(InvitationController, (scope) => new InvitationController(scope.make(CurrentOrganisation)));
     this.app.bind(MemberController, (scope) => new MemberController(scope.make(CurrentOrganisation)));
+    this.app.bind(SettingsController, (scope) => new SettingsController(scope.make(CurrentOrganisation)));
     this.app.bind(EnsureOrganisationMember, (scope) => new EnsureOrganisationMember(scope.make(CurrentOrganisation)));
   }
 

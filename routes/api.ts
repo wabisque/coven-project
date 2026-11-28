@@ -4,13 +4,17 @@ import EmailVerificationNotificationController from "#app/Http/Controllers/Auth/
 import InvitationController from "#app/Http/Controllers/Organisations/InvitationController";
 import InvitationLinkController from "#app/Http/Controllers/InvitationLinkController";
 import MemberController from "#app/Http/Controllers/Organisations/MemberController";
+import OrganisationController from "#app/Http/Controllers/Organisations/OrganisationController";
 import NewPasswordController from "#app/Http/Controllers/Auth/NewPasswordController";
 import PasswordController from "#app/Http/Controllers/PasswordController";
 import PasswordResetLinkController from "#app/Http/Controllers/Auth/PasswordResetLinkController";
 import ProfileController from "#app/Http/Controllers/ProfileController";
 import RegisteredUserController from "#app/Http/Controllers/Auth/RegisteredUserController";
 import VerifyEmailController from "#app/Http/Controllers/Auth/VerifyEmailController";
+import SettingsController from "#app/Http/Controllers/Organisations/SettingsController";
+import UserInvitationController from "#app/Http/Controllers/UserInvitationController";
 import UserController from "#app/Http/Controllers/UserController";
+import WorkingInController from "#app/Http/Controllers/Organisations/WorkingInController";
 
 // Ledger's API, under `/api` (RouteServiceProvider). Its front end's calls — src/api/stub.ts in mana-project —
 // arrive here one by one, the stub leaving as each does. Signing in and its kin first (A, H23), as Laravel
@@ -58,6 +62,16 @@ export default function api() {
     Route.delete("/user/email/pending", [ProfileController, "cancel"]).name("user.email.cancel");
     Route.put("/user/password", [PasswordController, "update"]).name("user.password").middleware("throttle:6,1,password");
 
+    // Organisations (S12): another of their own, owned and worked in from now on, and which of theirs they work in.
+    Route.post("/organisations", [OrganisationController, "store"]).name("organisations.store").middleware("throttle:10,1,organisation");
+    Route.put("/user/organisation", [WorkingInController, "update"]).name("user.organisation");
+
+    // The invitations to their own email, to accept or turn down by id (S9, S12): for someone in no organisation, whose
+    // page lists them.
+    Route.get("/user/invitations", [UserInvitationController, "index"]).name("user.invitations.index");
+    Route.post("/user/invitations/{invitation}/accept", [UserInvitationController, "accept"]).name("user.invitations.accept").whereNumber("invitation");
+    Route.post("/user/invitations/{invitation}/decline", [UserInvitationController, "decline"]).name("user.invitations.decline").whereNumber("invitation");
+
     Route.post("/logout", [AuthenticatedSessionController, "destroy"]).name("logout");
     Route.post("/email/verification-notification", [EmailVerificationNotificationController, "store"])
       .name("verification.send")
@@ -77,6 +91,9 @@ export default function api() {
     Route.post("/invitations", [InvitationController, "store"]).name("organisations.invitations.store");
     Route.post("/invitations/{invitation}/resend", [InvitationController, "resend"]).name("organisations.invitations.resend").whereNumber("invitation").middleware("throttle:6,1,invite");
     Route.delete("/invitations/{invitation}", [InvitationController, "destroy"]).name("organisations.invitations.destroy").whereNumber("invitation");
+    // Its settings (S14, I9), for its owner and admins.
+    Route.get("/settings", [SettingsController, "show"]).name("organisations.settings.show");
+    Route.patch("/settings", [SettingsController, "update"]).name("organisations.settings.update");
     // The signed-in user's own place in it: leaving.
     Route.delete("/membership", [MemberController, "leave"]).name("organisations.membership.destroy");
   });
