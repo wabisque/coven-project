@@ -1,5 +1,6 @@
 import { Model } from "@hex-js/hex";
 import Account from "#app/Models/Account";
+import Document from "#app/Models/Document";
 import EntryLine from "#app/Models/EntryLine";
 import Organisation from "#app/Models/Organisation";
 import Settlement from "#app/Support/Settlement";
@@ -17,7 +18,7 @@ export default class Contact extends Model.table("contacts", {
 
   // Whether any line names them (K3): which means they can only be archived.
   async hasLines(): Promise<boolean> {
-    return this.standing?.has_lines ?? await EntryLine.where("contact_id", this.id).exists();
+    return this.standing?.has_lines ?? (await EntryLine.where("contact_id", this.id).exists() || await Document.where("contact_id", this.id).exists());
   }
 
   // The sides of the books their lines are on: "Receivables" and "Payables" (K1). A customer who has lines on

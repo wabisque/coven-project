@@ -39,6 +39,68 @@ declare module "@hex-js/hex" {
       created_at: string | null;
       updated_at: string | null;
     };
+    credit_note_lines: {
+      id: Generated<number>;
+      credit_note_id: number;
+      position: number;
+      line: number;
+      description: string;
+      account_id: number;
+      quantity: string;
+      price: number;
+      tax_rate_id: number;
+    };
+    credit_notes: {
+      id: Generated<number>;
+      organisation_id: number;
+      kind: string;
+      number: string;
+      document_id: number;
+      contact_id: number;
+      date: string;
+      reason: string;
+      prices_include_tax: Default<number>;
+      entry_id: number | null;
+      issued_by: number | null;
+      issued_at: string | null;
+      voided_by: number | null;
+      voided_at: string | null;
+      created_at: string | null;
+      updated_at: string | null;
+    };
+    document_lines: {
+      id: Generated<number>;
+      document_id: number;
+      position: number;
+      description: string;
+      account_id: number;
+      quantity: string;
+      price: number;
+      tax_rate_id: number;
+    };
+    documents: {
+      id: Generated<number>;
+      organisation_id: number;
+      kind: string;
+      number: string | null;
+      contact_id: number;
+      date: string;
+      due_date: string;
+      prices_include_tax: Default<number>;
+      notes: string | null;
+      entry_id: number | null;
+      created_by: number | null;
+      issued_by: number | null;
+      issued_at: string | null;
+      changed_by: number | null;
+      changed_at: string | null;
+      voided_by: number | null;
+      voided_at: string | null;
+      sent_by: number | null;
+      sent_at: string | null;
+      created_at: string | null;
+      updated_at: string | null;
+    };
     entries: {
       id: Generated<number>;
       organisation_id: number;

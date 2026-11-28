@@ -1,4 +1,5 @@
 import { Model } from "@hex-js/hex";
+import DocumentLine from "#app/Models/DocumentLine";
 import EntryLine from "#app/Models/EntryLine";
 import Organisation from "#app/Models/Organisation";
 
@@ -17,6 +18,6 @@ export default class Account extends Model.table("accounts", {
   // Whether any entry names it (G4, G5): which fixes its type, sub-type and currency, and means it can only be
   // archived, not deleted.
   async hasEntries(): Promise<boolean> {
-    return this.standing?.has_entries ?? await EntryLine.where("account_id", this.id).exists();
+    return this.standing?.has_entries ?? (await EntryLine.where("account_id", this.id).exists() || await DocumentLine.where("account_id", this.id).exists());
   }
 }

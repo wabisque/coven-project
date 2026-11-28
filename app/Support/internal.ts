@@ -128,8 +128,70 @@ export type PartySide = "Receivables" | "Payables";
 // A contact's side as it settles: its charges with what's left of each, its lines oldest first, its balance and any credit
 // left over.
 export interface Settled {
-  charges: { entry_id: number; amount: number; due_date: string; left: number }[];
+  charges: { entry_id: number; document_id: number | null; amount: number; due_date: string; left: number }[];
   lines: ContactLine[];
   balance: number;
   credit: number;
+}
+
+// Whether a document is an invoice the organisation issues to a customer, or a bill a supplier sends it (I1).
+export type DocumentKind = "invoice" | "bill";
+
+// What the invoice or bill form sends for one line (I2), as typed: its account, a quantity and a price in minor units, and
+// its tax rate.
+export interface DocumentLineInput {
+  description: string;
+  account_id: number | null;
+  quantity: number;
+  price: number;
+  tax_rate_id: number | null;
+}
+
+// What it sends for a document: its customer or supplier, its day and due day, whether its prices include tax, its lines and
+// notes; a bill also the supplier's own number for it (I8).
+export interface DocumentInput {
+  contact_id: number | null;
+  date: string;
+  due_date: string;
+  prices_include_tax: boolean;
+  lines: readonly DocumentLineInput[];
+  notes: string;
+  number: string | null;
+}
+
+// A document's lines as they're kept, checked.
+export interface CheckedDocument {
+  contact_id: number;
+  date: string;
+  due_date: string;
+  prices_include_tax: boolean;
+  notes: string;
+  lines: { description: string; account_id: number; quantity: number; price: number; tax_rate_id: number }[];
+}
+
+// What a document adds up to (I3): each line's amount before tax and its tax, the tax by rate in the order the rates first
+// appear, and the totals, in the base currency's minor units.
+export interface DocumentTotals {
+  lines: { net: number; tax: number }[];
+  taxes: { tax_rate_id: number; name: string; amount: number }[];
+  net: number;
+  total: number;
+}
+
+// What Record payment sends (I7): the day, the amount in the base currency's minor units, the cash or bank account, and an
+// optional reference of its own (a transfer or MoMo ID).
+export interface PaymentInput {
+  date: string;
+  amount: number;
+  account_id: number | null;
+  reference: string;
+}
+
+// What Credit this invoice sends (I1): the day, why (printed on it), and how much of each line's quantity — a line by its
+// place on the document; a supplier's credit note also has their own number.
+export interface CreditNoteInput {
+  date: string;
+  reason: string;
+  lines: readonly { line: number; quantity: number }[];
+  number: string | null;
 }

@@ -33,14 +33,23 @@ export default class BookNumbers {
     return Math.max(0, ...used) + 1;
   }
 
-  // The next invoice's and credit note's numbers (I8): the one set, or the highest issued plus one. No documents are kept
-  // yet, so nothing's been used.
+  // The next invoice's and credit note's numbers (I8): the one set, or the highest issued plus one.
   static async nextInvoice(organisation: Organisation): Promise<number> {
-    return organisation.next_invoice ?? 1;
+    if(organisation.next_invoice !== null)
+      return organisation.next_invoice;
+
+    const numbers = await organisation.related("documents").where("kind", "invoice").where("number", "like", `${organisation.invoice_prefix.replace(/[\\%_]/g, "\\$&")}%`).pluck("number");
+
+    return Math.max(0, ...numbers.flatMap((number) => number === null ? [] : BookNumbers.numberIn(number, organisation.invoice_prefix) ?? [])) + 1;
   }
 
   static async nextCreditNote(organisation: Organisation): Promise<number> {
-    return organisation.next_credit_note ?? 1;
+    if(organisation.next_credit_note !== null)
+      return organisation.next_credit_note;
+
+    const numbers = await organisation.related("creditNotes").where("kind", "invoice").where("number", "like", `${organisation.credit_note_prefix.replace(/[\\%_]/g, "\\$&")}%`).pluck("number");
+
+    return Math.max(0, ...numbers.flatMap((number) => BookNumbers.numberIn(number, organisation.credit_note_prefix) ?? [])) + 1;
   }
 
   // The reference the next entry is offered (S8).

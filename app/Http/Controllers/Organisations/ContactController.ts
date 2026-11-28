@@ -55,6 +55,19 @@ export default class ContactController {
     };
   }
 
+  // Who a printed invoice or credit note is from and to (I9): the organisation's details, which only its owner and admins can
+  // change, and the contact's. Anyone in the organisation reads them, since everyone can download an invoice (I12).
+  async parties(request: Request) {
+    const organisation = this.current.organisation;
+    const contact = await this.target(request);
+
+    return {
+      currency: organisation.currency,
+      from: { name: organisation.name, address: organisation.address ?? "", phone: organisation.phone ?? "", email: organisation.email ?? "", tin: organisation.tin ?? "", vat_number: organisation.vat_number ?? "" },
+      to: { name: contact.name, address: contact.address, phone: contact.phone, email: contact.email, tin: contact.tin, vat_number: "" },
+    };
+  }
+
   async store(request: ContactRequest) {
     const checked = await this.checked(request, null);
     const contact = await (await Contact.create({ ...checked, organisation_id: this.current.organisation.id })).refresh();

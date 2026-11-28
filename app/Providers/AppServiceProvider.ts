@@ -5,7 +5,11 @@ import BooksController from "#app/Http/Controllers/Organisations/BooksController
 import OpeningBalanceController from "#app/Http/Controllers/Organisations/OpeningBalanceController";
 import EntryController from "#app/Http/Controllers/Organisations/EntryController";
 import ContactController from "#app/Http/Controllers/Organisations/ContactController";
+import BillController from "#app/Http/Controllers/Organisations/BillController";
+import CreditNoteController from "#app/Http/Controllers/Organisations/CreditNoteController";
 import DashboardController from "#app/Http/Controllers/Organisations/DashboardController";
+import InvoiceController from "#app/Http/Controllers/Organisations/InvoiceController";
+import PaymentController from "#app/Http/Controllers/Organisations/PaymentController";
 import ReportController from "#app/Http/Controllers/Organisations/ReportController";
 import TaxRateController from "#app/Http/Controllers/Organisations/TaxRateController";
 import InvitationController from "#app/Http/Controllers/Organisations/InvitationController";
@@ -26,6 +30,10 @@ export default class AppServiceProvider extends ServiceProvider {
     this.app.bind(OpeningBalanceController, (scope) => new OpeningBalanceController(scope.make(CurrentOrganisation)));
     this.app.bind(EntryController, (scope) => new EntryController(scope.make(CurrentOrganisation)));
     this.app.bind(ContactController, (scope) => new ContactController(scope.make(CurrentOrganisation)));
+    this.app.bind(BillController, (scope) => new BillController(scope.make(CurrentOrganisation)));
+    this.app.bind(InvoiceController, (scope) => new InvoiceController(scope.make(CurrentOrganisation)));
+    this.app.bind(CreditNoteController, (scope) => new CreditNoteController(scope.make(CurrentOrganisation)));
+    this.app.bind(PaymentController, (scope) => new PaymentController(scope.make(CurrentOrganisation)));
     this.app.bind(DashboardController, (scope) => new DashboardController(scope.make(CurrentOrganisation)));
     this.app.bind(ReportController, (scope) => new ReportController(scope.make(CurrentOrganisation)));
     this.app.bind(TaxRateController, (scope) => new TaxRateController(scope.make(CurrentOrganisation)));

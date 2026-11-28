@@ -64,7 +64,16 @@ export default class BooksController {
     if(await organisation.related("entries").where("reference", reference).exists())
       throw refuse("next_reference", `${reference} is already an entry's reference.`);
 
-    // An invoice's or a credit note's number being taken is the documents' to say (I8), once they're kept.
+    const invoiceNumber = BookNumbers.written(invoicePrefix, next("next_invoice"));
+
+    if(await organisation.related("documents").where("kind", "invoice").where("number", invoiceNumber).exists())
+      throw refuse("next_invoice", `${invoiceNumber} is already an invoice's number.`);
+
+    const creditNumber = BookNumbers.written(creditPrefix, next("next_credit_note"));
+
+    if(await organisation.related("creditNotes").where("kind", "invoice").where("number", creditNumber).exists())
+      throw refuse("next_credit_note", `${creditNumber} is already a credit note's number.`);
+
     if(lockDate !== null && (!Journal.isDay(lockDate) || lockDate > Today.date()))
       throw refuse("lock_date", "Choose a day that isn't after today.");
 

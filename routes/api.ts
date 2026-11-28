@@ -1,7 +1,11 @@
 import { Response, Route } from "@hex-js/hex";
 import AuthenticatedSessionController from "#app/Http/Controllers/Auth/AuthenticatedSessionController";
 import ContactController from "#app/Http/Controllers/Organisations/ContactController";
+import BillController from "#app/Http/Controllers/Organisations/BillController";
+import CreditNoteController from "#app/Http/Controllers/Organisations/CreditNoteController";
 import DashboardController from "#app/Http/Controllers/Organisations/DashboardController";
+import InvoiceController from "#app/Http/Controllers/Organisations/InvoiceController";
+import PaymentController from "#app/Http/Controllers/Organisations/PaymentController";
 import ReportController from "#app/Http/Controllers/Organisations/ReportController";
 import TaxRateController from "#app/Http/Controllers/Organisations/TaxRateController";
 import BooksController from "#app/Http/Controllers/Organisations/BooksController";
@@ -132,6 +136,37 @@ export default function api() {
     Route.get("/reports/ageing", [ReportController, "ageing"]).name("organisations.reports.ageing");
     // What its dashboard shows (D), for a period.
     Route.get("/dashboard", [DashboardController, "show"]).name("organisations.dashboard.show");
+    // Its invoices to customers and bills from suppliers (I): read by everyone in it, changed by those who record. A draft is
+    // issued (an invoice) or entered (a bill) into the books, and voided out of them.
+    Route.get("/invoices", [InvoiceController, "index"]).name("organisations.invoices.index");
+    Route.post("/invoices", [InvoiceController, "store"]).name("organisations.invoices.store");
+    Route.get("/invoices/{invoice}", [InvoiceController, "show"]).name("organisations.invoices.show").whereNumber("invoice");
+    Route.patch("/invoices/{invoice}", [InvoiceController, "update"]).name("organisations.invoices.update").whereNumber("invoice");
+    Route.delete("/invoices/{invoice}", [InvoiceController, "destroy"]).name("organisations.invoices.destroy").whereNumber("invoice");
+    Route.post("/invoices/{invoice}/issue", [InvoiceController, "issue"]).name("organisations.invoices.issue").whereNumber("invoice");
+    Route.post("/invoices/{invoice}/void", [InvoiceController, "void"]).name("organisations.invoices.void").whereNumber("invoice");
+    Route.post("/invoices/{invoice}/sent", [InvoiceController, "markSent"]).name("organisations.invoices.markSent").whereNumber("invoice");
+    Route.delete("/invoices/{invoice}/sent", [InvoiceController, "markNotSent"]).name("organisations.invoices.markNotSent").whereNumber("invoice");
+    Route.get("/bills", [BillController, "index"]).name("organisations.bills.index");
+    Route.post("/bills", [BillController, "store"]).name("organisations.bills.store");
+    Route.get("/bills/{bill}", [BillController, "show"]).name("organisations.bills.show").whereNumber("bill");
+    Route.patch("/bills/{bill}", [BillController, "update"]).name("organisations.bills.update").whereNumber("bill");
+    Route.delete("/bills/{bill}", [BillController, "destroy"]).name("organisations.bills.destroy").whereNumber("bill");
+    Route.post("/bills/{bill}/enter", [BillController, "enter"]).name("organisations.bills.enter").whereNumber("bill");
+    Route.post("/bills/{bill}/void", [BillController, "void"]).name("organisations.bills.void").whereNumber("bill");
+    // Payments recorded on them (I7), removed by their entry's id, and the account the latest went to or came from.
+    Route.get("/invoices/payment-account", [PaymentController, "invoiceAccount"]).name("organisations.invoices.paymentAccount");
+    Route.get("/bills/payment-account", [PaymentController, "billAccount"]).name("organisations.bills.paymentAccount");
+    Route.post("/invoices/{invoice}/payments", [PaymentController, "store"]).name("organisations.invoices.payments.store").whereNumber("invoice");
+    Route.post("/bills/{bill}/payments", [PaymentController, "store"]).name("organisations.bills.payments.store").whereNumber("bill");
+    Route.delete("/payments/{entry}", [PaymentController, "destroy"]).name("organisations.payments.destroy").whereNumber("entry");
+    // Credit notes (I1): ours, made from invoices, and suppliers', made from bills; each one's own, and voided.
+    Route.get("/credit-notes", [CreditNoteController, "index"]).name("organisations.creditNotes.index");
+    Route.get("/supplier-credit-notes", [CreditNoteController, "suppliers"]).name("organisations.supplierCreditNotes.index");
+    Route.get("/credit-notes/{creditNote}", [CreditNoteController, "show"]).name("organisations.creditNotes.show").whereNumber("creditNote");
+    Route.post("/credit-notes/{creditNote}/void", [CreditNoteController, "void"]).name("organisations.creditNotes.void").whereNumber("creditNote");
+    Route.post("/invoices/{invoice}/credit-notes", [CreditNoteController, "store"]).name("organisations.invoices.creditNotes.store").whereNumber("invoice");
+    Route.post("/bills/{bill}/credit-notes", [CreditNoteController, "store"]).name("organisations.bills.creditNotes.store").whereNumber("bill");
     // Its tax rates (I3): read by everyone in it, changed by its owner and admins.
     Route.get("/tax-rates", [TaxRateController, "index"]).name("organisations.taxRates.index");
     Route.post("/tax-rates", [TaxRateController, "store"]).name("organisations.taxRates.store");
@@ -142,6 +177,7 @@ export default function api() {
     // Its customers and suppliers (K1): read by everyone in it, changed by those who record.
     Route.get("/contacts", [ContactController, "index"]).name("organisations.contacts.index");
     Route.get("/contacts/{contact}", [ContactController, "show"]).name("organisations.contacts.show").whereNumber("contact");
+    Route.get("/contacts/{contact}/parties", [ContactController, "parties"]).name("organisations.contacts.parties").whereNumber("contact");
     Route.post("/contacts", [ContactController, "store"]).name("organisations.contacts.store");
     Route.patch("/contacts/{contact}", [ContactController, "update"]).name("organisations.contacts.update").whereNumber("contact");
     Route.post("/contacts/{contact}/archive", [ContactController, "archive"]).name("organisations.contacts.archive").whereNumber("contact");

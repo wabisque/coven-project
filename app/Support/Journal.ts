@@ -171,7 +171,7 @@ export default class Journal {
 
   // Keeps a checked entry — new, or in place of `existing`, its lines rewritten — in one transaction, and moves the
   // journal's next number past it. A reference someone else took first is refused as any clash is.
-  static async save(organisation: Organisation, user: User, checked: CheckedEntry, existing: Entry | null, extra: { is_opening?: boolean } = {}): Promise<Entry> {
+  static async save(organisation: Organisation, user: User, checked: CheckedEntry, existing: Entry | null, extra: { is_opening?: boolean; source?: { type: string; id: number } } = {}): Promise<Entry> {
     const entry = await DB.transaction(async () => {
       const { lines, ...own } = checked;
       let kept = existing;
@@ -180,7 +180,7 @@ export default class Journal {
         await kept.update({ ...own, changed_by: user.id, changed_at: new Date() });
         await EntryLine.where("entry_id", kept.id).delete();
       } else
-        kept = await Entry.create({ ...own, organisation_id: organisation.id, is_opening: extra.is_opening ?? false, recorded_by: user.id });
+        kept = await Entry.create({ ...own, organisation_id: organisation.id, is_opening: extra.is_opening ?? false, source_type: extra.source?.type ?? null, source_id: extra.source?.id ?? null, recorded_by: user.id });
 
       await EntryLine.query().insert(lines.map((line) => ({ ...line, entry_id: (kept as Entry).id, organisation_id: organisation.id })));
 

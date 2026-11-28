@@ -1,4 +1,5 @@
 import Account from "#app/Models/Account";
+import DocumentLine from "#app/Models/DocumentLine";
 import Entry from "#app/Models/Entry";
 import EntryLine from "#app/Models/EntryLine";
 import type Organisation from "#app/Models/Organisation";
@@ -46,6 +47,8 @@ export default class Balances {
   // Each account's balances, up to a day: a map by the account's id. Accounts nothing is recorded on are in it too.
   static async of(organisation: Organisation, accounts: readonly Account[], to = "9999-12-31"): Promise<Map<number, { balance: number; base_balance: number; has_entries: boolean }>> {
     const found = await Balances.sums(organisation, to);
+    // An account a document's lines name — a draft's too — is as good as one with entries: its type can't change, nor can it go.
+    const named = new Set((await DocumentLine.query().join("documents", "documents.id", "document_lines.document_id").where("documents.organisation_id", organisation.id).groupBy("document_lines.account_id").selectRaw<{ account_id: number }>("document_lines.account_id as account_id").get()).map((row) => row.account_id));
     const rates = new Map<string, number | null>();
     const standing = new Map<number, { balance: number; base_balance: number; has_entries: boolean }>();
 
@@ -65,7 +68,7 @@ export default class Balances {
           base = Math.round(own * rate);
       }
 
-      standing.set(account.id, { balance: sign * own, base_balance: sign * base, has_entries: row !== undefined });
+      standing.set(account.id, { balance: sign * own, base_balance: sign * base, has_entries: row !== undefined || named.has(account.id) });
     }
 
     return standing;

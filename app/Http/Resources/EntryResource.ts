@@ -8,9 +8,9 @@ type Loaded = Entry & { readonly lines: readonly EntryLine[]; readonly recorder:
 // A journal entry (T1–T5), as the journal form and its list read it: its lines in their accounts' own currencies' minor
 // units, the rate for the one other currency they may be in (T4), whether it holds the opening balances (T9), who
 // recorded it and last changed it, and when (a name is read as it stands). `source` is the document that made it, if one
-// did (I5): none yet.
+// did (I5).
 export default class EntryResource extends JsonResource<Loaded> {
-  override toArray() {
+  override async toArray() {
     const entry = this.resource;
 
     return {
@@ -32,7 +32,7 @@ export default class EntryResource extends JsonResource<Loaded> {
       recorded_at: entry.created_at,
       changed_by: entry.changed_by === null ? null : entry.changer?.name ?? "Someone who has since left",
       changed_at: entry.changed_at,
-      source: null,
+      source: await entry.source(),
     };
   }
 }

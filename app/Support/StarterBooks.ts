@@ -20,6 +20,9 @@ const CONTACTS = [
 // ones, with no tax and no account. The established organisation (`sample`) has the sample books' extras besides, and
 // is the one place later steps add the sample year's entries to.
 export default class StarterBooks {
+  // The sample books' customers and suppliers.
+  static readonly contacts = CONTACTS;
+
   static async start(organisation: Organisation, options: { sample?: boolean } = {}): Promise<void> {
     await ChartTemplate.start(organisation, options);
 

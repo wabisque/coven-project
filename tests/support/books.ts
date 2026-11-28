@@ -3,6 +3,7 @@ import Account from "#app/Models/Account";
 import Contact from "#app/Models/Contact";
 import Organisation from "#app/Models/Organisation";
 import type User from "#app/Models/User";
+import TaxRate from "#app/Models/TaxRate";
 import StarterBooks from "#app/Support/StarterBooks";
 import OrganisationFactory from "#database/factories/OrganisationFactory";
 import UserFactory from "#database/factories/UserFactory";
@@ -119,4 +120,44 @@ export async function owing(client: TestClient, organisation: Organisation) {
     ["2026-10-25", "Accra Wholesale pays", [line(cash, 12000), paid(accra, 12000)], null],
     ["2026-10-26", "Tamale Stores pays early", [line(cash, 2000), paid(tamale, 2000)], null],
   ]);
+}
+
+// A tax rate of the organisation's by name ("VAT 20%", "Zero-rated", "Exempt").
+export const taxRate = (organisation: Organisation, name: string) => TaxRate.where("organisation_id", organisation.id).where("name", name).firstOrFail();
+
+// What the invoice form sends: a customer, a day and a due day, and a line of two at 50.00 on Sales with VAT. 12000 in all.
+export async function invoiceInput(organisation: Organisation, more: object = {}) {
+  return {
+    contact_id: (await contact(organisation, "Accra Wholesale")).id,
+    date: "2026-10-01",
+    due_date: "2026-10-31",
+    prices_include_tax: false,
+    notes: "",
+    lines: [{ description: "Goods", account_id: (await account(organisation, "4000")).id, quantity: 2, price: 5000, tax_rate_id: (await taxRate(organisation, "VAT 20%")).id }],
+    ...more,
+  };
+}
+
+// What the bill form sends: a supplier's number for it, a supplier, a day and a due day, and a line of rent with VAT.
+export async function billInput(organisation: Organisation, more: object = {}) {
+  return {
+    number: "TS-4301",
+    contact_id: (await contact(organisation, "Tema Supplies")).id,
+    date: "2026-10-01",
+    due_date: "2026-10-31",
+    prices_include_tax: false,
+    notes: "",
+    lines: [{ description: "Stock", account_id: (await account(organisation, "1200")).id, quantity: 1, price: 10000, tax_rate_id: (await taxRate(organisation, "VAT 20%")).id }],
+    ...more,
+  };
+}
+
+// An invoice made and issued, or a bill made and entered, by the owner or whoever's signed in: its id.
+export async function issued(client: TestClient, organisation: Organisation, kind: "invoice" | "bill", more: object = {}) {
+  const made = await client.postJson(path(organisation, `/${kind}s`), kind == "invoice" ? await invoiceInput(organisation, more) : await billInput(organisation, more));
+
+  made.assertCreated();
+  (await client.postJson(path(organisation, `/${kind}s/${made.json("id")}/${kind == "invoice" ? "issue" : "enter"}`))).assertOk();
+
+  return Number(made.json("id"));
 }

@@ -2,6 +2,7 @@ import { Hash, Seeder } from "@hex-js/hex";
 import Organisation from "#app/Models/Organisation";
 import User from "#app/Models/User";
 import StarterBooks from "#app/Support/StarterBooks";
+import SampleBooks from "#database/samples/SampleBooks";
 
 // The world Ledger's stub shows (`src/api/stub.ts`), for development: Ama Mensah owns Mensah & Sons Trading,
 // with Kofi, Esi and Yaw; she keeps the accounts of Adjoa's Bakery; Kwame owns Osei Pharmacy. Everyone signs in
@@ -48,6 +49,8 @@ export default class DatabaseSeeder extends Seeder {
     await StarterBooks.start(mensah, { sample: true });
     await StarterBooks.start(bakery);
     await StarterBooks.start(pharmacy);
+    // …and its year: the opening balances, a year of entries, invoices and bills, as Ama and Kofi recorded them.
+    await SampleBooks.book(mensah, { "Ama Mensah": ama, "Kofi Boateng": kofi });
     const working: [User, Organisation][] = [[ama, mensah], [kofi, mensah], [esi, mensah], [yaw, mensah], [adjoa, bakery], [kwame, pharmacy]];
 
     for(const [user, organisation] of working)
