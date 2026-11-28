@@ -9,7 +9,8 @@
     "#bootstrap/*": "./bootstrap/*.ts",
     "#config/*": "./config/*.ts",
     "#database/*": "./database/*.ts",
-    "#routes/*": "./routes/*.ts"
+    "#routes/*": "./routes/*.ts",
+    "#tests/*": "./tests/*.ts"
   },
   "scripts": {
     "start": "node server.ts",

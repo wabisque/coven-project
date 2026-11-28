@@ -1,12 +1,14 @@
 import { FormRequest } from "@hex-js/hex";
 
 // Registering (A1, A6, A7; the stub's register()): a name, an email, an organisation and its base currency
-// (D5), a password of 8 characters or more, confirmed, and the terms agreed to.
+// (D5), a password of 8 characters or more, confirmed, and the terms agreed to. With an invitation's token
+// (S9), the organisation and its currency are the invitation's, so they aren't asked for.
 export default class RegisterRequest extends FormRequest.rules({
   name: "required|string|max:255",
   email: "required|string|email|max:255",
-  organisation: "required|string|max:255",
-  currency: "required|string|in:GHS,NGN,USD,EUR,GBP",
+  organisation: "required_without:invitation|string|max:255",
+  currency: "required_without:invitation|string|in:GHS,NGN,USD,EUR,GBP",
   password: "required|string|min:8|confirmed",
   terms: "accepted",
+  invitation: "nullable|string",
 }) {}

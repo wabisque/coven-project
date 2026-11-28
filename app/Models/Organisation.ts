@@ -1,4 +1,5 @@
 import { Model } from "@hex-js/hex";
+import Invitation from "#app/Models/Invitation";
 import Membership from "#app/Models/Membership";
 import User from "#app/Models/User";
 
@@ -6,6 +7,7 @@ import User from "#app/Models/User";
 export default class Organisation extends Model.table("organisations") {
   readonly relations = {
     memberships: this.hasMany(() => Membership),
+    invitations: this.hasMany(() => Invitation),
     members: this.belongsToMany(() => User, { table: "organisation_user", pivot: ["role"], timestamps: true }),
   };
 }

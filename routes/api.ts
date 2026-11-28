@@ -1,6 +1,8 @@
 import { Response, Route } from "@hex-js/hex";
 import AuthenticatedSessionController from "#app/Http/Controllers/Auth/AuthenticatedSessionController";
 import EmailVerificationNotificationController from "#app/Http/Controllers/Auth/EmailVerificationNotificationController";
+import InvitationController from "#app/Http/Controllers/Organisations/InvitationController";
+import InvitationLinkController from "#app/Http/Controllers/InvitationLinkController";
 import MemberController from "#app/Http/Controllers/Organisations/MemberController";
 import NewPasswordController from "#app/Http/Controllers/Auth/NewPasswordController";
 import PasswordResetLinkController from "#app/Http/Controllers/Auth/PasswordResetLinkController";
@@ -27,6 +29,16 @@ export default function api() {
     Route.post("/reset-password", [NewPasswordController, "store"]).name("password.store");
   });
 
+  // An invitation by its link's token, for anyone who has it (S9): what it is, and — for the user it's for — joining
+  // or turning it down. The token's 64 hex digits, so anything else isn't a route.
+  Route.where({ token: "[0-9a-f]{64}" }).group(() => {
+    Route.get("/invitations/{token}", [InvitationLinkController, "show"]).name("invitations.show").middleware("throttle:30,1,invitation");
+    Route.middleware("auth").group(() => {
+      Route.post("/invitations/{token}/accept", [InvitationLinkController, "accept"]).name("invitations.accept");
+      Route.post("/invitations/{token}/decline", [InvitationLinkController, "decline"]).name("invitations.decline");
+    });
+  });
+
   // A confirmation link, signed or not (S3).
   Route.post("/verify-email/{id}/{hash}", [VerifyEmailController, "store"])
     .name("verification.verify")
@@ -50,6 +62,11 @@ export default function api() {
     Route.patch("/members/{user}", [MemberController, "update"]).name("organisations.members.update").whereNumber("user");
     Route.delete("/members/{user}", [MemberController, "destroy"]).name("organisations.members.destroy").whereNumber("user");
     Route.post("/members/{user}/ownership", [MemberController, "transfer"]).name("organisations.members.transfer").whereNumber("user");
+    // Those asked to join it (S9), each by its id: asked, sent again, taken back.
+    Route.get("/invitations", [InvitationController, "index"]).name("organisations.invitations.index");
+    Route.post("/invitations", [InvitationController, "store"]).name("organisations.invitations.store");
+    Route.post("/invitations/{invitation}/resend", [InvitationController, "resend"]).name("organisations.invitations.resend").whereNumber("invitation").middleware("throttle:6,1,invite");
+    Route.delete("/invitations/{invitation}", [InvitationController, "destroy"]).name("organisations.invitations.destroy").whereNumber("invitation");
     // The signed-in user's own place in it: leaving.
     Route.delete("/membership", [MemberController, "leave"]).name("organisations.membership.destroy");
   });

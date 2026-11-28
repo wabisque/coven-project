@@ -9,6 +9,17 @@ declare module "@hex-js/hex" {
       value: string;
       expiration: number;
     };
+    organisation_invitations: {
+      id: Generated<number>;
+      organisation_id: number;
+      email: string;
+      role: "admin" | "accountant" | "viewer";
+      invited_by: number | null;
+      token: string;
+      sent_at: string;
+      created_at: string | null;
+      updated_at: string | null;
+    };
     organisation_user: {
       id: Generated<number>;
       organisation_id: number;
