@@ -5,7 +5,9 @@ import InvitationController from "#app/Http/Controllers/Organisations/Invitation
 import InvitationLinkController from "#app/Http/Controllers/InvitationLinkController";
 import MemberController from "#app/Http/Controllers/Organisations/MemberController";
 import NewPasswordController from "#app/Http/Controllers/Auth/NewPasswordController";
+import PasswordController from "#app/Http/Controllers/PasswordController";
 import PasswordResetLinkController from "#app/Http/Controllers/Auth/PasswordResetLinkController";
+import ProfileController from "#app/Http/Controllers/ProfileController";
 import RegisteredUserController from "#app/Http/Controllers/Auth/RegisteredUserController";
 import VerifyEmailController from "#app/Http/Controllers/Auth/VerifyEmailController";
 import UserController from "#app/Http/Controllers/UserController";
@@ -48,6 +50,14 @@ export default function api() {
   // For someone signed in (401 otherwise).
   Route.middleware("auth").group(() => {
     Route.get("/user", [UserController, "show"]).name("user");
+
+    // Profile (S13): the name and email — a new email waits for its link (S3), which can be sent again or given up
+    // — and the password.
+    Route.patch("/user", [ProfileController, "update"]).name("user.update").middleware("throttle:10,1,profile");
+    Route.post("/user/email/resend", [ProfileController, "resend"]).name("user.email.resend").middleware("throttle:6,1,email-change");
+    Route.delete("/user/email/pending", [ProfileController, "cancel"]).name("user.email.cancel");
+    Route.put("/user/password", [PasswordController, "update"]).name("user.password").middleware("throttle:6,1,password");
+
     Route.post("/logout", [AuthenticatedSessionController, "destroy"]).name("logout");
     Route.post("/email/verification-notification", [EmailVerificationNotificationController, "store"])
       .name("verification.send")

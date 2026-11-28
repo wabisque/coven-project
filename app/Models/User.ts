@@ -36,9 +36,9 @@ export default class User extends Model.table("users", {
     return this.verified;
   }
 
-  // What a confirmation link says their email is (H22): its SHA-1, as Laravel's; the link's signature is what
-  // proves the app sent it.
-  emailHash() {
-    return createHash("sha1").update(this.email).digest("hex");
+  // What a confirmation link says an email is (H22): its SHA-1, as Laravel's; the link's signature is what proves
+  // the app sent it. Their email's unless one is given — the new one waiting (S3), whose link says the same.
+  emailHash(email: string = this.email) {
+    return createHash("sha1").update(email).digest("hex");
   }
 }
