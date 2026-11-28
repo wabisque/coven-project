@@ -97,5 +97,5 @@ test("sending it again: for the signed-in user, unless it's confirmed", async ()
 });
 
 test("…signed out: 401", async () => {
-  (await client.postJson("/api/email/verification-notification")).assertUnauthorized();
+  (await client.postJson("/api/email/verification-notification")).assertUnauthorised();
 });

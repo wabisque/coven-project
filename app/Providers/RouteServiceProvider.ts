@@ -1,4 +1,5 @@
 import { Router, ServiceProvider, StartSession, ValidateCsrfToken } from "@hex-js/hex";
+import EnsureOrganisationMember from "#app/Http/Middleware/EnsureOrganisationMember";
 import api from "#routes/api";
 
 // The app's routes, as Laravel's RouteServiceProvider: routes/api.ts under `/api`, its route names under
@@ -9,6 +10,8 @@ export default class RouteServiceProvider extends ServiceProvider {
     const router = this.app.make(Router);
 
     router.middlewareGroup("api", [StartSession, ValidateCsrfToken]);
+    // For routes in `/organisations/{organisation}`: only its members (H26).
+    router.aliasMiddleware("organisation", EnsureOrganisationMember);
     router.prefix("/api").name("api.").middleware("api").group(api);
   }
 }

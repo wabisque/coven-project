@@ -59,7 +59,7 @@ test("a wrong password, or an email no one has: 422 on the email, the same words
   (await client.postJson("/api/login", { email: "nobody@ledger.test", password: "password" }))
     .assertUnprocessable()
     .assertJsonPath("errors.email.0", "Wrong email or password.");
-  (await client.getJson("/api/user")).assertUnauthorized();
+  (await client.getJson("/api/user")).assertUnauthorised();
 });
 
 test("five wrong tries for an email: the sixth waits, even with the right password", async () => {
@@ -104,7 +104,7 @@ test("signing out: 204, then no one's signed in", async () => {
   await client.postJson("/api/login", { email: "ama@mensah.test", password: "password" });
 
   (await client.postJson("/api/logout")).assertNoContent();
-  (await client.getJson("/api/user")).assertUnauthorized().assertExactJson({ message: "Unauthenticated." });
+  (await client.getJson("/api/user")).assertUnauthorised().assertExactJson({ message: "Unauthenticated." });
 });
 
 test("a password changed since signing in: the session signed out", async () => {
@@ -113,7 +113,7 @@ test("a password changed since signing in: the session signed out", async () => 
   await client.postJson("/api/login", { email: "ama@mensah.test", password: "password" });
   await user.update({ password: await Hash.make("a new one") });
 
-  (await client.getJson("/api/user")).assertUnauthorized();
+  (await client.getJson("/api/user")).assertUnauthorised();
 });
 
 test("the sessions table knows whose session it is", async () => {

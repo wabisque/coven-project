@@ -1,9 +1,19 @@
-import { ServiceProvider } from "@hex-js/hex";
+import { Gate, ServiceProvider } from "@hex-js/hex";
+import EnsureOrganisationMember from "#app/Http/Middleware/EnsureOrganisationMember";
+import MembershipPolicy from "#app/Policies/MembershipPolicy";
+import OrganisationPolicy from "#app/Policies/OrganisationPolicy";
+import CurrentOrganisation from "#app/Support/CurrentOrganisation";
 
 // The app's own services, as Laravel's AppServiceProvider: what register() binds, the factories making them
-// once boot() has loaded the configuration. Nothing yet.
+// once boot() has loaded the configuration. The organisation a request is for (H26), the middleware that sets
+// it, and the policies the Gate asks (H25).
 export default class AppServiceProvider extends ServiceProvider {
-  override register() {}
+  override register() {
+    this.app.scoped(CurrentOrganisation, () => new CurrentOrganisation());
+    this.app.bind(EnsureOrganisationMember, (scope) => new EnsureOrganisationMember(scope.make(CurrentOrganisation)));
+  }
 
-  override boot() {}
+  override boot() {
+    Gate.policies(MembershipPolicy, OrganisationPolicy);
+  }
 }

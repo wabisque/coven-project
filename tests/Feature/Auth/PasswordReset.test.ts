@@ -58,7 +58,7 @@ test("a session signed in before the reset: signed out", async () => {
 
     await client.postJson("/api/reset-password", { token, email: "ama@mensah.test", ...chosen });
 
-    (await elsewhere.getJson("/api/user")).assertUnauthorized();
+    (await elsewhere.getJson("/api/user")).assertUnauthorised();
   } finally {
     await elsewhere.close();
   }

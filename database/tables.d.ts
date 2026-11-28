@@ -10,6 +10,7 @@ declare module "@hex-js/hex" {
       expiration: number;
     };
     organisation_user: {
+      id: Generated<number>;
       organisation_id: number;
       user_id: number;
       role: "owner" | "admin" | "accountant" | "viewer";

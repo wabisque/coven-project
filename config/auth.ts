@@ -1,3 +1,5 @@
+import type MembershipPolicy from "#app/Policies/MembershipPolicy";
+import type OrganisationPolicy from "#app/Policies/OrganisationPolicy";
 import User from "#app/Models/User";
 
 // Authentication (H20), as Laravel's config/auth.php: Ledger's users sign in through the session (the `web`
@@ -17,9 +19,11 @@ export default {
   rehashOnLogin: true,
 };
 
-// Who request.user() and Auth.user() are, and whose columns Auth.attempt() takes.
+// Who request.user() and Auth.user() are, and whose columns Auth.attempt() takes; and the policies the Gate asks
+// (H25), each for its model.
 declare module "@hex-js/hex" {
   interface HexAuth {
     user: User;
+    policies: [MembershipPolicy, OrganisationPolicy];
   }
 }

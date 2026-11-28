@@ -40,4 +40,8 @@ export default function api() {
       .name("verification.send")
       .middleware("throttle:6,1,resend");
   });
+
+  // For a member of the organisation in the path (404 for anyone else), whose role the request has (H26): what
+  // acts on an organisation — its members and invitations (S5, S9, S10), then its settings and books — comes here.
+  Route.middleware("auth", "organisation").prefix("/organisations/{organisation}").where({ organisation: "[0-9]+" }).group(() => {});
 }
