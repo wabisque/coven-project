@@ -1,5 +1,6 @@
 import { Gate, ServiceProvider } from "@hex-js/hex";
 import EnsureOrganisationMember from "#app/Http/Middleware/EnsureOrganisationMember";
+import MemberController from "#app/Http/Controllers/Organisations/MemberController";
 import MembershipPolicy from "#app/Policies/MembershipPolicy";
 import OrganisationPolicy from "#app/Policies/OrganisationPolicy";
 import CurrentOrganisation from "#app/Support/CurrentOrganisation";
@@ -10,6 +11,7 @@ import CurrentOrganisation from "#app/Support/CurrentOrganisation";
 export default class AppServiceProvider extends ServiceProvider {
   override register() {
     this.app.scoped(CurrentOrganisation, () => new CurrentOrganisation());
+    this.app.bind(MemberController, (scope) => new MemberController(scope.make(CurrentOrganisation)));
     this.app.bind(EnsureOrganisationMember, (scope) => new EnsureOrganisationMember(scope.make(CurrentOrganisation)));
   }
 

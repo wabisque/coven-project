@@ -1,6 +1,7 @@
 import { Response, Route } from "@hex-js/hex";
 import AuthenticatedSessionController from "#app/Http/Controllers/Auth/AuthenticatedSessionController";
 import EmailVerificationNotificationController from "#app/Http/Controllers/Auth/EmailVerificationNotificationController";
+import MemberController from "#app/Http/Controllers/Organisations/MemberController";
 import NewPasswordController from "#app/Http/Controllers/Auth/NewPasswordController";
 import PasswordResetLinkController from "#app/Http/Controllers/Auth/PasswordResetLinkController";
 import RegisteredUserController from "#app/Http/Controllers/Auth/RegisteredUserController";
@@ -43,5 +44,13 @@ export default function api() {
 
   // For a member of the organisation in the path (404 for anyone else), whose role the request has (H26): what
   // acts on an organisation — its members and invitations (S5, S9, S10), then its settings and books — comes here.
-  Route.middleware("auth", "organisation").prefix("/organisations/{organisation}").where({ organisation: "[0-9]+" }).group(() => {});
+  Route.middleware("auth", "organisation").prefix("/organisations/{organisation}").where({ organisation: "[0-9]+" }).group(() => {
+    // Its members (S5, S10), each by their user's id.
+    Route.get("/members", [MemberController, "index"]).name("organisations.members.index");
+    Route.patch("/members/{user}", [MemberController, "update"]).name("organisations.members.update").whereNumber("user");
+    Route.delete("/members/{user}", [MemberController, "destroy"]).name("organisations.members.destroy").whereNumber("user");
+    Route.post("/members/{user}/ownership", [MemberController, "transfer"]).name("organisations.members.transfer").whereNumber("user");
+    // The signed-in user's own place in it: leaving.
+    Route.delete("/membership", [MemberController, "leave"]).name("organisations.membership.destroy");
+  });
 }
