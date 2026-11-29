@@ -4,6 +4,8 @@ import AuthenticatedSessionController from "#app/Http/Controllers/Auth/Authentic
 import ContactController from "#app/Http/Controllers/Organisations/ContactController";
 import BillController from "#app/Http/Controllers/Organisations/BillController";
 import CreditNoteController from "#app/Http/Controllers/Organisations/CreditNoteController";
+import DocumentFileController from "#app/Http/Controllers/Organisations/DocumentFileController";
+import ReportFileController from "#app/Http/Controllers/Organisations/ReportFileController";
 import DashboardController from "#app/Http/Controllers/Organisations/DashboardController";
 import InvoiceController from "#app/Http/Controllers/Organisations/InvoiceController";
 import PaymentController from "#app/Http/Controllers/Organisations/PaymentController";
@@ -143,6 +145,11 @@ Route.post("/logout", [AuthenticatedSessionController, "destroy"]).name("logout"
     Route.get("/reports/cash-flow", [ReportController, "cashFlow"]).name("organisations.reports.cashFlow");
     Route.get("/reports/vat-summary", [ReportController, "vatSummary"]).name("organisations.reports.vatSummary");
     Route.get("/reports/ageing", [ReportController, "ageing"]).name("organisations.reports.ageing");
+    // A report as a file (P7, P8): csv, xlsx or pdf, with the query the report takes.
+    Route.get("/reports/{report}/export", [ReportFileController, "show"]).name("organisations.reports.export");
+    // An invoice or credit note as a PDF (I9).
+    Route.get("/invoices/{invoice}/pdf", [DocumentFileController, "invoice"]).name("organisations.invoices.pdf").whereNumber("invoice");
+    Route.get("/credit-notes/{creditNote}/pdf", [DocumentFileController, "creditNote"]).name("organisations.creditNotes.pdf").whereNumber("creditNote");
     // What its dashboard shows (D), for a period.
     Route.get("/dashboard", [DashboardController, "show"]).name("organisations.dashboard.show");
     // Its invoices to customers and bills from suppliers (I): read by everyone in it, changed by those who record. A draft is

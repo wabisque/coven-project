@@ -8,9 +8,11 @@ import ContactController from "#app/Http/Controllers/Organisations/ContactContro
 import BillController from "#app/Http/Controllers/Organisations/BillController";
 import CreditNoteController from "#app/Http/Controllers/Organisations/CreditNoteController";
 import DashboardController from "#app/Http/Controllers/Organisations/DashboardController";
+import DocumentFileController from "#app/Http/Controllers/Organisations/DocumentFileController";
 import InvoiceController from "#app/Http/Controllers/Organisations/InvoiceController";
 import PaymentController from "#app/Http/Controllers/Organisations/PaymentController";
 import ReportController from "#app/Http/Controllers/Organisations/ReportController";
+import ReportFileController from "#app/Http/Controllers/Organisations/ReportFileController";
 import TaxRateController from "#app/Http/Controllers/Organisations/TaxRateController";
 import InvitationController from "#app/Http/Controllers/Organisations/InvitationController";
 import MemberController from "#app/Http/Controllers/Organisations/MemberController";
@@ -36,6 +38,8 @@ export default class AppServiceProvider extends ServiceProvider {
     this.app.bind(PaymentController, (scope) => new PaymentController(scope.make(CurrentOrganisation)));
     this.app.bind(DashboardController, (scope) => new DashboardController(scope.make(CurrentOrganisation)));
     this.app.bind(ReportController, (scope) => new ReportController(scope.make(CurrentOrganisation)));
+    this.app.bind(ReportFileController, (scope) => new ReportFileController(scope.make(CurrentOrganisation)));
+    this.app.bind(DocumentFileController, (scope) => new DocumentFileController(scope.make(CurrentOrganisation)));
     this.app.bind(TaxRateController, (scope) => new TaxRateController(scope.make(CurrentOrganisation)));
     this.app.bind(InvitationController, (scope) => new InvitationController(scope.make(CurrentOrganisation)));
     this.app.bind(MemberController, (scope) => new MemberController(scope.make(CurrentOrganisation)));

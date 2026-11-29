@@ -98,3 +98,8 @@ the nginx and MySQL files, `env.production.example`, `build-release.sh` (a relea
 `deploy.sh` (migrates, audits, switches, waits for health, rolls back if it isn't) and `deploy-web.sh`. `npm run hex doctor` says whether the app is set up to run for real, `npm run hex health:check`
 whether it's working (`GET /up` and `GET /health` are the same for a monitor), and `backup:run` (nightly, from `routes/console.ts`) dumps the database with `mysqldump`; copy the dumps off the machine.
 
+**Files.** The reports and documents come as files from the API (H43), for anyone in the organisation: `GET /api/organisations/{id}/reports/{report}/export?format=csv|xlsx|pdf` — `profit-and-loss`, `balance-sheet`,
+`cash-flow`, `trial-balance`, `general-ledger`, `vat-summary`, `ageing` — with the query the report takes (`period`, `from`, `to`, `as_at`, `compare`, `account`, `side`) and the pages' `summary=1` and `zeros=1`; and
+`GET …/invoices/{id}/pdf`, `GET …/credit-notes/{id}/pdf`. What's in a file is what the report's endpoint answers. A PDF's letters outside Helvetica's (ɛ, ɔ, ŋ, ₵) come from a font on the server (`apt-get install
+fonts-dejavu-core`, or `PDF_FONT`; `hex doctor` checks). A report over 5,000 rows as a PDF (50,000 as a file) is refused with what to do instead: a file is made in the API's own process.
+

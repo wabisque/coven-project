@@ -30,14 +30,14 @@ sudo ufw allow OpenSSH && sudo ufw allow 'Nginx Full' && sudo ufw enable
 
 # Node: 22.18 or later runs the app's TypeScript as it is. Use the current LTS from NodeSource, or your own build; the units run /usr/bin/node.
 curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash - && sudo apt-get install -y nodejs
-sudo apt-get install -y nginx mysql-server certbot python3-certbot-nginx
+sudo apt-get install -y nginx mysql-server certbot python3-certbot-nginx fonts-dejavu-core
 
 # The user the app runs as, and where it lives.
 sudo useradd --system --create-home --home-dir /srv/ledger --shell /usr/sbin/nologin ledger
 sudo -u ledger mkdir -p /srv/ledger/api/shared/storage/logs /srv/ledger/api/shared/storage/backups /srv/ledger/api/releases /srv/ledger/web/releases
 ```
 
-`mysqldump` comes with `mysql-server` (or `mysql-client`): the nightly backup runs it, from the scheduler's process.
+`mysqldump` comes with `mysql-server` (or `mysql-client`): the nightly backup runs it, from the scheduler's process. `fonts-dejavu-core` (a few hundred kilobytes) is what PDFs set the letters Helvetica lacks in — ɛ, ɔ, ŋ and ₵ in a customer's name or address; without a font those print as question marks, and `hex doctor` says so.
 
 ## 2. The database
 
@@ -117,7 +117,7 @@ curl https://ledger.your-domain.example/health   # statuses only; add -H "Author
 
 `doctor` checks what can be checked without being the server's owner: `APP_ENV`, debug, the key (it knows the tests' own), https URLs, the Secure session cookie, trusted proxies, that the API isn't open on
 every interface, the database (it answers, isn't root, has a password, nothing pending), the cache, queue and mail not being the development ones, the log level, `.env`'s permissions, the storage folder
-and that a backup exists. Failing items end it with 1; `--strict` makes warnings do too.
+that PDFs have a font for Ghana's letters, and that a backup exists. Failing items end it with 1; `--strict` makes warnings do too.
 
 What it can't know: your DNS, your firewall, whether the mail service's sending domain is verified (**send yourself a password reset**: that's the whole mail path), and whether the WebSocket works through
 your proxy (**open Ledger, have someone accept an invitation: the bell should change by itself**).

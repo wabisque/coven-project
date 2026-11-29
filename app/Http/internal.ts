@@ -117,3 +117,9 @@ export function userInvitationNotFound() {
 }
 
 export const TAX_NUMBER = "regex:/^[A-Z0-9-]+$/";
+
+// The most rows a report file may have (H43). A file is made inside the API's own process, which does nothing else while it's making it: a PDF of 5,000 rows takes about 0.8 seconds, of
+// 20,000 nearly 5; a workbook of 50,000 about 3. Past these the request says what to do instead, rather than stopping everyone else's.
+export const MOST_PDF_ROWS = 5_000;
+export const MOST_FILE_ROWS = 50_000;
+
