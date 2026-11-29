@@ -13,6 +13,7 @@ import {
   ScheduleServiceProvider,
   SessionServiceProvider,
 } from "@hex-js/hex";
+import ErrorServiceProvider from "#app/Providers/ErrorServiceProvider";
 import AppEventServiceProvider from "#app/Providers/AppEventServiceProvider";
 import AppServiceProvider from "#app/Providers/AppServiceProvider";
 import RouteServiceProvider from "#app/Providers/RouteServiceProvider";
@@ -25,6 +26,7 @@ export function createApp(): Application {
     basePath: fileURLToPath(new URL("..", import.meta.url)),
     providers: [
       LogServiceProvider,
+      ErrorServiceProvider,
       QueueServiceProvider,
       ScheduleServiceProvider,
       RoutingServiceProvider,

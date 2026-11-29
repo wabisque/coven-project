@@ -420,3 +420,8 @@ export type DocumentViewsLoaded = Document & {
 
 // Which documents the list's Show picks (I11).
 export type DocumentShow = "all" | "draft" | "awaiting" | "overdue" | "paid" | "void";
+
+// A model's name as a person says it, for what the API can't find: "CreditNote" is a credit note, a "Membership" a member.
+export function modelWords(model: string): string {
+  return model == "Membership" ? "member" : model.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
+}
