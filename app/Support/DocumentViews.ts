@@ -42,8 +42,9 @@ export default class DocumentViews {
     return found as NonNullable<typeof found>;
   }
 
-  // Every document of a kind, newest first, or the ones asked for.
-  static async many(organisation: Organisation, kind: DocumentKind, ids: readonly number[] | null, today: string, contactId?: number) {
+  // Every document of a kind, newest first, or the ones asked for — with `settled`, what a contact's payments have settled, if the
+  // caller has it already (page() does), else worked out here.
+  static async many(organisation: Organisation, kind: DocumentKind, ids: readonly number[] | null, today: string, contactId?: number, known?: Awaited<ReturnType<typeof Settlement.side>>) {
     const query = organisation.related("documents").where("kind", kind).with("lines", "contact", "creator", "issuer", "changer", "voider", "sender");
 
     if(ids)
@@ -51,7 +52,7 @@ export default class DocumentViews {
 
     const documents = (await query.get()).all() as unknown as Loaded[];
     const rates = Documents.rateMap((await organisation.related("taxRates").get()).all());
-    const settled = await Settlement.side(organisation, DocumentSides.of(kind).partySubType, contactId ? { contactId } : {});
+    const settled = known ?? await Settlement.side(organisation, DocumentSides.of(kind).partySubType, contactId ? { contactId } : {});
     const payments = await Payments.on(organisation, documents.map((document) => document.id));
     // The credit notes that aren't void, with their lines, by the document they credit.
     const notes = documents.length
@@ -63,30 +64,68 @@ export default class DocumentViews {
       .map((document) => DocumentViews.present(document, rates, settled.get(document.contact_id), today, payments.get(document.id) ?? [], notes.filter((note) => note.document_id == document.id)));
   }
 
-  // A page of a kind's documents (I11): what's owed on them, and of it what's overdue.
+  // A page of a kind's documents (I11): what's owed on them, and of it what's overdue. Where each document stands — its status
+  // and what's owed on it — is worked out for all of them, from their lines and the contacts' settlement, which the counts, the
+  // totals and the filters need; the rest (who made it, its payments, its credit notes' lines) is loaded only for the ones on the
+  // page, so a book of thousands of invoices costs what the page does.
   static async page(organisation: Organisation, kind: DocumentKind, filters: { show: Show; from: string; to: string; search: string; page: number }, today: string, perPage: number) {
-    const all = await DocumentViews.many(organisation, kind, null, today);
+    const documents = (await organisation.related("documents").where("kind", kind).with("lines", "contact").get()).all() as unknown as (Document & { readonly lines: readonly DocumentLine[]; readonly contact: Contact | null })[];
+    const rates = Documents.rateMap((await organisation.related("taxRates").get()).all());
+    const settled = await Settlement.side(organisation, DocumentSides.of(kind).partySubType, {});
+    const notes = (await organisation.related("creditNotes").whereNull("voided_at").with("lines").get()).all() as unknown as (CreditNote & { readonly lines: readonly CreditNoteLine[] })[];
+    const standings = documents.map((document) => ({ document, ...DocumentViews.standing(document, rates, settled.get(document.contact_id), today, notes.filter((note) => note.document_id == document.id)) }));
     const search = filters.search.trim().toLowerCase();
-    const matching = all
-      .filter((one) => (!filters.from || one.date >= filters.from) && (!filters.to || one.date <= filters.to))
-      .filter((one) => !search || (one.number ?? "").toLowerCase().includes(search) || one.contact_name.toLowerCase().includes(search));
-    const shown = matching.filter((one) => DocumentViews.matches(one.status, filters.show));
+    const matching = standings
+      .filter(({ document }) => (!filters.from || document.date >= filters.from) && (!filters.to || document.date <= filters.to))
+      .filter(({ document }) => !search || (document.number ?? "").toLowerCase().includes(search) || (document.contact?.name ?? "").toLowerCase().includes(search));
+    const shown = matching
+      .filter((one) => DocumentViews.matches(one.status, filters.show))
+      .sort((a, b) => b.document.date.localeCompare(a.document.date) || b.document.id - a.document.id);
     const pages = Math.max(1, Math.ceil(shown.length / perPage));
     const page = Math.min(Math.max(1, filters.page), pages);
     const count = (show: Show) => matching.filter((one) => DocumentViews.matches(one.status, show)).length;
+    const ids = shown.slice((page - 1) * perPage, page * perPage).map(({ document }) => document.id);
 
     return {
       currency: organisation.currency,
-      rows: shown.slice((page - 1) * perPage, page * perPage),
+      rows: ids.length ? await DocumentViews.many(organisation, kind, ids, today, undefined, settled) : [],
       total: shown.length,
       counts: { all: count("all"), draft: count("draft"), awaiting: count("awaiting"), overdue: count("overdue"), paid: count("paid"), void: count("void") },
-      owed: all.reduce((sum, one) => sum + one.owed, 0),
-      overdue: all.filter((one) => one.status == "overdue").reduce((sum, one) => sum + one.owed, 0),
-      recorded: all.length,
+      owed: standings.reduce((sum, one) => sum + one.owed, 0),
+      overdue: standings.filter((one) => one.status == "overdue").reduce((sum, one) => sum + one.owed, 0),
+      recorded: standings.length,
       page,
       page_size: perPage,
       today,
     };
+  }
+
+  // What a document is worth and where it stands, from its lines and its credit notes' alone (I6, I7, I1): its status, and what's
+  // owed on it.
+  private static standing(document: Document & { readonly lines: readonly DocumentLine[] }, rates: ReadonlyMap<number, { name: string; rate: number }>, settled: Parameters<typeof Settlement.ageing>[0], today: string, notes: readonly (CreditNote & { readonly lines: readonly CreditNoteLine[] })[]): { status: Status; owed: number } {
+    const lines = [...document.lines].sort((a, b) => a.position - b.position);
+
+    if(document.voided_at !== null)
+      return { status: "void", owed: 0 };
+
+    if(document.isDraft)
+      return { status: "draft", owed: 0 };
+
+    const total = DocumentFigures.of(lines, rates, document.prices_include_tax).total;
+    const owed = Settlement.left(settled, document.entry_id);
+    const late = owed > 0 && document.due_date < today;
+
+    return { status: owed == 0 ? DocumentViews.creditedInFull(lines, DocumentViews.creditedQuantities(lines, notes)) ? "credited" : "paid" : late ? "overdue" : owed < total ? "part_paid" : "issued", owed };
+  }
+
+  // How much of each line its credit notes credit, to three places as quantities are.
+  private static creditedQuantities(lines: readonly DocumentLine[], notes: readonly (CreditNote & { readonly lines: readonly CreditNoteLine[] })[]): number[] {
+    return lines.map((_, index) => Math.round(notes.reduce((sum, note) => sum + note.lines.filter((line) => line.line == index).reduce((within, line) => within + line.quantity, 0), 0) * 1000) / 1000);
+  }
+
+  // Every line credited in full: whatever was paid on it is now the contact's credit.
+  private static creditedInFull(lines: readonly DocumentLine[], credited: readonly number[]): boolean {
+    return lines.every((line, index) => (credited[index] ?? 0) >= line.quantity);
   }
 
   private static matches(status: Status, show: Show): boolean {
@@ -107,8 +146,7 @@ export default class DocumentViews {
     const lines = [...document.lines].sort((a, b) => a.position - b.position);
     const figures = DocumentFigures.of(lines, rates, document.prices_include_tax);
     const name = (user: User | null, id: number | null) => id === null ? null : user?.name ?? "Someone who has since left";
-    // How much of each line its credit notes credit, to three places as quantities are.
-    const credited = lines.map((_, index) => Math.round(notes.reduce((sum, note) => sum + note.lines.filter((line) => line.line == index).reduce((within, line) => within + line.quantity, 0), 0) * 1000) / 1000);
+    const credited = DocumentViews.creditedQuantities(lines, notes);
     const credits = notes.map((note) => ({ id: note.id, number: note.number, date: note.date, total: DocumentFigures.of(note.lines, rates, note.prices_include_tax).total }));
     const base = {
       id: document.id,
@@ -144,11 +182,9 @@ export default class DocumentViews {
     if(document.isDraft)
       return { ...base, status: "draft" as Status, owed: 0, payments: [] as readonly unknown[] };
 
-    const owed = settled?.charges.find((charge) => charge.entry_id == document.entry_id)?.left ?? 0;
+    const owed = Settlement.left(settled, document.entry_id);
     const late = owed > 0 && document.due_date < today;
-    // Every line credited in full: whatever was paid on it is now the contact's credit.
-    const creditedInFull = lines.every((line, index) => (credited[index] ?? 0) >= line.quantity);
-    const status: Status = owed == 0 ? creditedInFull ? "credited" : "paid" : late ? "overdue" : owed < figures.total ? "part_paid" : "issued";
+    const status: Status = owed == 0 ? DocumentViews.creditedInFull(lines, credited) ? "credited" : "paid" : late ? "overdue" : owed < figures.total ? "part_paid" : "issued";
 
     return { ...base, status, owed, payments };
   }

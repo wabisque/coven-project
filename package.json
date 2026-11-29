@@ -15,6 +15,7 @@
   "scripts": {
     "start": "node server.ts",
     "dev": "node --watch server.ts",
+    "dev:all": "node dev.ts",
     "hex": "node hex.ts",
     "pretest": "APP_ENV=testing node hex.ts migrate:fresh",
     "test": "APP_ENV=testing node --test --test-concurrency=1 \"tests/**/*.test.ts\"",

@@ -7,6 +7,9 @@ import type { Ageing, ContactLine, PartySide, Settled } from "#app/Support/inter
 
 const DAY = 24 * 60 * 60 * 1000;
 
+// A contact's charges' `left`, by entry, once it's been asked for (Settlement.left()).
+const INDEXES = new WeakMap<Settled["charges"], ReadonlyMap<number, number>>();
+
 // What a contact owes or is owed (K2, P13; the stub's settledSide() and contactSide()): their lines on a side of the books —
 // Receivables or Payables — oldest first with the balance after each, and their charges, each with what's left of it once
 // their payments have settled the oldest first, bracketed by how far past its due date it is on a day. Payments are pooled;
@@ -106,6 +109,22 @@ export default class Settlement {
     ageing.total = settled?.balance ?? 0;
 
     return ageing;
+  }
+
+  // What's left of a charge — the one a document's entry made — once payments have settled what they can, or 0 if there's none. A
+  // contact's charges are indexed by entry the first time, so asking for each of thousands of documents isn't a search each time.
+  static left(settled: Settled | undefined, entryId: number | null): number {
+    if(!settled || entryId === null)
+      return 0;
+
+    let index = INDEXES.get(settled.charges);
+
+    if(!index) {
+      index = new Map(settled.charges.map((charge) => [charge.entry_id, charge.left] as const));
+      INDEXES.set(settled.charges, index);
+    }
+
+    return index.get(entryId) ?? 0;
   }
 
   private static settle(side: PartySide, rows: readonly LineRow[], credited: ReadonlyMap<number, number>): Settled {

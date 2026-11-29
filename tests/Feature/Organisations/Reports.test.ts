@@ -244,6 +244,81 @@ test("the general ledger of everything: the accounts with a balance or lines, in
   assert.deepEqual([by("3000")?.opening, by("3000")?.closing], [220000, 220000]);
 });
 
+type PagedAccount = { account_id: number; code: string; opening: number; closing: number; debit: number; credit: number; line_count: number; offset: number; lines: { entry_id: number; balance: number }[] };
+
+test("the general ledger unpaged has every line, and says so", async () => {
+  const { mensah, people } = await world();
+
+  await who.signIn(people.Ama);
+  await book(client, mensah);
+
+  const response = await client.getJson(path(mensah, "/reports/general-ledger?period=custom&from=2026-10-01&to=2026-10-31"));
+
+  assert.equal(response.json("paging"), null);
+  assert.ok((response.json("accounts") as PagedAccount[]).every((one) => one.offset == 0 && one.line_count == one.lines.length));
+});
+
+test("the general ledger in pages of lines: they run on through the accounts, each account saying what's true of all of it", async () => {
+  const { mensah, people } = await world();
+
+  await who.signIn(people.Ama);
+  await book(client, mensah);
+
+  const range = "period=custom&from=2026-01-01&to=2026-12-31";
+  const whole = (await client.getJson(path(mensah, `/reports/general-ledger?${range}`))).json("accounts") as PagedAccount[];
+  const total = whole.reduce((sum, one) => sum + one.lines.length, 0);
+  const first = await client.getJson(path(mensah, `/reports/general-ledger?${range}&page=1&per_page=2`));
+  const pages = Number(first.json("paging.pages"));
+  const gathered = new Map<number, { lines: unknown[]; offsets: number[] }>();
+
+  assert.ok(pages > 2 && total > 4);
+  assert.deepEqual([first.json("paging.page"), first.json("paging.page_size"), first.json("paging.total")], [1, 2, total]);
+
+  for(let page = 1; page <= pages; page++) {
+    const accounts = (await client.getJson(path(mensah, `/reports/general-ledger?${range}&page=${page}&per_page=2`))).json("accounts") as PagedAccount[];
+
+    // At most the page's size in lines (an account with none but a balance takes a place); the first account may carry on from the
+    // last page's, and the last may go on on the next.
+    assert.ok(accounts.reduce((sum, one) => sum + Math.max(1, one.lines.length), 0) <= 2);
+
+    for(const one of accounts) {
+      const made = gathered.get(one.account_id) ?? { lines: [], offsets: [] };
+
+      made.lines.push(...one.lines);
+      made.offsets.push(one.offset);
+      gathered.set(one.account_id, made);
+
+      const all = whole.find((each) => each.account_id == one.account_id);
+
+      assert.deepEqual([one.opening, one.closing, one.debit, one.credit, one.line_count], [all?.opening, all?.closing, all?.debit, all?.credit, all?.lines.length]);
+    }
+  }
+
+  assert.deepEqual([...gathered.keys()], whole.map((one) => one.account_id));
+
+  for(const one of whole) {
+    assert.deepEqual(gathered.get(one.account_id)?.lines, one.lines);
+    assert.equal(gathered.get(one.account_id)?.offsets[0], 0);
+  }
+});
+
+test("…a page past the last is the last; the page size is for the asker to choose, within reason", async () => {
+  const { mensah, people } = await world();
+
+  await who.signIn(people.Ama);
+  await book(client, mensah);
+
+  const range = "period=custom&from=2026-01-01&to=2026-12-31";
+  const last = await client.getJson(path(mensah, `/reports/general-ledger?${range}&page=999&per_page=2`));
+  const huge = await client.getJson(path(mensah, `/reports/general-ledger?${range}&page=1&per_page=100000`));
+  const tiny = await client.getJson(path(mensah, `/reports/general-ledger?${range}&page=1&per_page=0`));
+
+  assert.equal(last.json("paging.page"), last.json("paging.pages"));
+  assert.equal(huge.json("paging.page_size"), 500);
+  assert.equal(huge.json("paging.pages"), 1);
+  assert.equal(tiny.json("paging.page_size"), 1);
+});
+
 test("the general ledger of one account with nothing in it still lists it; of another organisation's, a 404", async () => {
   const { mensah, bakery, people } = await world();
   const van = await account(mensah, "6020");

@@ -1,6 +1,6 @@
 import Account from "#app/Models/Account";
 import Contact from "#app/Models/Contact";
-import type Organisation from "#app/Models/Organisation";
+import Organisation from "#app/Models/Organisation";
 import TaxRate from "#app/Models/TaxRate";
 import ChartTemplate from "#app/Support/ChartTemplate";
 
@@ -25,7 +25,14 @@ export default class StarterBooks {
 
   static async start(organisation: Organisation, options: { sample?: boolean } = {}): Promise<void> {
     await ChartTemplate.start(organisation, options);
+    await StarterBooks.rates(organisation);
 
+    if(options.sample)
+      await Contact.query().insert(CONTACTS.map((contact) => ({ ...contact, organisation_id: organisation.id })));
+  }
+
+  // The three tax rates every organisation starts with, VAT on the chart's VAT account.
+  private static async rates(organisation: Organisation): Promise<void> {
     const vat = await Account.where("organisation_id", organisation.id).where("code", "2100").first();
 
     await TaxRate.query().insert([
@@ -33,8 +40,24 @@ export default class StarterBooks {
       { organisation_id: organisation.id, name: "Zero-rated", rate: 0, account_id: vat?.id ?? null, is_default: 0 },
       { organisation_id: organisation.id, name: "Exempt", rate: 0, account_id: null, is_default: 0 },
     ]);
+  }
 
-    if(options.sample)
-      await Contact.query().insert(CONTACTS.map((contact) => ({ ...contact, organisation_id: organisation.id })));
+  // Starts the books of organisations that were made before there were books to start: one with no accounts gets the chart and the tax
+  // rates, one with a chart but no tax rates gets the rates; one with both is left as it is. How many were given what. Nothing in it
+  // is changed or removed, so it's safe to run again.
+  static async backfill(): Promise<{ started: number; rated: number }> {
+    const done = { started: 0, rated: 0 };
+
+    for(const organisation of (await Organisation.query().get()).all()) {
+      if(!await organisation.related("accounts").exists()) {
+        await StarterBooks.start(organisation);
+        done.started++;
+      } else if(!await organisation.related("taxRates").exists()) {
+        await StarterBooks.rates(organisation);
+        done.rated++;
+      }
+    }
+
+    return done;
   }
 }

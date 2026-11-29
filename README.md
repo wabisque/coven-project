@@ -1,7 +1,8 @@
 # hex-project
 
-Ledger's API, on [Hex](../hex-framework). Ledger's front end (`mana-project`) runs on an in-memory stub of
-this API, `src/api/stub.ts`, whose calls arrive here one by one.
+Ledger's API, on [Hex](../hex-framework): sessions and sign-in, organisations and their members, and the books — the
+chart, the journal, contacts, invoices, bills, payments, credit notes, the reports and the dashboard. Ledger's front end
+(`mana-project`) runs on it end to end; its tests use a fake of this API (`tests/support/stub.ts`).
 
 ```sh
 npm install
@@ -10,6 +11,7 @@ npm run hex key:generate  # the app's key, in .env's APP_KEY, which signs its li
 npm run hex migrate     # makes the tables in DB_DATABASE (hex_ledger), and writes database/tables.d.ts
 npm run hex db:seed     # the stub's world: ama@mensah.test and the rest, each with "password"
 npm run dev        # serves it on APP_PORT, restarting on changes
+npm run dev:all    # the server, the queue worker and the scheduler together, each restarted on changes
 npm test           # its tests, on the test database (hex_ledger_testing), each rolled back
 npm run typecheck  # TypeScript's check; Node runs the code without building it
 npm run hex        # Hex's commands, as Laravel's artisan: `npm run hex migrate`
@@ -48,8 +50,22 @@ The cache (`config/cache.ts`) keeps values in the `cache` table, and the rate li
 Users sign in through the session (`config/auth.ts`, the `web` guard), as the `User` model, which `HexAuth`
 names there, so `await request.user()` is a `User`.
 
-Mail (`config/mail.ts`) is written out to the console while developing, so a reset link can be followed from
-there; its links go to Ledger's pages, at FRONTEND_URL (`http://localhost:5173`, Vite's, unless said).
+Mail (`config/mail.ts`) is written out to the console while developing (`MAIL_MAILER=log`), so a reset link can be followed from
+there, or sent to a mail server with `MAIL_MAILER=smtp` and the `MAIL_*` settings of `.env.example`; its links go to
+Ledger's pages, at FRONTEND_URL (`http://localhost:5173`, Vite's, unless said).
+
+**Running all of it.** Every mail is queued (`config/queue.ts`): with `QUEUE_CONNECTION=sync`, the default, it's sent in the request
+that queues it, which needs nothing set up; with `QUEUE_CONNECTION=database` it waits in the `jobs` table for a worker, so the
+request never waits on a mail server and a failed mail is tried again (after 10 seconds, then 60) before it's kept in `failed_jobs`.
+For that, once: `npm run hex make:queue-table` if the migrations aren't there, `npm run hex migrate`, and set
+`QUEUE_CONNECTION=database`; then `npm run dev:all` runs the server, `queue:work` and `schedule:work` side by side. In production they're
+three processes under a supervisor (`node server.ts`, `node hex.ts queue:work`, and `node hex.ts schedule:work` or a cron entry
+`* * * * * cd /path/to/app && node hex.ts schedule:run`), each started again if it ends — which is what happens, deliberately, on
+an error nothing caught (`Log.handleUncaught()`: logged as critical, exit code 1). `npm run hex queue:failed` lists what failed for
+good, `queue:retry all` pushes it again, `schedule:list` shows what's scheduled (`routes/console.ts`).
+
+Logging (`config/logging.ts`) writes a file for each day, `storage/logs/hex-2026-11-29.log`, the last 14 kept, and the console;
+LOG_CHANNEL and LOG_LEVEL change that.
 
 What it answers so far, as Laravel Breeze's API — each answering with the user as `app/Http/Resources/UserResource.ts`
 writes them where it answers with one:

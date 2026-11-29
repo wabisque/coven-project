@@ -16,6 +16,9 @@ import type { PartySide, ReportCompare, ReportPeriod } from "#app/Support/intern
 // — a preset following the fiscal year, or a custom `from` and `to` — or is as at a day (`as_at`, today if none), and may be
 // compared with the period or month before, or the same one last year (`compare`). What isn't asked for is the default; what
 // isn't a period, a day or a comparison is refused, on its field.
+// How many lines of the general ledger a page has, unless `per_page` says (1 to 500).
+const LEDGER_LINES_PER_PAGE = 100;
+
 export default class ReportController {
   private readonly current: CurrentOrganisation;
 
@@ -35,14 +38,17 @@ export default class ReportController {
     return Statements.trialBalance(this.current.organisation, this.days(request));
   }
 
-  // One account's ledger, or every account's.
+  // One account's ledger, or every account's, in pages of lines if asked (`page`).
   async generalLedger(request: Request) {
     const organisation = this.current.organisation;
     const id = request.integer("account");
     const account = id ? await organisation.related("accounts").where("id", id).firstOrFail() : null;
     const range = this.columns(request, "none")[0];
 
-    return Statements.generalLedger(organisation, range ?? { from: Today.date(), to: Today.date() }, account);
+    // With a `page`, that page of its lines; without, all of them, as an export of the ledger needs.
+    const paging = request.has("page") ? { page: Math.max(1, request.integer("page", 1)), size: Math.min(500, Math.max(1, request.integer("per_page", LEDGER_LINES_PER_PAGE))) } : null;
+
+    return Statements.generalLedger(organisation, range ?? { from: Today.date(), to: Today.date() }, account, paging);
   }
 
   async cashFlow(request: Request) {

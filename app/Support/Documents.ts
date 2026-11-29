@@ -219,7 +219,7 @@ export default class Documents {
 
     const settled = (await Settlement.side(organisation, DocumentSides.of(kind).partySubType, { contactId: document.contact_id })).get(document.contact_id);
 
-    return settled?.charges.find((charge) => charge.entry_id == document.entry_id)?.left ?? 0;
+    return Settlement.left(settled, document.entry_id);
   }
 
   // A document's input, checked and tidied (I2): a customer (on an invoice) or a supplier (on a bill); a date, not before the

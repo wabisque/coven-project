@@ -127,7 +127,7 @@ export default class Statements {
   // order — its balance before the period, every line in it, oldest first, with the balance after each, and its balance at
   // the end, all in the account's own currency and on its type's normal side (G8). Income and expenses start from the fiscal
   // year's start.
-  static async generalLedger(organisation: Organisation, range: ReportColumn, only: Account | null) {
+  static async generalLedger(organisation: Organisation, range: ReportColumn, only: Account | null, paging: { page: number; size: number } | null = null) {
     const accounts = await Statements.accounts(organisation);
     const from = range.from ?? range.to;
     const before = ReportPeriods.dayBefore(from);
@@ -185,9 +185,42 @@ export default class Statements {
     return {
       currency: organisation.currency,
       columns: [range],
-      accounts: ledger,
+      ...Statements.paged(ledger, paging),
       recorded: await Statements.recordedBetween(organisation, from, range.to, false),
     };
+  }
+
+  // The ledger's accounts, whole, or one page of its lines (a year of a busy business is tens of thousands, too many for a screen
+  // and a few megabytes to send): pages of `size` lines run on through the accounts in order, so a page may open in the middle of an
+  // account's lines and end in the middle of another's. Each account then still says what's true of all of it — its opening
+  // balance, totals and closing balance, and each line's balance after it — with `line_count` its lines in all and `offset` where its
+  // lines on the page begin, so the page can say when it's showing the start of an account and when the end. An account with
+  // a balance and no lines takes the place of a line. Unpaged, every account's lines are all there (`paging` null), as a file made of
+  // the ledger needs.
+  private static paged<TAccount extends { lines: readonly unknown[] }>(ledger: readonly TAccount[], paging: { page: number; size: number } | null) {
+    if(!paging)
+      return { accounts: ledger.map((account) => ({ ...account, line_count: account.lines.length, offset: 0 })), paging: null };
+
+    const slots = ledger.reduce((sum, account) => sum + Math.max(1, account.lines.length), 0);
+    const pages = Math.max(1, Math.ceil(slots / paging.size));
+    const page = Math.min(Math.max(1, paging.page), pages);
+    const from = (page - 1) * paging.size;
+    const to = page * paging.size;
+    const accounts = [];
+    let position = 0;
+
+    for(const account of ledger) {
+      const size = Math.max(1, account.lines.length);
+      const first = Math.max(from, position) - position;
+      const last = Math.min(to, position + size) - position;
+
+      position += size;
+
+      if(last > first)
+        accounts.push({ ...account, lines: account.lines.slice(first, last), line_count: account.lines.length, offset: first });
+    }
+
+    return { accounts, paging: { page, page_size: paging.size, total: ledger.reduce((sum, account) => sum + account.lines.length, 0), pages } };
   }
 
   // An organisation's accounts, as the reports read them.
