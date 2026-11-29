@@ -4,7 +4,7 @@ import type Organisation from "#app/Models/Organisation";
 import AccountTypes from "#app/Support/AccountTypes";
 import Balances from "#app/Support/Balances";
 import ReportPeriods from "#app/Support/ReportPeriods";
-import type { AccountType, ReportColumn, StatementGroup, StatementRow, StatementSection } from "#app/Support/internal";
+import type { AccountType, ReportColumn, StatementGroup, StatementRow, StatementSection, LedgerRow, TrialRow } from "#app/Support/internal";
 
 // The financial statements (P1–P10), worked out from the entries: profit and loss, the balance sheet, the trial balance and
 // the general ledger — the stub's profitAndLoss(), balanceSheet(), trialBalance() and generalLedger(). Every figure is in
@@ -323,25 +323,3 @@ export default class Statements {
   }
 }
 
-// A row of the trial balance: an account's balance on each day as a debit or a credit, or a worked-out line with none.
-interface TrialRow {
-  account_id: number | null;
-  code: string | null;
-  name: string;
-  type: AccountType;
-  sub_type: string;
-  debit: number[];
-  credit: number[];
-}
-
-// A line of the general ledger as the query reads it.
-type LedgerRow = {
-  account_id: number;
-  entry_id: number;
-  date: string;
-  reference: string;
-  description: string;
-  memo: string | null;
-  debit: number;
-  credit: number;
-};

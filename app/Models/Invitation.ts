@@ -1,11 +1,8 @@
-import { createHash, randomBytes } from "node:crypto";
 import { DB, Model } from "@hex-js/hex";
 import Membership from "#app/Models/Membership";
 import Organisation from "#app/Models/Organisation";
 import User from "#app/Models/User";
-
-// How many days an invitation lasts (S9), from the day it was sent.
-const DAYS = 7;
+import { DAYS, hashOf, newToken } from "#app/Models/internal";
 
 // An invitation to join an organisation (S9): its email, its role, who sent it, when. Its link carries a token
 // of 32 random bytes, given once and kept only as its SHA-256 (H26), so a resend makes a new token and the old
@@ -84,10 +81,3 @@ export default class Invitation extends Model.table("organisation_invitations", 
   }
 }
 
-function newToken() {
-  return randomBytes(32).toString("hex");
-}
-
-function hashOf(token: string) {
-  return createHash("sha256").update(token).digest("hex");
-}

@@ -1,11 +1,12 @@
 import type { Request } from "@hex-js/hex";
-import { AuthenticationError, Event, Gate } from "@hex-js/hex";
+import { Event, Gate } from "@hex-js/hex";
 import MemberRemoved from "#app/Events/MemberRemoved";
 import ChangeRoleRequest from "#app/Http/Requests/Members/ChangeRoleRequest";
 import MemberResource from "#app/Http/Resources/MemberResource";
 import UserResource from "#app/Http/Resources/UserResource";
 import type Membership from "#app/Models/Membership";
 import type CurrentOrganisation from "#app/Support/CurrentOrganisation";
+import { signedIn } from "#app/Http/internal";
 
 // An organisation's members (S5, S10; the stub's members(), changeRole(), removeMember(), transferOwnership()):
 // who's in it and in what role, a role changed, someone taken out, the owner handing it to an admin. Under
@@ -80,11 +81,3 @@ export default class MemberController {
   }
 }
 
-async function signedIn(request: Request) {
-  const user = await request.user();
-
-  if(!user)
-    throw new AuthenticationError();
-
-  return user;
-}

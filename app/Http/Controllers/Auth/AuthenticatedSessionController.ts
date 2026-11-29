@@ -1,7 +1,8 @@
 import type { Request } from "@hex-js/hex";
-import { Auth, AuthenticationError } from "@hex-js/hex";
+import { Auth } from "@hex-js/hex";
 import LoginRequest from "#app/Http/Requests/Auth/LoginRequest";
 import UserResource from "#app/Http/Resources/UserResource";
+import { signedIn } from "#app/Http/internal";
 
 // Signing in and out (A8; the stub's signIn() and the session's signOut()), as Laravel's
 // AuthenticatedSessionController: LoginRequest checks the email and password (H24); signed in, the user as the
@@ -23,12 +24,3 @@ export default class AuthenticatedSessionController {
   }
 }
 
-// The user a request has signed in.
-async function signedIn(request: Request) {
-  const user = await request.user();
-
-  if(!user)
-    throw new AuthenticationError();
-
-  return user;
-}

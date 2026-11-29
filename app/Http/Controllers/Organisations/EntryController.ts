@@ -1,5 +1,5 @@
 import type { Request } from "@hex-js/hex";
-import { AuthenticationError, Gate } from "@hex-js/hex";
+import { Gate } from "@hex-js/hex";
 import EntryRequest from "#app/Http/Requests/Entries/EntryRequest";
 import EntryDetailResource from "#app/Http/Resources/EntryDetailResource";
 import EntryResource from "#app/Http/Resources/EntryResource";
@@ -8,9 +8,7 @@ import BookNumbers from "#app/Support/BookNumbers";
 import type CurrentOrganisation from "#app/Support/CurrentOrganisation";
 import Journal from "#app/Support/Journal";
 import Today from "#app/Support/Today";
-
-// How many entries a page of the list holds (T6).
-const PER_PAGE = 25;
+import { PER_PAGE, signedIn } from "#app/Http/internal";
 
 // An organisation's journal (T1–T7; the stub's entries(), entry(), entrySetup(), createEntry(), updateEntry() and
 // deleteEntry()). Anyone in the organisation reads it; those who record — the owner, admins and accountants — change it.
@@ -143,11 +141,3 @@ export default class EntryController {
   }
 }
 
-async function signedIn(request: Request) {
-  const user = await request.user();
-
-  if(!user)
-    throw new AuthenticationError();
-
-  return user;
-}

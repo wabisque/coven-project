@@ -1,4 +1,4 @@
-import { Auth, DB, Event, Hash, Log, Mail, QueryError, ValidationError } from "@hex-js/hex";
+import { Auth, DB, Event, Hash, Log, Mail, QueryError } from "@hex-js/hex";
 import InvitationAccepted from "#app/Events/InvitationAccepted";
 import RegisterRequest from "#app/Http/Requests/Auth/RegisterRequest";
 import UserResource from "#app/Http/Resources/UserResource";
@@ -7,6 +7,7 @@ import Invitation from "#app/Models/Invitation";
 import Organisation from "#app/Models/Organisation";
 import StarterBooks from "#app/Support/StarterBooks";
 import User from "#app/Models/User";
+import { invalidInvitation, invited, registrationEmailTaken } from "#app/Http/internal";
 
 // Registering (A1, A6, A7; the stub's register()), as Laravel's RegisteredUserController: what RegisterRequest
 // checks (H24), the email one no one has, and when the terms were agreed to, recorded. The organisation is made, theirs (its owner) and the one they work in (S12);
@@ -20,7 +21,7 @@ export default class RegisteredUserController {
     const input = request.validated();
 
     if(await User.where("email", input.email).exists())
-      throw taken();
+      throw registrationEmailTaken();
 
     if(input.invitation)
       return this.join(request, await invited(input.invitation, input.email));
@@ -41,7 +42,7 @@ export default class RegisteredUserController {
 
       return made;
     }).catch((error: unknown) => {
-      throw error instanceof QueryError && error.code == "ER_DUP_ENTRY" ? taken() : error;
+      throw error instanceof QueryError && error.code == "ER_DUP_ENTRY" ? registrationEmailTaken() : error;
     });
 
     // A mail server that's down can't undo the account: they're registered, and signed in, and can have the link sent again.
@@ -60,7 +61,7 @@ export default class RegisteredUserController {
     const password = await Hash.make(input.password);
     const user = await DB.transaction(async () => {
       if(await Invitation.where("id", invitation.id).delete() == 0)
-        throw invalid("This invitation isn't valid: it may have been revoked or used.");
+        throw invalidInvitation("This invitation isn't valid: it may have been revoked or used.");
 
       const made = await User.create({
         name: input.name,
@@ -74,7 +75,7 @@ export default class RegisteredUserController {
 
       return made;
     }).catch((error: unknown) => {
-      throw error instanceof QueryError && error.code == "ER_DUP_ENTRY" ? taken() : error;
+      throw error instanceof QueryError && error.code == "ER_DUP_ENTRY" ? registrationEmailTaken() : error;
     });
 
     await Auth.login(user);
@@ -84,27 +85,3 @@ export default class RegisteredUserController {
   }
 }
 
-// The invitation a token is of, for this email: valid, for them, and not expired.
-async function invited(token: string, email: string) {
-  const invitation = await Invitation.byToken(token);
-
-  if(!invitation)
-    throw invalid("This invitation isn't valid: it may have been revoked or used.");
-
-  if(!invitation.isFor(email))
-    throw new ValidationError({ email: [`This invitation is for ${invitation.email}.`] });
-
-  if(invitation.expired)
-    throw invalid("This invitation has expired.");
-
-  return invitation;
-}
-
-function invalid(message: string) {
-  return new ValidationError({ invitation: [message] });
-}
-
-// An email someone else registered with, as Ledger's stub says it — the same between the check and the insert.
-function taken() {
-  return new ValidationError({ email: ["An account with this email already exists."] });
-}

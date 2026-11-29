@@ -1,8 +1,6 @@
-import { Factory, Hash } from "@hex-js/hex";
+import { Factory } from "@hex-js/hex";
 import User from "#app/Models/User";
-
-// Every user it makes signs in with "password", hashed once.
-const password = await Hash.make("password");
+import { password } from "#database/factories/internal";
 
 export default class UserFactory extends Factory.for(User) {
   definition() {

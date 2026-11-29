@@ -1,14 +1,12 @@
 import type { Request } from "@hex-js/hex";
-import { AuthenticationError, Gate, ValidationError } from "@hex-js/hex";
+import { Gate, ValidationError } from "@hex-js/hex";
 import CreditNoteRequest from "#app/Http/Requests/Documents/CreditNoteRequest";
 import CreditNoteResource from "#app/Http/Resources/CreditNoteResource";
 import type CurrentOrganisation from "#app/Support/CurrentOrganisation";
 import CreditNotes from "#app/Support/CreditNotes";
 import Documents from "#app/Support/Documents";
 import type { DocumentKind } from "#app/Support/internal";
-
-// How many credit notes a page of the list holds.
-const PER_PAGE = 25;
+import { PER_PAGE, signedIn } from "#app/Http/internal";
 
 // An organisation's credit notes (I1; the stub's creditNotes(), supplierCreditNotes(), creditNote(), createCreditNote(),
 // createSupplierCreditNote() and voidCreditNote()). Anyone in the organisation reads them; those who record make and void
@@ -72,11 +70,3 @@ export default class CreditNoteController {
   }
 }
 
-async function signedIn(request: Request) {
-  const user = await request.user();
-
-  if(!user)
-    throw new AuthenticationError();
-
-  return user;
-}

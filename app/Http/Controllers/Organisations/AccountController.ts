@@ -9,9 +9,7 @@ import Balances from "#app/Support/Balances";
 import AccountTypes from "#app/Support/AccountTypes";
 import type CurrentOrganisation from "#app/Support/CurrentOrganisation";
 import type { AccountType, CashFlowClass } from "#app/Support/internal";
-
-// How many of an account's entries a page holds (T8).
-const PER_PAGE = 25;
+import { PER_PAGE } from "#app/Http/internal";
 
 // An organisation's chart of accounts (G1–G10; the stub's accounts(), createAccount(), updateAccount(),
 // archiveAccount(), restoreAccount(), deleteAccount() and markChartReviewed()). Anyone in the organisation reads it;

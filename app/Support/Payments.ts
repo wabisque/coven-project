@@ -1,4 +1,4 @@
-import { DB, HttpError, ValidationError } from "@hex-js/hex";
+import { DB, HttpError } from "@hex-js/hex";
 import type Document from "#app/Models/Document";
 import type DocumentLine from "#app/Models/DocumentLine";
 import Entry from "#app/Models/Entry";
@@ -9,7 +9,8 @@ import BookNumbers from "#app/Support/BookNumbers";
 import DocumentSides from "#app/Support/DocumentSides";
 import Documents from "#app/Support/Documents";
 import Journal from "#app/Support/Journal";
-import type { DocumentKind, PaymentInput } from "#app/Support/internal";
+import type { DocumentKind, PaymentInput, Payment } from "#app/Support/internal";
+import { capital, invalid } from "#app/Support/internal";
 
 // Payments on invoices and bills (I7; the stub's recordPayment(), removePayment() and paymentAccount()): a payment is an
 // entry, numbered as the journal's are (S8), marked as a payment on its document so that it settles that one first. For an
@@ -146,26 +147,5 @@ export default class Payments {
   static amountWords(amount: number): string {
     return new Intl.NumberFormat("en-GH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount / 100);
   }
-}
-
-// A payment as a document lists it (I7): its entry (and that entry's reference), when it was paid, how much, the cash or bank
-// account it went into, its own reference, and who recorded it.
-interface Payment {
-  entry_id: number;
-  entry_reference: string;
-  date: string;
-  amount: number;
-  account_id: number;
-  account_name: string;
-  reference: string;
-  recorded_by: string;
-}
-
-function capital(word: string): string {
-  return word.charAt(0).toUpperCase() + word.slice(1);
-}
-
-function invalid(field: string, message: string) {
-  return new ValidationError({ [field]: [message] });
 }
 

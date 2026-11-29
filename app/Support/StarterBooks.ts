@@ -3,17 +3,7 @@ import Contact from "#app/Models/Contact";
 import Organisation from "#app/Models/Organisation";
 import TaxRate from "#app/Models/TaxRate";
 import ChartTemplate from "#app/Support/ChartTemplate";
-
-// The sample books' customers and suppliers (the stub's sample.ts), for the established organisation.
-const CONTACTS = [
-  { name: "Accra Wholesale", kind: "customer", email: "accounts@accrawholesale.test", phone: "030 555 0101", address: "Makola Market, Accra", tin: "C0004417721", terms: 30, notes: "" },
-  { name: "Adom Traders", kind: "both", email: "adom@traders.test", phone: "020 555 0110", address: "", tin: "", terms: 30, notes: "Buys our seconds, and sells us packaging now and then." },
-  { name: "Harbor Studio", kind: "customer", email: "billing@harbor.test", phone: "", address: "", tin: "", terms: 30, notes: "Pays in dollars, into the Ecobank USD account." },
-  { name: "Kumasi Traders", kind: "customer", email: "orders@kumasitraders.test", phone: "032 555 0142", address: "Adum, Kumasi", tin: "C0007654321", terms: 14, notes: "" },
-  { name: "Tamale Stores", kind: "customer", email: "", phone: "037 555 0163", address: "Central Market, Tamale", tin: "GHA-712345678-3", terms: 30, notes: "" },
-  { name: "Tema Supplies", kind: "supplier", email: "sales@temasupplies.test", phone: "030 555 0120", address: "Community 1, Tema", tin: "C0002233445", terms: 30, notes: "Our main stock supplier." },
-  { name: "Volta Packaging", kind: "supplier", email: "orders@voltapack.test", phone: "", address: "", tin: "", terms: 14, notes: "" },
-] as const;
+import { CONTACTS } from "#app/Support/internal";
 
 // What a new organisation's books start from: its chart (G10), and the tax rates every organisation starts with (I3) —
 // Ghana's VAT, 20% on the price since January 2026, the default; zero-rated supplies, such as exports; and exempt

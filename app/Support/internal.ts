@@ -1,5 +1,12 @@
+import { ValidationError } from "@hex-js/hex";
 import type Account from "#app/Models/Account";
 import type Membership from "#app/Models/Membership";
+import type Contact from "#app/Models/Contact";
+import CreditNote from "#app/Models/CreditNote";
+import CreditNoteLine from "#app/Models/CreditNoteLine";
+import type Document from "#app/Models/Document";
+import type DocumentLine from "#app/Models/DocumentLine";
+import type User from "#app/Models/User";
 
 // A role in an organisation (S5).
 export type Role = Membership["role"];
@@ -195,3 +202,221 @@ export interface CreditNoteInput {
   lines: readonly { line: number; quantity: number }[];
   number: string | null;
 }
+
+// Ledger's account types and their sub-types (G1): a fixed list, as src/shared/accounts.ts has it in Ledger's front
+// end, and the rules that hang on them — which may have a currency of their own (G7), where their cash goes in the
+// cash flow statement (P11).
+export const TYPES = {
+  asset: { subTypes: ["Cash and bank", "Receivables", "Inventory", "Fixed assets", "Other assets"], foreignCurrency: true },
+  liability: { subTypes: ["Payables", "Credit card", "Tax", "Loans", "Other liabilities"], foreignCurrency: true },
+  equity: { subTypes: ["Owner's equity", "Retained earnings", "Other equity"], foreignCurrency: false },
+  income: { subTypes: ["Operating income", "Other income"], foreignCurrency: false },
+  expense: { subTypes: ["Cost of sales", "Operating expenses", "Other expenses"], foreignCurrency: false },
+} as const satisfies Record<AccountType, { subTypes: readonly string[]; foreignCurrency: boolean }>;
+
+export type Row = readonly [code: string, name: string, type: AccountType, subType: string, extra?: { description?: string; system?: boolean; archived?: boolean; currency?: string }];
+
+// The small-business chart a new organisation starts from (G10), numbered by type (G2): the stub's template, whose
+// sample extras — a dollar account and an archived van — only the sample books have. Ledger uses the `system`
+// accounts itself: receivables and payables for invoices and bills (I), retained earnings for the year's close (P9),
+// opening balance equity for the opening balances (T9).
+export const ROWS: readonly Row[] = [
+  ["1000", "Cash on hand", "asset", "Cash and bank"],
+  ["1010", "GCB current account", "asset", "Cash and bank", { description: "Main operating account. Card and transfer sales land here." }],
+  ["1020", "MTN Mobile Money", "asset", "Cash and bank"],
+  ["1030", "Ecobank USD account", "asset", "Cash and bank", { currency: "USD" }],
+  ["1100", "Accounts receivable", "asset", "Receivables", { system: true }],
+  ["1200", "Inventory", "asset", "Inventory"],
+  ["1500", "Equipment", "asset", "Fixed assets"],
+  ["1510", "Furniture and fittings", "asset", "Fixed assets", { description: "Shop counters, shelving and office furniture." }],
+  ["1520", "Delivery van (sold)", "asset", "Fixed assets", { archived: true }],
+  ["2000", "Accounts payable", "liability", "Payables", { system: true }],
+  ["2100", "VAT payable", "liability", "Tax"],
+  ["2110", "PAYE and SSNIT payable", "liability", "Tax"],
+  ["2500", "Bank loan", "liability", "Loans"],
+  ["3000", "Owner's equity", "equity", "Owner's equity"],
+  ["3100", "Retained earnings", "equity", "Retained earnings", { system: true }],
+  ["3900", "Opening balance equity", "equity", "Other equity", { system: true }],
+  ["4000", "Sales", "income", "Operating income"],
+  ["4100", "Service income", "income", "Operating income"],
+  ["4900", "Other income", "income", "Other income"],
+  ["5000", "Cost of goods sold", "expense", "Cost of sales"],
+  ["6000", "Rent", "expense", "Operating expenses"],
+  ["6010", "Salaries and wages", "expense", "Operating expenses"],
+  ["6020", "Utilities", "expense", "Operating expenses"],
+  ["6030", "Transport and fuel", "expense", "Operating expenses"],
+  ["6040", "Telephone and internet", "expense", "Operating expenses"],
+  ["6050", "Bank and mobile money fees", "expense", "Operating expenses"],
+  ["6060", "Office supplies", "expense", "Operating expenses"],
+  ["6070", "Repairs and maintenance", "expense", "Operating expenses"],
+  ["6900", "Other expenses", "expense", "Other expenses"],
+];
+
+export type CreditNoteShow = "all" | "issued" | "void";
+
+export type CreditNoteLoaded = CreditNote & { readonly lines: readonly CreditNoteLine[]; readonly document: Document | null; readonly contact: Contact | null };
+
+export function capital(word: string): string {
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}
+
+export function invalid(field: string, message: string) {
+  return new ValidationError({ [field]: [message] });
+}
+
+// What sets a bill apart from an invoice (I1; the stub's DOCUMENT_SIDES): who it's with, which accounts its lines go on,
+// which side of the books its total goes on, and the words its refusals use for it.
+export interface DocumentSide {
+  // The contact it's with, and the kind of contact that can't be it.
+  party: string;
+  notParty: "customer" | "supplier";
+  // The sub-type its total goes on, and whether its total is a debit there (an invoice's is).
+  partySubType: "Receivables" | "Payables";
+  debitsParty: boolean;
+  // Which accounts its lines can go on, and what to call them.
+  lineAccounts: (account: Pick<Account, "type" | "sub_type">) => boolean;
+  lineAccountsName: string;
+  // Its name, and what putting it in the books is called.
+  noun: string;
+  nouns: string;
+  issue: string;
+  issued: string;
+  // Its entry's description, a payment's, and a credit note's, each naming the contact.
+  description: (name: string) => string;
+  paymentDescription: (name: string) => string;
+  creditDescription: (name: string) => string;
+  // Which way a payment goes from the cash or bank account.
+  paidInto: string;
+}
+
+export const SIDES: Record<DocumentKind, DocumentSide> = {
+  invoice: {
+    party: "customer",
+    notParty: "supplier",
+    partySubType: "Receivables",
+    debitsParty: true,
+    lineAccounts: (account) => account.type == "income",
+    lineAccountsName: "an income account",
+    noun: "invoice",
+    nouns: "invoices",
+    issue: "issue",
+    issued: "issued",
+    description: (name) => `Invoice to ${name}`,
+    paymentDescription: (name) => `Payment from ${name}`,
+    creditDescription: (name) => `Credit note to ${name}`,
+    paidInto: "went into",
+  },
+  bill: {
+    party: "supplier",
+    notParty: "customer",
+    partySubType: "Payables",
+    debitsParty: false,
+    // What's bought: expenses, and assets other than money and what customers owe (stock, equipment).
+    lineAccounts: (account) => account.type == "expense" || (account.type == "asset" && account.sub_type != "Cash and bank" && account.sub_type != "Receivables"),
+    lineAccountsName: "an expense or asset account",
+    noun: "bill",
+    nouns: "bills",
+    issue: "enter",
+    issued: "entered",
+    description: (name) => `Bill from ${name}`,
+    paymentDescription: (name) => `Payment to ${name}`,
+    creditDescription: (name) => `Credit note from ${name}`,
+    paidInto: "was paid from",
+  },
+};
+
+// Where a document is (I6, I7): a draft isn't in the books; an issued one awaits payment, is part paid or paid, or is
+// overdue — something owed past its due date; one whose credit notes credit all of it is credited (I1).
+export type DocumentStatus = "draft" | "issued" | "part_paid" | "paid" | "credited" | "overdue" | "void";
+
+// The largest amount a line may hold, in minor units: far past what a business records, far under what a number holds.
+export const MOST_AMOUNT = 1e12;
+
+// A payment as a document lists it (I7): its entry (and that entry's reference), when it was paid, how much, the cash or bank
+// account it went into, its own reference, and who recorded it.
+export interface Payment {
+  entry_id: number;
+  entry_reference: string;
+  date: string;
+  amount: number;
+  account_id: number;
+  account_name: string;
+  reference: string;
+  recorded_by: string;
+}
+
+export const DAY = 24 * 60 * 60 * 1000;
+
+// Ledger's roles, fixed in code (S5, H25): each ability and the roles that have it. Policies ask it, and nothing
+// else says who may do what.
+export const HAVING: Readonly<Record<Ability, readonly Role[]>> = {
+  "manage-members": ["owner", "admin"],
+  "transfer-ownership": ["owner"],
+  "manage-organisation": ["owner", "admin"],
+  // Everyone but viewers.
+  record: ["owner", "admin", "accountant"],
+};
+
+// A contact's charges' `left`, by entry, once it's been asked for (Settlement.left()).
+export const INDEXES = new WeakMap<Settled["charges"], ReadonlyMap<number, number>>();
+
+export type LineRow = {
+  contact_id: number;
+  entry_id: number;
+  date: string;
+  reference: string;
+  description: string;
+  account: string;
+  due_date: string | null;
+  base_debit: number;
+  base_credit: number;
+  source_type: string | null;
+  source_id: number | null;
+};
+
+// The sample books' customers and suppliers (the stub's sample.ts), for the established organisation.
+export const CONTACTS = [
+  { name: "Accra Wholesale", kind: "customer", email: "accounts@accrawholesale.test", phone: "030 555 0101", address: "Makola Market, Accra", tin: "C0004417721", terms: 30, notes: "" },
+  { name: "Adom Traders", kind: "both", email: "adom@traders.test", phone: "020 555 0110", address: "", tin: "", terms: 30, notes: "Buys our seconds, and sells us packaging now and then." },
+  { name: "Harbor Studio", kind: "customer", email: "billing@harbor.test", phone: "", address: "", tin: "", terms: 30, notes: "Pays in dollars, into the Ecobank USD account." },
+  { name: "Kumasi Traders", kind: "customer", email: "orders@kumasitraders.test", phone: "032 555 0142", address: "Adum, Kumasi", tin: "C0007654321", terms: 14, notes: "" },
+  { name: "Tamale Stores", kind: "customer", email: "", phone: "037 555 0163", address: "Central Market, Tamale", tin: "GHA-712345678-3", terms: 30, notes: "" },
+  { name: "Tema Supplies", kind: "supplier", email: "sales@temasupplies.test", phone: "030 555 0120", address: "Community 1, Tema", tin: "C0002233445", terms: 30, notes: "Our main stock supplier." },
+  { name: "Volta Packaging", kind: "supplier", email: "orders@voltapack.test", phone: "", address: "", tin: "", terms: 14, notes: "" },
+] as const;
+
+// A row of the trial balance: an account's balance on each day as a debit or a credit, or a worked-out line with none.
+export interface TrialRow {
+  account_id: number | null;
+  code: string | null;
+  name: string;
+  type: AccountType;
+  sub_type: string;
+  debit: number[];
+  credit: number[];
+}
+
+// A line of the general ledger as the query reads it.
+export type LedgerRow = {
+  account_id: number;
+  entry_id: number;
+  date: string;
+  reference: string;
+  description: string;
+  memo: string | null;
+  debit: number;
+  credit: number;
+};
+
+export type DocumentViewsLoaded = Document & {
+  readonly lines: readonly DocumentLine[];
+  readonly contact: Contact | null;
+  readonly creator: User | null;
+  readonly issuer: User | null;
+  readonly changer: User | null;
+  readonly voider: User | null;
+  readonly sender: User | null;
+};
+
+// Which documents the list's Show picks (I11).
+export type DocumentShow = "all" | "draft" | "awaiting" | "overdue" | "paid" | "void";

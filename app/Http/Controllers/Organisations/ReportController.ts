@@ -10,14 +10,7 @@ import Statements from "#app/Support/Statements";
 import Today from "#app/Support/Today";
 import VatSummary from "#app/Support/VatSummary";
 import type { PartySide, ReportCompare, ReportPeriod } from "#app/Support/internal";
-
-// An organisation's reports (P1–P12; the stub's profitAndLoss(), balanceSheet(), trialBalance() and generalLedger()): read
-// by everyone in it, a viewer too, and worked out from the entries, so there's nothing to change. A report covers a period
-// — a preset following the fiscal year, or a custom `from` and `to` — or is as at a day (`as_at`, today if none), and may be
-// compared with the period or month before, or the same one last year (`compare`). What isn't asked for is the default; what
-// isn't a period, a day or a comparison is refused, on its field.
-// How many lines of the general ledger a page has, unless `per_page` says (1 to 500).
-const LEDGER_LINES_PER_PAGE = 100;
+import { LEDGER_LINES_PER_PAGE } from "#app/Http/internal";
 
 export default class ReportController {
   private readonly current: CurrentOrganisation;

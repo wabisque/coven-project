@@ -1,8 +1,7 @@
 import { FormRequest, Gate } from "@hex-js/hex";
 import Organisation from "#app/Models/Organisation";
 import Currencies from "#app/Support/Currencies";
-
-const TAX_NUMBER = "regex:/^[A-Z0-9-]+$/";
+import { TAX_NUMBER } from "#app/Http/internal";
 
 // Saving an organisation's settings (S14, I9; the stub's updateOrganization()): its name, base currency, the month
 // its fiscal year starts in, and what heads its invoices and credit notes — an address, phone, email, TIN and VAT

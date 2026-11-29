@@ -1,11 +1,6 @@
 import StarterBooks from "#app/Support/StarterBooks";
 import type { SampleDocument, SampleEntry, SampleLine, SampleYearOf } from "#database/samples/internal";
-
-// How sample invoices ask to be paid.
-const PAYMENT_NOTES = "Payment GCB current account 1234567890, or MTN MoMo 024 000 0000.";
-const WHOLESALERS = ["Accra Wholesale", "Kumasi Traders", "Tamale Stores"];
-const SUPPLIER = "Tema Supplies";
-const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+import { MONTH_NAMES, PAYMENT_NOTES, SUPPLIER, WHOLESALERS } from "#database/samples/internal";
 
 // The sample books' year (the stub's sample.ts, T12): a small trading business's year, from an opening entry on 1 January 2026
 // to `today`, made by a fixed recipe with a seeded random, so it's the same every time. Each month: rent, card, cash and

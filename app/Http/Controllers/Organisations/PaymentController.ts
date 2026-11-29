@@ -1,5 +1,5 @@
 import type { Request } from "@hex-js/hex";
-import { AuthenticationError, Gate } from "@hex-js/hex";
+import { Gate } from "@hex-js/hex";
 import PaymentRequest from "#app/Http/Requests/Documents/PaymentRequest";
 import DocumentResource from "#app/Http/Resources/DocumentResource";
 import type CurrentOrganisation from "#app/Support/CurrentOrganisation";
@@ -8,6 +8,7 @@ import Documents from "#app/Support/Documents";
 import Payments from "#app/Support/Payments";
 import Today from "#app/Support/Today";
 import type { DocumentKind } from "#app/Support/internal";
+import { signedIn } from "#app/Http/internal";
 
 // Payments on invoices and bills (I7; the stub's recordPayment(), removePayment() and paymentAccount()): recorded on a
 // document in the books, removed by their entry's id, each answered with the document as it now stands. Those who record
@@ -51,11 +52,3 @@ export default class PaymentController {
   }
 }
 
-async function signedIn(request: Request) {
-  const user = await request.user();
-
-  if(!user)
-    throw new AuthenticationError();
-
-  return user;
-}

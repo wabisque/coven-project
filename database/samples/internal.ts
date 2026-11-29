@@ -49,3 +49,12 @@ export interface SampleYearOf {
   entries: SampleEntry[];
   invoices: SampleDocument[];
 }
+
+// How sample invoices ask to be paid.
+export const PAYMENT_NOTES = "Payment GCB current account 1234567890, or MTN MoMo 024 000 0000.";
+
+export const WHOLESALERS = ["Accra Wholesale", "Kumasi Traders", "Tamale Stores"];
+
+export const SUPPLIER = "Tema Supplies";
+
+export const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

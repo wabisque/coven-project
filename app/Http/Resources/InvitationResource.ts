@@ -1,6 +1,7 @@
 import { JsonResource } from "@hex-js/hex";
 import type Invitation from "#app/Models/Invitation";
 import type User from "#app/Models/User";
+import { day } from "#app/Http/Resources/internal";
 
 // An invitation waiting, as the organisation's admins see it (S9): its email, its role, who sent it and the days
 // it was sent and expires on. Never its token (H26): that went in the mail. Needs `inviter` loaded.
@@ -19,6 +20,3 @@ export default class InvitationResource extends JsonResource<Invitation & { read
   }
 }
 
-function day(date: Date) {
-  return date.toISOString().slice(0, 10);
-}

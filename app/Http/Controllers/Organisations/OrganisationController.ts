@@ -1,9 +1,9 @@
-import type { Request } from "@hex-js/hex";
-import { AuthenticationError, DB } from "@hex-js/hex";
+import { DB } from "@hex-js/hex";
 import CreateOrganisationRequest from "#app/Http/Requests/Organisations/CreateOrganisationRequest";
 import UserResource from "#app/Http/Resources/UserResource";
 import Organisation from "#app/Models/Organisation";
 import StarterBooks from "#app/Support/StarterBooks";
+import { signedIn } from "#app/Http/internal";
 
 // Starting another organisation (S12; the stub's createOrganization()): the signed-in user owns it and works in it
 // from now on. 201, the user as the API has them. Nothing is asked of the organisation they're in, so someone in
@@ -27,11 +27,3 @@ export default class OrganisationController {
   }
 }
 
-async function signedIn(request: Request) {
-  const user = await request.user();
-
-  if(!user)
-    throw new AuthenticationError();
-
-  return user;
-}

@@ -1,5 +1,5 @@
 import type { Request } from "@hex-js/hex";
-import { AuthenticationError, Gate, Mail, QueryError, ValidationError } from "@hex-js/hex";
+import { Gate, Mail, QueryError, ValidationError } from "@hex-js/hex";
 import InviteRequest from "#app/Http/Requests/Members/InviteRequest";
 import InvitationResource from "#app/Http/Resources/InvitationResource";
 import InvitationMail from "#app/Mail/InvitationMail";
@@ -7,6 +7,7 @@ import Invitation from "#app/Models/Invitation";
 import Membership from "#app/Models/Membership";
 import User from "#app/Models/User";
 import type CurrentOrganisation from "#app/Support/CurrentOrganisation";
+import { invitedAlready, signedIn } from "#app/Http/internal";
 
 // An organisation's invitations (S9; the stub's invite(), resendInvitation(), revokeInvitation()): who's been
 // asked to join and as what, someone asked, an invitation sent again or taken back. Under
@@ -78,15 +79,3 @@ export default class InvitationController {
   }
 }
 
-function invitedAlready() {
-  return new ValidationError({ email: ["This email has been invited already: resend that invitation instead."] });
-}
-
-async function signedIn(request: Request) {
-  const user = await request.user();
-
-  if(!user)
-    throw new AuthenticationError();
-
-  return user;
-}

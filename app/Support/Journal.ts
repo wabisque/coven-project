@@ -1,4 +1,4 @@
-import { DB, HttpError, QueryError, ValidationError } from "@hex-js/hex";
+import { DB, HttpError, QueryError } from "@hex-js/hex";
 import Account from "#app/Models/Account";
 import Contact from "#app/Models/Contact";
 import Entry from "#app/Models/Entry";
@@ -7,9 +7,7 @@ import type Organisation from "#app/Models/Organisation";
 import type User from "#app/Models/User";
 import BookNumbers from "#app/Support/BookNumbers";
 import type { CheckedEntry, CheckedLine, EntryInput, EntryLineInput } from "#app/Support/internal";
-
-// The largest amount a line may hold, in minor units: far past what a business records, far under what a number holds.
-const MOST = 1e12;
+import { MOST_AMOUNT, invalid } from "#app/Support/internal";
 
 // Recording in the journal (T1–T5, T10): what's refused in an entry, and keeping it. The rules are the stub's, in its
 // words, each on the field it's about — "description", "date", "reference", "lines", "rate" or "balance".
@@ -90,7 +88,7 @@ export default class Journal {
       if(account.archived && !before.some((old) => old.account_id == account.id))
         throw invalid("lines", `${account.name} is archived; restore it to record on it.`);
 
-      if(!Number.isInteger(line.debit) || !Number.isInteger(line.credit) || line.debit < 0 || line.credit < 0 || line.debit > MOST || line.credit > MOST || (line.debit > 0) == (line.credit > 0))
+      if(!Number.isInteger(line.debit) || !Number.isInteger(line.credit) || line.debit < 0 || line.credit < 0 || line.debit > MOST_AMOUNT || line.credit > MOST_AMOUNT || (line.debit > 0) == (line.credit > 0))
         throw invalid("lines", "Each line needs a debit or a credit.");
 
       if(Journal.isParty(account))
@@ -195,6 +193,3 @@ export default class Journal {
   }
 }
 
-function invalid(field: string, message: string) {
-  return new ValidationError({ [field]: [message] });
-}

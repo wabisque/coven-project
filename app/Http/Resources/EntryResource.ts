@@ -1,15 +1,11 @@
 import { JsonResource } from "@hex-js/hex";
-import type Entry from "#app/Models/Entry";
-import type EntryLine from "#app/Models/EntryLine";
-import type User from "#app/Models/User";
-
-type Loaded = Entry & { readonly lines: readonly EntryLine[]; readonly recorder: User | null; readonly changer: User | null };
+import type { EntryLoaded } from "#app/Http/Resources/internal";
 
 // A journal entry (T1–T5), as the journal form and its list read it: its lines in their accounts' own currencies' minor
 // units, the rate for the one other currency they may be in (T4), whether it holds the opening balances (T9), who
 // recorded it and last changed it, and when (a name is read as it stands). `source` is the document that made it, if one
 // did (I5).
-export default class EntryResource extends JsonResource<Loaded> {
+export default class EntryResource extends JsonResource<EntryLoaded> {
   override async toArray() {
     const entry = this.resource;
 

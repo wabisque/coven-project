@@ -1,15 +1,5 @@
 import type { AccountType, CashFlowClass } from "#app/Support/internal";
-
-// Ledger's account types and their sub-types (G1): a fixed list, as src/shared/accounts.ts has it in Ledger's front
-// end, and the rules that hang on them — which may have a currency of their own (G7), where their cash goes in the
-// cash flow statement (P11).
-const TYPES = {
-  asset: { subTypes: ["Cash and bank", "Receivables", "Inventory", "Fixed assets", "Other assets"], foreignCurrency: true },
-  liability: { subTypes: ["Payables", "Credit card", "Tax", "Loans", "Other liabilities"], foreignCurrency: true },
-  equity: { subTypes: ["Owner's equity", "Retained earnings", "Other equity"], foreignCurrency: false },
-  income: { subTypes: ["Operating income", "Other income"], foreignCurrency: false },
-  expense: { subTypes: ["Cost of sales", "Operating expenses", "Other expenses"], foreignCurrency: false },
-} as const satisfies Record<AccountType, { subTypes: readonly string[]; foreignCurrency: boolean }>;
+import { TYPES } from "#app/Support/internal";
 
 export default class AccountTypes {
   // The types in the order a trial balance lists them.

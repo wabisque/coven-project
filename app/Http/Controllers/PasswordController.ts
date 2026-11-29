@@ -1,6 +1,6 @@
-import type { Request } from "@hex-js/hex";
-import { Auth, AuthenticationError, Hash, ValidationError } from "@hex-js/hex";
+import { Auth, Hash, ValidationError } from "@hex-js/hex";
 import ChangePasswordRequest from "#app/Http/Requests/Profile/ChangePasswordRequest";
+import { signedIn } from "#app/Http/internal";
 
 // Changing the password (S13; the stub's changePassword()), as Laravel Breeze's PasswordController: the current
 // one proved, then the new one kept hashed. 204; 422 on `current_password` if it isn't theirs. Every session
@@ -23,11 +23,3 @@ export default class PasswordController {
   }
 }
 
-async function signedIn(request: Request) {
-  const user = await request.user();
-
-  if(!user)
-    throw new AuthenticationError();
-
-  return user;
-}

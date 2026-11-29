@@ -1,19 +1,11 @@
 import { JsonResource } from "@hex-js/hex";
 import EntryResource from "#app/Http/Resources/EntryResource";
-import type Account from "#app/Models/Account";
-import type Contact from "#app/Models/Contact";
-import type Entry from "#app/Models/Entry";
-import type EntryLine from "#app/Models/EntryLine";
-import type Organisation from "#app/Models/Organisation";
-import type User from "#app/Models/User";
 import Journal from "#app/Support/Journal";
-
-type Line = EntryLine & { readonly account: Account | null; readonly contact: Contact | null };
-type Loaded = Entry & { readonly organisation: Organisation | null; readonly lines: readonly Line[]; readonly recorder: User | null; readonly changer: User | null };
+import type { EntryDetailLoaded } from "#app/Http/Resources/internal";
 
 // One entry as its page shows it (T7): each line with its account and contact and its amounts in the base currency too,
 // the totals in the base currency, the other currency its rate is for, and whether the lock date closes it (S7).
-export default class EntryDetailResource extends JsonResource<Loaded> {
+export default class EntryDetailResource extends JsonResource<EntryDetailLoaded> {
   override toArray() {
     const entry = this.resource;
     const organisation = entry.organisation;

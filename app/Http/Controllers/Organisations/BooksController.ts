@@ -5,6 +5,7 @@ import BookNumbers from "#app/Support/BookNumbers";
 import type CurrentOrganisation from "#app/Support/CurrentOrganisation";
 import Journal from "#app/Support/Journal";
 import Today from "#app/Support/Today";
+import { isNextNumber } from "#app/Http/internal";
 
 // Settings › Books (S7, S8, I8; the stub's bookSettings() and updateBooks()), for the owner and admins: how journal
 // references, invoices and credit notes are numbered, and the lock date. Read, and saved as a whole, answered with them
@@ -91,6 +92,3 @@ export default class BooksController {
   }
 }
 
-function isNextNumber(number: number): boolean {
-  return Number.isInteger(number) && number >= 1;
-}

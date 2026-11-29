@@ -1,9 +1,10 @@
 import type { Request } from "@hex-js/hex";
-import { AuthenticationError, HttpError, Mail, QueryError, ValidationError } from "@hex-js/hex";
+import { Mail, QueryError } from "@hex-js/hex";
 import UpdateProfileRequest from "#app/Http/Requests/Profile/UpdateProfileRequest";
 import UserResource from "#app/Http/Resources/UserResource";
 import VerifyEmailMail from "#app/Mail/VerifyEmailMail";
 import User from "#app/Models/User";
+import { nothingWaiting, profileEmailTaken, signedIn } from "#app/Http/internal";
 
 // Profile (S13; the stub's updateProfile(), resendEmailChange() and cancelEmailChange()): the signed-in user's
 // name, and an email — a new one isn't theirs until its link is opened (S3), so it waits as `pending_email`, the
@@ -21,10 +22,10 @@ export default class ProfileController {
       await user.update({ name });
     else {
       if(await User.where("email", email).where("id", "!=", user.id).exists())
-        throw taken();
+        throw profileEmailTaken();
 
       await user.update({ name, pending_email: email }).catch((error: unknown) => {
-        throw error instanceof QueryError && error.code == "ER_DUP_ENTRY" ? taken() : error;
+        throw error instanceof QueryError && error.code == "ER_DUP_ENTRY" ? profileEmailTaken() : error;
       });
       await Mail.to(email).queue(VerifyEmailMail.for(user, email));
     }
@@ -54,19 +55,3 @@ export default class ProfileController {
   }
 }
 
-function taken() {
-  return new ValidationError({ email: ["Another account uses this email."] });
-}
-
-function nothingWaiting() {
-  return new HttpError(409, "There's no new email waiting.");
-}
-
-async function signedIn(request: Request) {
-  const user = await request.user();
-
-  if(!user)
-    throw new AuthenticationError();
-
-  return user;
-}

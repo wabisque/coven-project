@@ -1,8 +1,8 @@
-import type { Request } from "@hex-js/hex";
-import { AuthenticationError, HttpError } from "@hex-js/hex";
+import { HttpError } from "@hex-js/hex";
 import SwitchOrganisationRequest from "#app/Http/Requests/Organisations/SwitchOrganisationRequest";
 import UserResource from "#app/Http/Resources/UserResource";
 import Membership from "#app/Models/Membership";
+import { signedIn } from "#app/Http/internal";
 
 // The organisation the user works in (S12; the stub's switchOrganization()): another of theirs, by its id. The user
 // as the API has them. 404 for one they aren't in, as H26's, one that isn't there alike.
@@ -22,11 +22,3 @@ export default class WorkingInController {
   }
 }
 
-async function signedIn(request: Request) {
-  const user = await request.user();
-
-  if(!user)
-    throw new AuthenticationError();
-
-  return user;
-}

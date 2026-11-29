@@ -10,30 +10,13 @@ import DocumentSides from "#app/Support/DocumentSides";
 import Documents from "#app/Support/Documents";
 import Payments from "#app/Support/Payments";
 import Settlement from "#app/Support/Settlement";
-import type { DocumentKind } from "#app/Support/internal";
-
-type Loaded = Document & {
-  readonly lines: readonly DocumentLine[];
-  readonly contact: Contact | null;
-  readonly creator: User | null;
-  readonly issuer: User | null;
-  readonly changer: User | null;
-  readonly voider: User | null;
-  readonly sender: User | null;
-};
-
-// Where a document is (I6, I7): a draft isn't in the books; an issued one awaits payment, is part paid or paid, or is
-// overdue — something owed past its due date; one whose credit notes credit all of it is credited (I1).
-type Status = "draft" | "issued" | "part_paid" | "paid" | "credited" | "overdue" | "void";
-
-// Which documents the list's Show picks (I11).
-type Show = "all" | "draft" | "awaiting" | "overdue" | "paid" | "void";
+import type { DocumentKind, DocumentShow, DocumentStatus, DocumentViewsLoaded } from "#app/Support/internal";
 
 // Invoices and bills as the API answers (I1–I11; the stub's invoiceOf(), invoicePage() and oneInvoice()): what each adds up
 // to in the base currency's minor units — before tax, the tax by rate, the total — and what's still owed on it: what's left
 // of its charge once the contact's payments have settled their oldest charges first (I7), and so its status.
 export default class DocumentViews {
-  static readonly shows: readonly Show[] = ["all", "draft", "awaiting", "overdue", "paid", "void"];
+  static readonly shows: readonly DocumentShow[] = ["all", "draft", "awaiting", "overdue", "paid", "void"];
 
   // One document, as the API answers.
   static async one(organisation: Organisation, kind: DocumentKind, document: Pick<Document, "id" | "contact_id">, today: string) {
@@ -50,7 +33,7 @@ export default class DocumentViews {
     if(ids)
       query.whereIn("id", ids);
 
-    const documents = (await query.get()).all() as unknown as Loaded[];
+    const documents = (await query.get()).all() as unknown as DocumentViewsLoaded[];
     const rates = Documents.rateMap((await organisation.related("taxRates").get()).all());
     const settled = known ?? await Settlement.side(organisation, DocumentSides.of(kind).partySubType, contactId ? { contactId } : {});
     const payments = await Payments.on(organisation, documents.map((document) => document.id));
@@ -68,7 +51,7 @@ export default class DocumentViews {
   // and what's owed on it — is worked out for all of them, from their lines and the contacts' settlement, which the counts, the
   // totals and the filters need; the rest (who made it, its payments, its credit notes' lines) is loaded only for the ones on the
   // page, so a book of thousands of invoices costs what the page does.
-  static async page(organisation: Organisation, kind: DocumentKind, filters: { show: Show; from: string; to: string; search: string; page: number }, today: string, perPage: number) {
+  static async page(organisation: Organisation, kind: DocumentKind, filters: { show: DocumentShow; from: string; to: string; search: string; page: number }, today: string, perPage: number) {
     const documents = (await organisation.related("documents").where("kind", kind).with("lines", "contact").get()).all() as unknown as (Document & { readonly lines: readonly DocumentLine[]; readonly contact: Contact | null })[];
     const rates = Documents.rateMap((await organisation.related("taxRates").get()).all());
     const settled = await Settlement.side(organisation, DocumentSides.of(kind).partySubType, {});
@@ -83,7 +66,7 @@ export default class DocumentViews {
       .sort((a, b) => b.document.date.localeCompare(a.document.date) || b.document.id - a.document.id);
     const pages = Math.max(1, Math.ceil(shown.length / perPage));
     const page = Math.min(Math.max(1, filters.page), pages);
-    const count = (show: Show) => matching.filter((one) => DocumentViews.matches(one.status, show)).length;
+    const count = (show: DocumentShow) => matching.filter((one) => DocumentViews.matches(one.status, show)).length;
     const ids = shown.slice((page - 1) * perPage, page * perPage).map(({ document }) => document.id);
 
     return {
@@ -102,7 +85,7 @@ export default class DocumentViews {
 
   // What a document is worth and where it stands, from its lines and its credit notes' alone (I6, I7, I1): its status, and what's
   // owed on it.
-  private static standing(document: Document & { readonly lines: readonly DocumentLine[] }, rates: ReadonlyMap<number, { name: string; rate: number }>, settled: Parameters<typeof Settlement.ageing>[0], today: string, notes: readonly (CreditNote & { readonly lines: readonly CreditNoteLine[] })[]): { status: Status; owed: number } {
+  private static standing(document: Document & { readonly lines: readonly DocumentLine[] }, rates: ReadonlyMap<number, { name: string; rate: number }>, settled: Parameters<typeof Settlement.ageing>[0], today: string, notes: readonly (CreditNote & { readonly lines: readonly CreditNoteLine[] })[]): { status: DocumentStatus; owed: number } {
     const lines = [...document.lines].sort((a, b) => a.position - b.position);
 
     if(document.voided_at !== null)
@@ -128,7 +111,7 @@ export default class DocumentViews {
     return lines.every((line, index) => (credited[index] ?? 0) >= line.quantity);
   }
 
-  private static matches(status: Status, show: Show): boolean {
+  private static matches(status: DocumentStatus, show: DocumentShow): boolean {
     switch(show) {
       case "all":
         return true;
@@ -142,7 +125,7 @@ export default class DocumentViews {
     }
   }
 
-  private static present(document: Loaded, rates: ReadonlyMap<number, { name: string; rate: number }>, settled: Parameters<typeof Settlement.ageing>[0], today: string, payments: readonly unknown[], notes: readonly (CreditNote & { readonly lines: readonly CreditNoteLine[] })[]) {
+  private static present(document: DocumentViewsLoaded, rates: ReadonlyMap<number, { name: string; rate: number }>, settled: Parameters<typeof Settlement.ageing>[0], today: string, payments: readonly unknown[], notes: readonly (CreditNote & { readonly lines: readonly CreditNoteLine[] })[]) {
     const lines = [...document.lines].sort((a, b) => a.position - b.position);
     const figures = DocumentFigures.of(lines, rates, document.prices_include_tax);
     const name = (user: User | null, id: number | null) => id === null ? null : user?.name ?? "Someone who has since left";
@@ -177,14 +160,14 @@ export default class DocumentViews {
     };
 
     if(document.voided_at !== null)
-      return { ...base, status: "void" as Status, owed: 0, payments: [] as readonly unknown[] };
+      return { ...base, status: "void" as DocumentStatus, owed: 0, payments: [] as readonly unknown[] };
 
     if(document.isDraft)
-      return { ...base, status: "draft" as Status, owed: 0, payments: [] as readonly unknown[] };
+      return { ...base, status: "draft" as DocumentStatus, owed: 0, payments: [] as readonly unknown[] };
 
     const owed = Settlement.left(settled, document.entry_id);
     const late = owed > 0 && document.due_date < today;
-    const status: Status = owed == 0 ? DocumentViews.creditedInFull(lines, credited) ? "credited" : "paid" : late ? "overdue" : owed < figures.total ? "part_paid" : "issued";
+    const status: DocumentStatus = owed == 0 ? DocumentViews.creditedInFull(lines, credited) ? "credited" : "paid" : late ? "overdue" : owed < figures.total ? "part_paid" : "issued";
 
     return { ...base, status, owed, payments };
   }

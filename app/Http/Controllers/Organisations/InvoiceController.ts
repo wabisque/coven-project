@@ -1,14 +1,12 @@
 import type { Request } from "@hex-js/hex";
-import { AuthenticationError, Gate, ValidationError } from "@hex-js/hex";
+import { Gate, ValidationError } from "@hex-js/hex";
 import InvoiceRequest from "#app/Http/Requests/Documents/InvoiceRequest";
 import DocumentResource from "#app/Http/Resources/DocumentResource";
 import type CurrentOrganisation from "#app/Support/CurrentOrganisation";
 import DocumentViews from "#app/Support/DocumentViews";
 import Documents from "#app/Support/Documents";
 import Today from "#app/Support/Today";
-
-// How many invoices a page of the list holds (I11).
-const PER_PAGE = 25;
+import { PER_PAGE, signedIn } from "#app/Http/internal";
 
 // An organisation's invoices (I1–I11; the stub's invoices(), invoice(), createInvoice(), updateInvoice(), issueInvoice(),
 // voidInvoice(), deleteInvoice(), markSent() and markNotSent()). Anyone in the organisation reads them; those who record —
@@ -92,11 +90,3 @@ export default class InvoiceController {
   }
 }
 
-async function signedIn(request: Request) {
-  const user = await request.user();
-
-  if(!user)
-    throw new AuthenticationError();
-
-  return user;
-}

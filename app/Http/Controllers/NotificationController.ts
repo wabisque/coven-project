@@ -1,8 +1,7 @@
 import type { Request } from "@hex-js/hex";
-import { AuthenticationError, HttpError, Notifications, Response } from "@hex-js/hex";
+import { Notifications, Response } from "@hex-js/hex";
 import NotificationResource from "#app/Http/Resources/NotificationResource";
-
-const MOST = 50;
+import { MOST_NOTIFICATIONS_PER_PAGE, notificationNotFound, signedIn } from "#app/Http/internal";
 
 // The signed-in user's notifications (H32): what the app has told them, newest first, and what's unread, which Ledger's bell counts.
 // They're theirs wherever they work — a user's, not an organisation's — so each is the user's own or not found, as one that isn't there.
@@ -11,7 +10,7 @@ export default class NotificationController {
   // page it is, so a request for one notification is a count.
   async index(request: Request) {
     const user = await signedIn(request);
-    const perPage = Math.min(MOST, Math.max(1, request.integer("per_page", 25)));
+    const perPage = Math.min(MOST_NOTIFICATIONS_PER_PAGE, Math.max(1, request.integer("per_page", 25)));
     const page = Math.max(1, request.integer("page", 1));
     const { notifications, total, unread } = await Notifications.for(user).list({ page, perPage, unread: request.boolean("unread") });
 
@@ -24,7 +23,7 @@ export default class NotificationController {
     const id = request.route("notification") ?? "";
 
     if(!await inbox.find(id))
-      throw notFound();
+      throw notificationNotFound();
 
     await inbox.markAsRead(id);
 
@@ -40,21 +39,9 @@ export default class NotificationController {
 
   async destroy(request: Request) {
     if(!await Notifications.for(await signedIn(request)).delete(request.route("notification") ?? ""))
-      throw notFound();
+      throw notificationNotFound();
 
     return Response.noContent();
   }
 }
 
-async function signedIn(request: Request) {
-  const user = await request.user();
-
-  if(!user)
-    throw new AuthenticationError();
-
-  return user;
-}
-
-function notFound() {
-  return new HttpError(404, "That notification isn't there.");
-}

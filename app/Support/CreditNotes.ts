@@ -1,5 +1,4 @@
 import { DB, HttpError, ValidationError } from "@hex-js/hex";
-import type Contact from "#app/Models/Contact";
 import CreditNote from "#app/Models/CreditNote";
 import CreditNoteLine from "#app/Models/CreditNoteLine";
 import type Document from "#app/Models/Document";
@@ -11,10 +10,8 @@ import DocumentFigures from "#app/Support/DocumentFigures";
 import DocumentSides from "#app/Support/DocumentSides";
 import Documents from "#app/Support/Documents";
 import Journal from "#app/Support/Journal";
-import type { CreditNoteInput, DocumentKind } from "#app/Support/internal";
-
-type Show = "all" | "issued" | "void";
-type Loaded = CreditNote & { readonly lines: readonly CreditNoteLine[]; readonly document: Document | null; readonly contact: Contact | null };
+import type { CreditNoteInput, DocumentKind, CreditNoteLoaded, CreditNoteShow } from "#app/Support/internal";
+import { capital, invalid } from "#app/Support/internal";
 
 // Credit notes (I1; the stub's createDocumentCredit(), voidCreditNote(), creditNoteOf() and creditNotePage()): made from an
 // issued invoice, or from a bill, a supplier's credit note — some or all of its lines' quantities at their prices and tax. It's
@@ -22,7 +19,7 @@ type Loaded = CreditNote & { readonly lines: readonly CreditNoteLine[]; readonly
 // the document's for those amounts, and settles the document first. Voiding takes the entry out, so what it credited is owed
 // again; the note stays, marked void, and its number isn't used again.
 export default class CreditNotes {
-  static readonly shows: readonly Show[] = ["all", "issued", "void"];
+  static readonly shows: readonly CreditNoteShow[] = ["all", "issued", "void"];
 
   // Credits a document in the books: a date not before the document's nor in the locked period (S7); a reason; and for its
   // lines, quantities of 0 or more, to three places, no more than each has left to credit, at least one above 0.
@@ -190,11 +187,11 @@ export default class CreditNotes {
 
   // One credit note of the organisation, with what its answer needs.
   static async find(organisation: Organisation, id: number) {
-    return organisation.related("creditNotes").where("id", id).with("lines", "document", "contact").firstOrFail() as unknown as Promise<Loaded>;
+    return organisation.related("creditNotes").where("id", id).with("lines", "document", "contact").firstOrFail() as unknown as Promise<CreditNoteLoaded>;
   }
 
   // A credit note as the API answers: its document's number, the contact's name, what it adds up to, and whether it's void.
-  static async present(organisation: Organisation, notes: readonly Loaded[]) {
+  static async present(organisation: Organisation, notes: readonly CreditNoteLoaded[]) {
     const rates = Documents.rateMap((await organisation.related("taxRates").get()).all());
     const people = new Map((await organisation.related("members").whereIn("users.id", [...new Set(notes.flatMap((note) => [note.issued_by, note.voided_by].flatMap((id) => id ?? [])))]).get()).all().map((user) => [user.id, user.name] as const));
     const name = (id: number | null) => id === null ? null : people.get(id) ?? "Someone who has since left";
@@ -229,8 +226,8 @@ export default class CreditNotes {
   }
 
   // A page of a kind's credit notes, newest first: ours, made from invoices, or suppliers', made from bills.
-  static async page(organisation: Organisation, kind: DocumentKind, filters: { show: Show; from: string; to: string; search: string; page: number }, perPage: number) {
-    const notes = (await organisation.related("creditNotes").where("kind", kind).with("lines", "document", "contact").get()).all() as unknown as Loaded[];
+  static async page(organisation: Organisation, kind: DocumentKind, filters: { show: CreditNoteShow; from: string; to: string; search: string; page: number }, perPage: number) {
+    const notes = (await organisation.related("creditNotes").where("kind", kind).with("lines", "document", "contact").get()).all() as unknown as CreditNoteLoaded[];
     const all = await CreditNotes.present(organisation, notes);
     const search = filters.search.trim().toLowerCase();
     const matching = all
@@ -240,7 +237,7 @@ export default class CreditNotes {
     const shown = matching.filter((one) => filters.show == "all" || one.status == filters.show);
     const pages = Math.max(1, Math.ceil(shown.length / perPage));
     const page = Math.min(Math.max(1, filters.page), pages);
-    const count = (show: Show) => matching.filter((one) => show == "all" || one.status == show).length;
+    const count = (show: CreditNoteShow) => matching.filter((one) => show == "all" || one.status == show).length;
 
     return {
       currency: organisation.currency,
@@ -254,10 +251,3 @@ export default class CreditNotes {
   }
 }
 
-function capital(word: string): string {
-  return word.charAt(0).toUpperCase() + word.slice(1);
-}
-
-function invalid(field: string, message: string) {
-  return new ValidationError({ [field]: [message] });
-}

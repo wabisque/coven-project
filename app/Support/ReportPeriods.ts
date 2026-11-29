@@ -1,6 +1,5 @@
 import type { ReportColumn, ReportCompare, ReportPeriod } from "#app/Support/internal";
-
-const DAY = 24 * 60 * 60 * 1000;
+import { DAY } from "#app/Support/internal";
 
 // The dates a report covers (P3), and those it's compared with (P4): the stub's reportRange() and its date helpers.
 // Whole months, quarters and years follow the fiscal year (S14), which starts in the month `yearStart`; year to date runs

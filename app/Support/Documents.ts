@@ -13,6 +13,7 @@ import DocumentSides from "#app/Support/DocumentSides";
 import Journal from "#app/Support/Journal";
 import Settlement from "#app/Support/Settlement";
 import type { CheckedDocument, CheckedEntry, CheckedLine, DocumentInput, DocumentKind } from "#app/Support/internal";
+import { capital, invalid } from "#app/Support/internal";
 
 // Invoices and bills (I1–I10; the stub's checkInvoice(), createDocument(), updateDocument(), issueDocument(), voidDocument()
 // and their kin): what's refused in one, in the stub's words on the field each is about, and keeping them. A draft isn't in
@@ -394,10 +395,3 @@ export default class Documents {
   }
 }
 
-function capital(word: string): string {
-  return word.charAt(0).toUpperCase() + word.slice(1);
-}
-
-function invalid(field: string, message: string) {
-  return new ValidationError({ [field]: [message] });
-}

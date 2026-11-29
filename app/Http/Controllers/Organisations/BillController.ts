@@ -1,14 +1,12 @@
 import type { Request } from "@hex-js/hex";
-import { AuthenticationError, Gate, ValidationError } from "@hex-js/hex";
+import { Gate, ValidationError } from "@hex-js/hex";
 import BillRequest from "#app/Http/Requests/Documents/BillRequest";
 import DocumentResource from "#app/Http/Resources/DocumentResource";
 import type CurrentOrganisation from "#app/Support/CurrentOrganisation";
 import DocumentViews from "#app/Support/DocumentViews";
 import Documents from "#app/Support/Documents";
 import Today from "#app/Support/Today";
-
-// How many bills a page of the list holds (I11).
-const PER_PAGE = 25;
+import { PER_PAGE, signedIn } from "#app/Http/internal";
 
 // An organisation's bills (I1–I11; the stub's bills(), bill(), createBill(), updateBill(), enterBill(), voidBill() and
 // deleteBill()). Anyone in the organisation reads them; those who record —
@@ -80,11 +78,3 @@ export default class BillController {
   }
 }
 
-async function signedIn(request: Request) {
-  const user = await request.user();
-
-  if(!user)
-    throw new AuthenticationError();
-
-  return user;
-}

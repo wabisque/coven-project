@@ -3,12 +3,8 @@ import CreditNote from "#app/Models/CreditNote";
 import Document from "#app/Models/Document";
 import EntryLine from "#app/Models/EntryLine";
 import type Organisation from "#app/Models/Organisation";
-import type { Ageing, ContactLine, PartySide, Settled } from "#app/Support/internal";
-
-const DAY = 24 * 60 * 60 * 1000;
-
-// A contact's charges' `left`, by entry, once it's been asked for (Settlement.left()).
-const INDEXES = new WeakMap<Settled["charges"], ReadonlyMap<number, number>>();
+import type { Ageing, ContactLine, PartySide, Settled, LineRow } from "#app/Support/internal";
+import { DAY, INDEXES } from "#app/Support/internal";
 
 // What a contact owes or is owed (K2, P13; the stub's settledSide() and contactSide()): their lines on a side of the books —
 // Receivables or Payables — oldest first with the balance after each, and their charges, each with what's left of it once
@@ -182,16 +178,3 @@ export default class Settlement {
   }
 }
 
-type LineRow = {
-  contact_id: number;
-  entry_id: number;
-  date: string;
-  reference: string;
-  description: string;
-  account: string;
-  due_date: string | null;
-  base_debit: number;
-  base_credit: number;
-  source_type: string | null;
-  source_id: number | null;
-};

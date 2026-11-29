@@ -1,4 +1,4 @@
-import { HttpError, ValidationError } from "@hex-js/hex";
+import { HttpError } from "@hex-js/hex";
 import type Account from "#app/Models/Account";
 import Entry from "#app/Models/Entry";
 import type Organisation from "#app/Models/Organisation";
@@ -8,6 +8,7 @@ import BookNumbers from "#app/Support/BookNumbers";
 import Journal from "#app/Support/Journal";
 import type { OpeningInput } from "#app/Support/internal";
 import Today from "#app/Support/Today";
+import { invalid } from "#app/Support/internal";
 
 // The opening balances (T9): the balance-sheet accounts' balances on the day the books start, kept as one entry — an
 // asset's as a debit, a liability's or equity's as a credit, a negative balance the other way — with the difference on
@@ -189,6 +190,3 @@ export default class OpeningBalances {
   }
 }
 
-function invalid(field: string, message: string) {
-  return new ValidationError({ [field]: [message] });
-}
