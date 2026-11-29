@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, beforeEach, test } from "node:test";
 import type { MailFake } from "@hex-js/hex";
-import { Hash, Mail } from "@hex-js/hex";
+import { Hash, Log, Mail } from "@hex-js/hex";
 import { createTestClient, useDatabase } from "@hex-js/testing";
 import VerifyEmailMail from "#app/Mail/VerifyEmailMail";
 import User from "#app/Models/User";
@@ -54,6 +54,24 @@ test("…signed in, the password hashed, the terms' agreement recorded", async (
   assert.notEqual(user.password, "a long password");
   assert.equal(await Hash.check("a long password", user.password), true);
   assert.ok(user.terms_accepted_at && user.terms_accepted_at.getTime() >= started);
+});
+
+test("…a mail server that fails doesn't undo it: registered and signed in, the failure logged, and the link can be sent again", async () => {
+  const log = Log.fake();
+
+  mail.transport.send = async () => {
+    throw new Error("The server answered 535 Authentication failed to AUTH");
+  };
+
+  (await client.postJson("/api/register", registration)).assertCreated().assertJson({ email: "wesley@innova.test", verified: false });
+
+  const [record, ...others] = log.logged("error");
+
+  assert.equal(others.length, 0);
+  assert.equal(record?.message, "The confirmation mail to wesley@innova.test wasn't sent");
+  assert.equal(record?.context["user"], (await User.where("email", "wesley@innova.test").firstOrFail()).id);
+  assert.match(String((record?.context["exception"] as Error).message), /535 Authentication failed/);
+  (await client.getJson("/api/user")).assertOk().assertJsonPath("email", "wesley@innova.test");
 });
 
 test("…and mailed a link to confirm their email, to Ledger's page, signed", async () => {

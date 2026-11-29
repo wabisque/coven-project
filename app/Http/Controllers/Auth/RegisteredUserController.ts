@@ -1,4 +1,4 @@
-import { Auth, DB, Hash, Mail, QueryError, ValidationError } from "@hex-js/hex";
+import { Auth, DB, Hash, Log, Mail, QueryError, ValidationError } from "@hex-js/hex";
 import RegisterRequest from "#app/Http/Requests/Auth/RegisterRequest";
 import UserResource from "#app/Http/Resources/UserResource";
 import VerifyEmailMail from "#app/Mail/VerifyEmailMail";
@@ -9,7 +9,7 @@ import User from "#app/Models/User";
 
 // Registering (A1, A6, A7; the stub's register()), as Laravel's RegisteredUserController: what RegisterRequest
 // checks (H24), the email one no one has, and when the terms were agreed to, recorded. The organisation is made, theirs (its owner) and the one they work in (S12);
-// they're signed in and sent a link to confirm their email, which restricts nothing until then (A2). 201, the
+// they're signed in and sent a link to confirm their email, which restricts nothing until then (A2); if the mail can't be sent, they're registered all the same, the failure logged (H27), and the link can be sent again. 201, the
 // user as the API has them. With an invitation's token (S9) they join its organisation alone, in its role, and
 // work in it, with no organisation of their own; its link went to their email, so it's confirmed.
 export default class RegisteredUserController {
@@ -43,7 +43,10 @@ export default class RegisteredUserController {
       throw error instanceof QueryError && error.code == "ER_DUP_ENTRY" ? taken() : error;
     });
 
-    await Mail.to(user).send(VerifyEmailMail.for(user));
+    // A mail server that's down can't undo the account: they're registered, and signed in, and can have the link sent again.
+    await Mail.to(user).send(VerifyEmailMail.for(user)).catch((error: unknown) => {
+      Log.error(`The confirmation mail to ${user.email} wasn't sent`, { user: user.id, exception: error });
+    });
     await Auth.login(user);
 
     return new UserResource(await user.withOrganisations()).status(201);

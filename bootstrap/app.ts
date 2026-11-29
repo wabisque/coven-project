@@ -4,6 +4,7 @@ import {
   AuthServiceProvider,
   CacheServiceProvider,
   DatabaseServiceProvider,
+  LogServiceProvider,
   MailServiceProvider,
   RoutingServiceProvider,
   SessionServiceProvider,
@@ -18,6 +19,7 @@ export function createApp(): Application {
   return new Application({
     basePath: fileURLToPath(new URL("..", import.meta.url)),
     providers: [
+      LogServiceProvider,
       RoutingServiceProvider,
       DatabaseServiceProvider,
       SessionServiceProvider,
