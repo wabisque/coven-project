@@ -24,16 +24,16 @@ test("an account's email: its link mailed, to Ledger's page with the token and t
 
   (await client.postJson("/api/forgot-password", { email: "ama@mensah.test" })).assertNoContent();
 
-  mail.assertSent(ResetPasswordMail, (sent, message) => message.to[0]?.address == "ama@mensah.test"
+  mail.assertQueued(ResetPasswordMail, (sent, message) => message.to[0]?.address == "ama@mensah.test"
     && sent.name == "Ama"
     && /^http:\/\/localhost:5173\/reset-password\?token=[0-9a-f]{64}&email=ama%40mensah\.test$/.test(sent.url));
-  mail.assertSentTimes(ResetPasswordMail, 1);
+  mail.assertQueuedTimes(ResetPasswordMail, 1);
 });
 
 test("an email no one has: the same 204, nothing mailed", async () => {
   (await client.postJson("/api/forgot-password", { email: "nobody@ledger.test" })).assertNoContent();
 
-  mail.assertNothingSent();
+  mail.assertNothingQueued();
 });
 
 test("asked again within a minute: the same 204, no second link", async () => {
@@ -42,14 +42,14 @@ test("asked again within a minute: the same 204, no second link", async () => {
   (await client.postJson("/api/forgot-password", { email: "ama@mensah.test" })).assertNoContent();
   (await client.postJson("/api/forgot-password", { email: "ama@mensah.test" })).assertNoContent();
 
-  mail.assertSentTimes(ResetPasswordMail, 1);
+  mail.assertQueuedTimes(ResetPasswordMail, 1);
 });
 
 test("the token kept only as its SHA-256", async () => {
   await UserFactory.new().create({ email: "ama@mensah.test" });
   await client.postJson("/api/forgot-password", { email: "ama@mensah.test" });
 
-  const [sent] = mail.sent(ResetPasswordMail);
+  const [sent] = mail.queued(ResetPasswordMail);
   const token = new URL(sent?.url ?? "").searchParams.get("token");
   const kept = await DB.table("password_reset_tokens").where("email", "ama@mensah.test").value("token");
 

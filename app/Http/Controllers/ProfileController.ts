@@ -26,7 +26,7 @@ export default class ProfileController {
       await user.update({ name, pending_email: email }).catch((error: unknown) => {
         throw error instanceof QueryError && error.code == "ER_DUP_ENTRY" ? taken() : error;
       });
-      await Mail.to(email).send(VerifyEmailMail.for(user, email));
+      await Mail.to(email).queue(VerifyEmailMail.for(user, email));
     }
 
     return new UserResource(await user.withOrganisations());
@@ -39,7 +39,7 @@ export default class ProfileController {
     if(!user.pending_email)
       throw nothingWaiting();
 
-    await Mail.to(user.pending_email).send(VerifyEmailMail.for(user, user.pending_email));
+    await Mail.to(user.pending_email).queue(VerifyEmailMail.for(user, user.pending_email));
 
     return null;
   }

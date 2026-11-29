@@ -52,7 +52,7 @@ test("a new name applies at once, the email as it was: the user, nothing mailed"
     .assertJsonPath("email", "ama@mensah.test")
     .assertJsonPath("pending_email", null);
   assert.equal((await ama.fresh())?.name, "Ama Mensah-Boateng");
-  assert.equal(mail.sent(VerifyEmailMail).length, 0);
+  assert.equal(mail.queued(VerifyEmailMail).length, 0);
 });
 
 test("a new email waits: the old one stays, the new one is mailed its link, lower-cased", async () => {
@@ -68,11 +68,11 @@ test("a new email waits: the old one stays, the new one is mailed its link, lowe
   assert.equal(fresh?.email, "ama@mensah.test");
   assert.equal(fresh?.pending_email, "ama.mensah@gmail.com");
 
-  const [sent] = mail.sent(VerifyEmailMail);
+  const [sent] = mail.queued(VerifyEmailMail);
 
-  assert.equal(mail.sent(VerifyEmailMail).length, 1);
+  assert.equal(mail.queued(VerifyEmailMail).length, 1);
   assert.equal(sent?.changing, true);
-  assert.deepEqual(mail.messages.map((message) => message.to[0]?.address), ["ama.mensah@gmail.com"]);
+  assert.deepEqual(mail.queuedMail.map(({ message }) => message.to[0]?.address), ["ama.mensah@gmail.com"]);
 });
 
 test("the link, opened: the new email is theirs, confirmed, nothing waiting — by anyone, signed in or not", async () => {
@@ -80,7 +80,7 @@ test("the link, opened: the new email is theirs, confirmed, nothing waiting — 
 
   await client.patchJson("/api/user", { name: "Ama Mensah", email: "ama.mensah@gmail.com" });
 
-  const path = postedFrom(mail.sent(VerifyEmailMail)[0]?.url ?? "");
+  const path = postedFrom(mail.queued(VerifyEmailMail)[0]?.url ?? "");
 
   (await client.postJson("/api/logout")).assertNoContent();
   await client.getJson("/api/csrf-cookie");
@@ -100,14 +100,14 @@ test("…the old email's link, after that, is worth nothing; so is one for an em
 
   await client.patchJson("/api/user", { name: "Ama Mensah", email: "ama.mensah@gmail.com" });
 
-  const wanted = postedFrom(mail.sent(VerifyEmailMail)[0]?.url ?? "");
+  const wanted = postedFrom(mail.queued(VerifyEmailMail)[0]?.url ?? "");
 
   (await client.deleteJson("/api/user/email/pending")).assertOk().assertJsonPath("pending_email", null);
   (await client.postJson(wanted)).assertForbidden();
   assert.equal((await ama.fresh())?.email, "ama@mensah.test");
 
   await client.patchJson("/api/user", { name: "Ama Mensah", email: "ama.mensah@gmail.com" });
-  (await client.postJson(postedFrom(mail.sent(VerifyEmailMail).at(-1)?.url ?? ""))).assertNoContent();
+  (await client.postJson(postedFrom(mail.queued(VerifyEmailMail).at(-1)?.url ?? ""))).assertNoContent();
   (await client.postJson(old)).assertForbidden();
 });
 
@@ -123,7 +123,7 @@ test("someone else's email, or one that isn't an email, or no name: 422 on its f
   (await client.patchJson("/api/user", { name: "  ", email: "ama@mensah.test" }))
     .assertUnprocessable().assertJsonValidationErrors({ name: "Enter your name." });
   assert.equal((await ama.fresh())?.name, "Ama Mensah");
-  assert.equal(mail.sent(VerifyEmailMail).length, 0);
+  assert.equal(mail.queued(VerifyEmailMail).length, 0);
 });
 
 test("the email someone else took while it waited: the link is a 409 and changes nothing", async () => {
@@ -132,7 +132,7 @@ test("the email someone else took while it waited: the link is a 409 and changes
   await client.patchJson("/api/user", { name: "Ama Mensah", email: "ama.mensah@gmail.com" });
   await UserFactory.new().create({ email: "ama.mensah@gmail.com" });
 
-  (await client.postJson(postedFrom(mail.sent(VerifyEmailMail)[0]?.url ?? ""))).assertStatus(409);
+  (await client.postJson(postedFrom(mail.queued(VerifyEmailMail)[0]?.url ?? ""))).assertStatus(409);
   assert.equal((await ama.fresh())?.email, "ama@mensah.test");
 });
 
@@ -143,7 +143,7 @@ test("resending: the new address gets the link again; with none waiting, 409", a
 
   await client.patchJson("/api/user", { name: "Ama Mensah", email: "ama.mensah@gmail.com" });
   (await client.postJson("/api/user/email/resend")).assertNoContent();
-  assert.deepEqual(mail.messages.map((message) => message.to[0]?.address), ["ama.mensah@gmail.com", "ama.mensah@gmail.com"]);
+  assert.deepEqual(mail.queuedMail.map(({ message }) => message.to[0]?.address), ["ama.mensah@gmail.com", "ama.mensah@gmail.com"]);
 });
 
 test("giving it up with none waiting is no harm", async () => {

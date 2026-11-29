@@ -65,7 +65,7 @@ test("registering with an invitation: 201, in its organisation alone with its ro
   assert.equal(await Membership.where("user_id", user.id).count(), 1);
   assert.equal(await Organisation.count(), 1);
   assert.equal(await Invitation.count(), 0);
-  mail.assertNotSent(VerifyEmailMail);
+  mail.assertNotQueued(VerifyEmailMail);
 
   (await client.getJson("/api/user")).assertOk().assertJsonPath("email", "yaw@example.com");
 });

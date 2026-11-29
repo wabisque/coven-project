@@ -12,7 +12,7 @@ export default class EmailVerificationNotificationController {
       throw new AuthenticationError();
 
     if(!user.verified)
-      await Mail.to(user).send(VerifyEmailMail.for(user));
+      await Mail.to(user).queue(VerifyEmailMail.for(user));
 
     return null;
   }

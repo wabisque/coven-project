@@ -26,7 +26,7 @@ async function linkToken() {
   await UserFactory.new().create({ email: "ama@mensah.test" });
   await client.postJson("/api/forgot-password", { email: "ama@mensah.test" });
 
-  return new URL(mail.sent(ResetPasswordMail)[0]?.url ?? "").searchParams.get("token") ?? "";
+  return new URL(mail.queued(ResetPasswordMail)[0]?.url ?? "").searchParams.get("token") ?? "";
 }
 
 test("the link's token and email, and a new password: 204; the new one signs in, the old one doesn't", async () => {

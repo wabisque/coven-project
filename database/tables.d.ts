@@ -130,6 +130,24 @@ declare module "@hex-js/hex" {
       base_debit: Default<number>;
       base_credit: Default<number>;
     };
+    failed_jobs: {
+      id: Generated<number>;
+      uuid: string;
+      connection: string;
+      queue: string;
+      payload: string;
+      exception: string;
+      failed_at: number;
+    };
+    jobs: {
+      id: Generated<number>;
+      queue: string;
+      payload: string;
+      attempts: number;
+      reserved_at: number | null;
+      available_at: number;
+      created_at: number;
+    };
     organisation_invitations: {
       id: Generated<number>;
       organisation_id: number;

@@ -44,7 +44,7 @@ export default class RegisteredUserController {
     });
 
     // A mail server that's down can't undo the account: they're registered, and signed in, and can have the link sent again.
-    await Mail.to(user).send(VerifyEmailMail.for(user)).catch((error: unknown) => {
+    await Mail.to(user).queue(VerifyEmailMail.for(user)).catch((error: unknown) => {
       Log.error(`The confirmation mail to ${user.email} wasn't sent`, { user: user.id, exception: error });
     });
     await Auth.login(user);

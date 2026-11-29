@@ -74,8 +74,8 @@ test("inviting: 201, the email lowercased, its link mailed, its token kept only 
   assert.match(String(response.json("expires_at")), /^\d{4}-\d{2}-\d{2}$/);
   assert.equal(JSON.stringify(response.json("")).includes("token"), false);
 
-  mail.assertSentTimes(InvitationMail, 1);
-  mail.assertSent(InvitationMail, (sent, message) => {
+  mail.assertQueuedTimes(InvitationMail, 1);
+  mail.assertQueued(InvitationMail, (sent, message) => {
     const token = tokenIn(sent.url);
 
     assert.equal(message.to[0]?.address, "yaw@example.com");
@@ -87,7 +87,7 @@ test("inviting: 201, the email lowercased, its link mailed, its token kept only 
   });
 
   const kept = await Invitation.where("email", "yaw@example.com").firstOrFail();
-  const [sent] = mail.sent(InvitationMail);
+  const [sent] = mail.queued(InvitationMail);
 
   assert.equal(kept.token, hashOf(tokenIn(sent!.url)));
   assert.notEqual(kept.token, tokenIn(sent!.url));
@@ -126,7 +126,7 @@ test("an accountant, a viewer: 403 in the stub's words on every call, before the
   }
 
   assert.equal(await Invitation.count(), 1);
-  mail.assertNothingSent();
+  mail.assertNothingQueued();
 });
 
 test("an email and a role, or it's asked again, in the stub's words", async () => {
@@ -140,7 +140,7 @@ test("an email and a role, or it's asked again, in the stub's words", async () =
     .assertUnprocessable().assertJsonPath("errors.role.0", "Choose admin, accountant or viewer.");
   (await client.postJson(path(mensah), { email: "yaw@example.com" })).assertUnprocessable().assertJsonValidationErrors(["role"]);
   (await client.postJson(path(mensah), {})).assertUnprocessable().assertJsonValidationErrors(["email", "role"]);
-  mail.assertNothingSent();
+  mail.assertNothingQueued();
 });
 
 test("not someone who's in already, nor invited already: whatever the email's case", async () => {
@@ -156,7 +156,7 @@ test("not someone who's in already, nor invited already: whatever the email's ca
     .assertUnprocessable().assertJsonPath("errors.email.0", "This email has been invited already: resend that invitation instead.");
 
   assert.equal(await Invitation.count(), 1);
-  mail.assertSentTimes(InvitationMail, 1);
+  mail.assertQueuedTimes(InvitationMail, 1);
 });
 
 test("someone in another organisation, with an account, is invited all the same", async () => {
@@ -179,9 +179,9 @@ test("sending again: a new link, the old one dead, seven days more — even once
   response.assertOk().assertJson({ id: waiting.id, email: "zed@example.com", invited_by: "Ama" });
   assert.equal(response.json("sent_at"), new Date().toISOString().slice(0, 10));
 
-  mail.assertSentTimes(InvitationMail, 1);
+  mail.assertQueuedTimes(InvitationMail, 1);
 
-  const [sent] = mail.sent(InvitationMail);
+  const [sent] = mail.queued(InvitationMail);
   const fresh = tokenIn(sent!.url);
 
   assert.notEqual(fresh, old);
@@ -216,7 +216,7 @@ test("another organisation's ids are not found, on every call (H26)", async () =
   (await client.postJson(path(mensah, `/${theirs.id}/resend`))).assertNotFound();
   (await client.deleteJson(path(mensah, `/${theirs.id}`))).assertNotFound();
   assert.equal(await Invitation.count(), 1);
-  mail.assertNothingSent();
+  mail.assertNothingQueued();
 });
 
 test("not signed in: 401 on each", async () => {

@@ -85,7 +85,7 @@ test("sending it again: for the signed-in user, unless it's confirmed", async ()
   await client.postJson("/api/login", { email: "kofi@mensah.test", password: "password" });
 
   (await client.postJson("/api/email/verification-notification")).assertNoContent();
-  mail.assertSent(VerifyEmailMail, (_sent, message) => message.to[0]?.address == "kofi@mensah.test");
+  mail.assertQueued(VerifyEmailMail, (_sent, message) => message.to[0]?.address == "kofi@mensah.test");
 
   await UserFactory.new().create({ email: "ama@mensah.test" });
   await client.postJson("/api/logout");
@@ -93,7 +93,7 @@ test("sending it again: for the signed-in user, unless it's confirmed", async ()
   await client.postJson("/api/login", { email: "ama@mensah.test", password: "password" });
 
   (await client.postJson("/api/email/verification-notification")).assertNoContent();
-  mail.assertSentTimes(VerifyEmailMail, 1);
+  mail.assertQueuedTimes(VerifyEmailMail, 1);
 });
 
 test("…signed out: 401", async () => {

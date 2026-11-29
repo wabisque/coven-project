@@ -6,6 +6,7 @@ import {
   DatabaseServiceProvider,
   LogServiceProvider,
   MailServiceProvider,
+  QueueServiceProvider,
   RoutingServiceProvider,
   SessionServiceProvider,
 } from "@hex-js/hex";
@@ -20,6 +21,7 @@ export function createApp(): Application {
     basePath: fileURLToPath(new URL("..", import.meta.url)),
     providers: [
       LogServiceProvider,
+      QueueServiceProvider,
       RoutingServiceProvider,
       DatabaseServiceProvider,
       SessionServiceProvider,

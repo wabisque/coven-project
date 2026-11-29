@@ -46,7 +46,7 @@ export default class InvitationController {
       throw error instanceof QueryError && error.code == "ER_DUP_ENTRY" ? invitedAlready() : error;
     });
 
-    await Mail.to(email).send(InvitationMail.for(issued.invitation, issued.token, inviter.name, organisation.name));
+    await Mail.to(email).queue(InvitationMail.for(issued.invitation, issued.token, inviter.name, organisation.name));
 
     return new InvitationResource(await issued.invitation.load("inviter")).status(201);
   }
@@ -59,7 +59,7 @@ export default class InvitationController {
     const token = await invitation.renew();
     const inviter = await signedIn(request);
 
-    await Mail.to(invitation.email).send(InvitationMail.for(invitation, token, inviter.name, this.current.organisation.name));
+    await Mail.to(invitation.email).queue(InvitationMail.for(invitation, token, inviter.name, this.current.organisation.name));
 
     return new InvitationResource(await invitation.load("inviter"));
   }

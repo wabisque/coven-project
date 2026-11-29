@@ -59,8 +59,8 @@ test("…signed in, the password hashed, the terms' agreement recorded", async (
 test("…a mail server that fails doesn't undo it: registered and signed in, the failure logged, and the link can be sent again", async () => {
   const log = Log.fake();
 
-  mail.transport.send = async () => {
-    throw new Error("The server answered 535 Authentication failed to AUTH");
+  mail.queuedMail.push = () => {
+    throw new Error("The jobs table is gone");
   };
 
   (await client.postJson("/api/register", registration)).assertCreated().assertJson({ email: "wesley@innova.test", verified: false });
@@ -70,14 +70,14 @@ test("…a mail server that fails doesn't undo it: registered and signed in, the
   assert.equal(others.length, 0);
   assert.equal(record?.message, "The confirmation mail to wesley@innova.test wasn't sent");
   assert.equal(record?.context["user"], (await User.where("email", "wesley@innova.test").firstOrFail()).id);
-  assert.match(String((record?.context["exception"] as Error).message), /535 Authentication failed/);
+  assert.match(String((record?.context["exception"] as Error).message), /The jobs table is gone/);
   (await client.getJson("/api/user")).assertOk().assertJsonPath("email", "wesley@innova.test");
 });
 
 test("…and mailed a link to confirm their email, to Ledger's page, signed", async () => {
   await client.postJson("/api/register", registration);
 
-  mail.assertSent(VerifyEmailMail, (sent, message) => message.to[0]?.address == "wesley@innova.test"
+  mail.assertQueued(VerifyEmailMail, (sent, message) => message.to[0]?.address == "wesley@innova.test"
     && /^http:\/\/localhost:5173\/verify-email\?id=\d+&hash=[0-9a-f]{40}&expires=\d+&signature=[0-9a-f]{64}$/.test(sent.url));
 });
 
@@ -87,7 +87,7 @@ test("an email someone has: 422, nothing made", async () => {
   (await client.postJson("/api/register", registration))
     .assertUnprocessable()
     .assertJsonValidationErrors({ email: "An account with this email already exists." });
-  mail.assertNothingSent();
+  mail.assertNothingQueued();
 });
 
 test("what the API insists on: a confirmed password of 8 or more, the terms agreed to, a currency it knows", async () => {
