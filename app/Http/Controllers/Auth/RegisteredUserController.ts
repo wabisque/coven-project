@@ -1,4 +1,5 @@
-import { Auth, DB, Hash, Log, Mail, QueryError, ValidationError } from "@hex-js/hex";
+import { Auth, DB, Event, Hash, Log, Mail, QueryError, ValidationError } from "@hex-js/hex";
+import InvitationAccepted from "#app/Events/InvitationAccepted";
 import RegisterRequest from "#app/Http/Requests/Auth/RegisterRequest";
 import UserResource from "#app/Http/Resources/UserResource";
 import VerifyEmailMail from "#app/Mail/VerifyEmailMail";
@@ -77,6 +78,7 @@ export default class RegisteredUserController {
     });
 
     await Auth.login(user);
+    await Event.dispatch(new InvitationAccepted(invitation.organisation_id, invitation.invited_by, user.id, invitation.role));
 
     return new UserResource(await (await user.refresh()).withOrganisations()).status(201);
   }

@@ -1,5 +1,6 @@
 import type { Request } from "@hex-js/hex";
-import { AuthenticationError, HttpError, Response } from "@hex-js/hex";
+import { AuthenticationError, Event, HttpError, Response } from "@hex-js/hex";
+import InvitationAccepted from "#app/Events/InvitationAccepted";
 import UserInvitationResource from "#app/Http/Resources/UserInvitationResource";
 import UserResource from "#app/Http/Resources/UserResource";
 import Invitation from "#app/Models/Invitation";
@@ -26,6 +27,8 @@ export default class UserInvitationController {
 
     if(!await invitation.redeem(user))
       throw notFound();
+
+    await Event.dispatch(new InvitationAccepted(invitation.organisation_id, invitation.invited_by, user.id, invitation.role));
 
     return new UserResource(await (await user.refresh()).withOrganisations());
   }

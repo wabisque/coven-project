@@ -148,6 +148,16 @@ declare module "@hex-js/hex" {
       available_at: number;
       created_at: number;
     };
+    notifications: {
+      id: string;
+      type: string;
+      notifiable_type: string;
+      notifiable_id: number;
+      data: string;
+      read_at: string | null;
+      created_at: string;
+      updated_at: string;
+    };
     organisation_invitations: {
       id: Generated<number>;
       organisation_id: number;

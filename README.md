@@ -64,6 +64,12 @@ three processes under a supervisor (`node server.ts`, `node hex.ts queue:work`, 
 an error nothing caught (`Log.handleUncaught()`: logged as critical, exit code 1). `npm run hex queue:failed` lists what failed for
 good, `queue:retry all` pushes it again, `schedule:list` shows what's scheduled (`routes/console.ts`).
 
+Things that happen in the app are events (`app/Events`), and what follows them is written in `app/Providers/AppEventServiceProvider.ts`: an accepted
+invitation tells whoever sent it, and a removed member is told so, each by mail and in Ledger's notifications. The listeners (`app/Listeners`) are
+queued, so the person acting isn't kept waiting; the notifications (`app/Notifications`) are kept in the `notifications` table, which
+`GET /api/user/notifications` reads for the signed-in user (and `POST …/{id}/read`, `POST …/read`, `DELETE …/{id}` change). With
+`QUEUE_CONNECTION=sync` they happen in the request; with `database` a worker does them.
+
 Logging (`config/logging.ts`) writes a file for each day, `storage/logs/hex-2026-11-29.log`, the last 14 kept, and the console;
 LOG_CHANNEL and LOG_LEVEL change that.
 

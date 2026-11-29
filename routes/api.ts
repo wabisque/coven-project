@@ -1,4 +1,5 @@
 import { Response, Route } from "@hex-js/hex";
+import NotificationController from "#app/Http/Controllers/NotificationController";
 import AuthenticatedSessionController from "#app/Http/Controllers/Auth/AuthenticatedSessionController";
 import ContactController from "#app/Http/Controllers/Organisations/ContactController";
 import BillController from "#app/Http/Controllers/Organisations/BillController";
@@ -84,7 +85,12 @@ export default function api() {
     Route.post("/user/invitations/{invitation}/accept", [UserInvitationController, "accept"]).name("user.invitations.accept").whereNumber("invitation");
     Route.post("/user/invitations/{invitation}/decline", [UserInvitationController, "decline"]).name("user.invitations.decline").whereNumber("invitation");
 
-    Route.post("/logout", [AuthenticatedSessionController, "destroy"]).name("logout");
+    // What the app has told the user (H32), theirs wherever they work: the page, the unread count, one or all marked read, one deleted.
+Route.get("/user/notifications", [NotificationController, "index"]).name("user.notifications.index");
+Route.post("/user/notifications/read", [NotificationController, "readAll"]).name("user.notifications.read-all");
+Route.post("/user/notifications/{notification}/read", [NotificationController, "read"]).name("user.notifications.read").whereUuid("notification");
+Route.delete("/user/notifications/{notification}", [NotificationController, "destroy"]).name("user.notifications.destroy").whereUuid("notification");
+Route.post("/logout", [AuthenticatedSessionController, "destroy"]).name("logout");
     Route.post("/email/verification-notification", [EmailVerificationNotificationController, "store"])
       .name("verification.send")
       .middleware("throttle:6,1,resend");

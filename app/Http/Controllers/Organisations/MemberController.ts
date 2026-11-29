@@ -1,5 +1,6 @@
 import type { Request } from "@hex-js/hex";
-import { AuthenticationError, Gate } from "@hex-js/hex";
+import { AuthenticationError, Event, Gate } from "@hex-js/hex";
+import MemberRemoved from "#app/Events/MemberRemoved";
 import ChangeRoleRequest from "#app/Http/Requests/Members/ChangeRoleRequest";
 import MemberResource from "#app/Http/Resources/MemberResource";
 import UserResource from "#app/Http/Resources/UserResource";
@@ -38,10 +39,12 @@ export default class MemberController {
   }
 
   async destroy(request: Request) {
+    const user = await signedIn(request);
     const membership = await this.target(request);
 
     await Gate.authorise("delete", membership);
     await membership.end();
+    await Event.dispatch(new MemberRemoved(membership.organisation_id, membership.user_id, user.id));
 
     return null;
   }

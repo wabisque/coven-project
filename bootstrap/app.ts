@@ -6,11 +6,13 @@ import {
   DatabaseServiceProvider,
   LogServiceProvider,
   MailServiceProvider,
+  NotificationServiceProvider,
   QueueServiceProvider,
   RoutingServiceProvider,
   ScheduleServiceProvider,
   SessionServiceProvider,
 } from "@hex-js/hex";
+import AppEventServiceProvider from "#app/Providers/AppEventServiceProvider";
 import AppServiceProvider from "#app/Providers/AppServiceProvider";
 import RouteServiceProvider from "#app/Providers/RouteServiceProvider";
 
@@ -30,6 +32,8 @@ export function createApp(): Application {
       CacheServiceProvider,
       AuthServiceProvider,
       MailServiceProvider,
+      NotificationServiceProvider,
+      AppEventServiceProvider,
       AppServiceProvider,
       RouteServiceProvider,
     ],

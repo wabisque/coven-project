@@ -1,5 +1,6 @@
 import type { Request } from "@hex-js/hex";
-import { AuthenticationError, HttpError, Response } from "@hex-js/hex";
+import { AuthenticationError, Event, HttpError, Response } from "@hex-js/hex";
+import InvitationAccepted from "#app/Events/InvitationAccepted";
 import InvitationDetailsResource from "#app/Http/Resources/InvitationDetailsResource";
 import UserResource from "#app/Http/Resources/UserResource";
 import Invitation from "#app/Models/Invitation";
@@ -28,6 +29,8 @@ export default class InvitationLinkController {
     // Used once, even asked twice at the same time: only the one that deleted it joins.
     if(!await invitation.redeem(user))
       throw notValid();
+
+    await Event.dispatch(new InvitationAccepted(invitation.organisation_id, invitation.invited_by, user.id, invitation.role));
 
     return new UserResource(await (await user.refresh()).withOrganisations());
   }
