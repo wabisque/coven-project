@@ -5,7 +5,9 @@ declare module "@hex-js/hex" {
     auth: typeof import("./auth.ts").default;
     cache: typeof import("./cache.ts").default;
     database: typeof import("./database.ts").default;
+    logging: typeof import("./logging.ts").default;
     mail: typeof import("./mail.ts").default;
+    queue: typeof import("./queue.ts").default;
     session: typeof import("./session.ts").default;
   }
 }

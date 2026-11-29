@@ -1,13 +1,14 @@
 import { env } from "@hex-js/hex";
 
 // The app itself: its name, the environment it runs in (local, testing, production), whether errors show
-// their details, where it's reached, the port server.ts listens on, its key (what signed links are signed with,
+// their details, the time zone the schedule's times are in (H30), where it's reached, the port server.ts listens on, its key (what signed links are signed with,
 // H22: `npm run hex key:generate` sets APP_KEY), and where Ledger's pages are, which emails' links go to.
 export default {
   name: env("APP_NAME", "Ledger"),
   env: env("APP_ENV", "production"),
   debug: env("APP_DEBUG", false),
   url: env("APP_URL", "http://localhost:7777"),
+  timezone: env("APP_TIMEZONE", "UTC"),
   port: env("APP_PORT", 7777),
   key: env("APP_KEY", ""),
   frontendUrl: env("FRONTEND_URL", "http://localhost:5173"),

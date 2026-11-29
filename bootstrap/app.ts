@@ -8,6 +8,7 @@ import {
   MailServiceProvider,
   QueueServiceProvider,
   RoutingServiceProvider,
+  ScheduleServiceProvider,
   SessionServiceProvider,
 } from "@hex-js/hex";
 import AppServiceProvider from "#app/Providers/AppServiceProvider";
@@ -22,6 +23,7 @@ export function createApp(): Application {
     providers: [
       LogServiceProvider,
       QueueServiceProvider,
+      ScheduleServiceProvider,
       RoutingServiceProvider,
       DatabaseServiceProvider,
       SessionServiceProvider,
