@@ -3,3 +3,4 @@ node_modules
 storage/logs/
 .DS_Store
 graphify-out/
+dist-release

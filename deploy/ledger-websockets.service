@@ -1,0 +1,37 @@
+# Ledger's WebSocket server (H42): `hex websockets:start`, on 127.0.0.1:7778 (BROADCAST_PORT), which nginx passes `/ws` to. It holds no data: a restart drops the connections and the pages
+# connect again by themselves, so a deploy restarting it is fine. BROADCAST_CONNECTION=websockets in .env makes the app and the worker publish to it.
+[Unit]
+Description=Ledger WebSocket server
+After=network-online.target
+Wants=network-online.target
+PartOf=ledger.target
+StartLimitIntervalSec=120
+StartLimitBurst=8
+
+[Service]
+Type=simple
+User=ledger
+Group=ledger
+WorkingDirectory=/srv/ledger/api/current
+Environment=APP_ENV=production
+ExecStart=/usr/bin/node hex.ts websockets:start
+Restart=always
+RestartSec=2
+TimeoutStopSec=15
+KillSignal=SIGTERM
+SyslogIdentifier=ledger-websockets
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/ledger/api/shared
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+UMask=0077
+
+[Install]
+WantedBy=ledger.target

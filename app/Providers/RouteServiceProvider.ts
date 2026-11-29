@@ -1,4 +1,4 @@
-import { Router, ServiceProvider, StartSession, ValidateCsrfToken } from "@hex-js/hex";
+import { Cors, Router, SecureHeaders, ServiceProvider, StartSession, ValidateCsrfToken } from "@hex-js/hex";
 import EnsureOrganisationMember from "#app/Http/Middleware/EnsureOrganisationMember";
 import api from "#routes/api";
 
@@ -9,6 +9,8 @@ export default class RouteServiceProvider extends ServiceProvider {
   override boot() {
     const router = this.app.make(Router);
 
+    // Around everything, a refused or unmatched request too: CORS for the pages that may call the API, and the security headers.
+    router.globalMiddleware(Cors, SecureHeaders);
     router.middlewareGroup("api", [StartSession, ValidateCsrfToken]);
     // For routes in `/organisations/{organisation}`: only its members (H26).
     router.aliasMiddleware("organisation", EnsureOrganisationMember);

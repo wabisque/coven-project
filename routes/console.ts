@@ -6,4 +6,7 @@ import type { Schedule } from "@hex-js/hex";
 export default function(schedule: Schedule) {
   // `onOneServer()`: with several servers each running the schedule, one of them clears the tokens, not all (H35).
   schedule.command("auth:clear-resets").everyFifteenMinutes().onOneServer();
+
+  // The database, dumped every night at 02:00 (the schedule's time zone, APP_TIMEZONE) and kept for BACKUP_KEEP days; `withoutOverlapping()` if a dump runs into the next night (H42).
+  schedule.command("backup:run").dailyAt("02:00").onOneServer().withoutOverlapping(180);
 }

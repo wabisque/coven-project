@@ -9,6 +9,8 @@ export default {
   debug: env("APP_DEBUG", false),
   url: env("APP_URL", "http://localhost:7777"),
   timezone: env("APP_TIMEZONE", "UTC"),
+  // The interface server.ts listens on: every one unless APP_HOST says (`127.0.0.1` behind nginx, so only it can reach the API, H42).
+  host: env("APP_HOST", null),
   port: env("APP_PORT", 7777),
   key: env("APP_KEY", ""),
   frontendUrl: env("FRONTEND_URL", "http://localhost:5173"),

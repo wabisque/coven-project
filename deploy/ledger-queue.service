@@ -1,0 +1,38 @@
+# Ledger's queue worker (H42): `hex queue:work`, which runs the jobs mail, notifications and listeners are (QUEUE_CONNECTION=database).
+# On stop (SIGTERM) it finishes the job it's on and exits 0; `hex queue:restart` (the deploy does it) asks every worker to do the same and Restart=always starts it on the new code.
+# TimeoutStopSec is longer than the longest job's timeout.
+[Unit]
+Description=Ledger queue worker
+After=network-online.target mysql.service
+Wants=network-online.target
+PartOf=ledger.target
+StartLimitIntervalSec=120
+StartLimitBurst=8
+
+[Service]
+Type=simple
+User=ledger
+Group=ledger
+WorkingDirectory=/srv/ledger/api/current
+Environment=APP_ENV=production
+ExecStart=/usr/bin/node hex.ts queue:work --sleep=1
+Restart=always
+RestartSec=2
+TimeoutStopSec=120
+KillSignal=SIGTERM
+SyslogIdentifier=ledger-queue
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/ledger/api/shared
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+UMask=0077
+
+[Install]
+WantedBy=ledger.target

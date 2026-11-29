@@ -1,0 +1,37 @@
+# Ledger's scheduler (H42): `hex schedule:work`, which runs routes/console.ts's tasks each minute — the nightly backup among them (`mysqldump` is run from here, so it must be installed).
+# With several servers, `onOneServer()` keeps a task to one of them. On stop (SIGTERM) it finishes the tasks it's running.
+[Unit]
+Description=Ledger scheduler
+After=network-online.target mysql.service
+Wants=network-online.target
+PartOf=ledger.target
+StartLimitIntervalSec=120
+StartLimitBurst=8
+
+[Service]
+Type=simple
+User=ledger
+Group=ledger
+WorkingDirectory=/srv/ledger/api/current
+Environment=APP_ENV=production
+ExecStart=/usr/bin/node hex.ts schedule:work
+Restart=always
+RestartSec=2
+TimeoutStopSec=300
+KillSignal=SIGTERM
+SyslogIdentifier=ledger-schedule
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/ledger/api/shared
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+UMask=0077
+
+[Install]
+WantedBy=ledger.target

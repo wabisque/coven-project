@@ -14,7 +14,7 @@ export default {
   default: env("LOG_CHANNEL", "stack"),
   requests: {
     enabled: env("LOG_REQUESTS", true),
-    except: ["/api/csrf-cookie"],
+    except: ["/api/csrf-cookie", "/up", "/health"],
     slow: env("LOG_SLOW_REQUESTS", 1000),
   },
   channels: {

@@ -92,3 +92,9 @@ the pages connect to `/ws` on their own origin, which Vite passes on while devel
 production the reverse proxy must pass through as a WebSocket (`Upgrade`, `Connection: upgrade`) to the same port, ending TLS as it does for the API.
 A page may listen to its own user's channel only (`routes/channels.ts`, asked at `POST /api/broadcasting/auth`), and only from `FRONTEND_URL`'s origin.
 The server and the app share a secret derived from `APP_KEY` (or `BROADCAST_SECRET`); the queue worker publishes to it, so both need the same one.
+
+**Production.** `deploy/` has everything to run it on one Linux server behind nginx, and `deploy/README.md` is the guide, from an empty machine to a restore drill: systemd units for the four processes,
+the nginx and MySQL files, `env.production.example`, `build-release.sh` (a release that needs only Node and MySQL on the server: Hex isn't on a registry, so it's assembled where the code is),
+`deploy.sh` (migrates, audits, switches, waits for health, rolls back if it isn't) and `deploy-web.sh`. `npm run hex doctor` says whether the app is set up to run for real, `npm run hex health:check`
+whether it's working (`GET /up` and `GET /health` are the same for a monitor), and `backup:run` (nightly, from `routes/console.ts`) dumps the database with `mysqldump`; copy the dumps off the machine.
+

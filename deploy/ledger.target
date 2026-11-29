@@ -1,0 +1,7 @@
+# Ledger's four processes as one (H42): `systemctl start|stop|restart|status ledger.target`. Each service below is wanted by it, and stops with it.
+[Unit]
+Description=Ledger (API, queue worker, scheduler, WebSocket server)
+Wants=ledger-api.service ledger-queue.service ledger-schedule.service ledger-websockets.service
+
+[Install]
+WantedBy=multi-user.target

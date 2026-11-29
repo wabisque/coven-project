@@ -10,6 +10,6 @@ export default {
   table: "sessions",
   cookie: env("SESSION_COOKIE", "ledger_session"),
   domain: env("SESSION_DOMAIN", null),
-  secure: env("SESSION_SECURE_COOKIE", false),
+  secure: env("SESSION_SECURE_COOKIE", env("APP_ENV", "production") == "production"),
   sameSite: "lax",
 };
