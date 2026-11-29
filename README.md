@@ -62,7 +62,8 @@ For that, once: `npm run hex make:queue-table` if the migrations aren't there, `
 three processes under a supervisor (`node server.ts`, `node hex.ts queue:work`, and `node hex.ts schedule:work` or a cron entry
 `* * * * * cd /path/to/app && node hex.ts schedule:run`), each started again if it ends — which is what happens, deliberately, on
 an error nothing caught (`Log.handleUncaught()`: logged as critical, exit code 1). `npm run hex queue:failed` lists what failed for
-good, `queue:retry all` pushes it again, `schedule:list` shows what's scheduled (`routes/console.ts`). A deploy puts the new code down and runs
+good, `queue:retry all` pushes it again, `schedule:list` shows what's scheduled (`routes/console.ts`); a task marked `onOneServer()` runs on one of several servers that run the schedule,
+the first to take its lock in the shared cache. A deploy puts the new code down and runs
 `npm run hex queue:restart`: each worker finishes its job and stops, and the supervisor starts it again on the new code (that needs the `database` cache, the default).
 
 Things that happen in the app are events (`app/Events`), and what follows them is written in `app/Providers/AppEventServiceProvider.ts`: an accepted
