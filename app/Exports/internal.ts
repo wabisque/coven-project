@@ -350,14 +350,29 @@ export function sectionLines(section: StatementSectionData, options: { summary: 
 // The order a trial balance lists the types of account in.
 export const TYPE_ORDER: readonly string[] = AccountTypes.order;
 
+// What a worker is asked to make of a sheet (H45): the format, the sheet, who it's for, the footer a PDF carries and where the fonts are.
+export interface ReportFileTask {
+  format: "csv" | "xlsx" | "pdf";
+  sheet: ReportSheet;
+  author: string;
+  foot: string;
+  fonts: FontFiles | null;
+}
+
 // ---------- PDFs ----------
 
 const BOLD_NAMES: readonly [string, string][] = [["DejaVuSans.ttf", "DejaVuSans-Bold.ttf"], ["NotoSans-Regular.ttf", "NotoSans-Bold.ttf"]];
 
-// What the fonts are, found once: the regular file's bytes (and the bold one's), or none.
-let found: { regular: Buffer; bold: Buffer | null } | null | undefined;
+// Where the fonts are: the regular one's file and the bold one's, or none. A worker reads the files itself, so it needs no `config()`.
+export interface FontFiles {
+  regular: string;
+  bold: string | null;
+}
 
-export function pdfFonts(): { regular: Buffer; bold: Buffer | null } | null {
+// What the fonts are, found once.
+let found: FontFiles | null | undefined;
+
+export function pdfFontFiles(): FontFiles | null {
   if(found !== undefined)
     return found;
 
@@ -371,17 +386,23 @@ export function pdfFonts(): { regular: Buffer; bold: Buffer | null } | null {
   const sibling = BOLD_NAMES.map(([plain, bold]) => regular.endsWith(plain) ? join(dirname(regular), bold) : null).find(path => path !== null);
   const bold = [typeof boldGiven == "string" && boldGiven ? boldGiven : null, sibling].find(path => path && existsSync(path));
 
-  return found = { regular: readFileSync(regular), bold: bold ? readFileSync(bold) : null };
+  return found = { regular, bold: bold ?? null };
 }
 
-// A document that can set the letters of Ghana's names: Helvetica for what it has, the font above for what it lacks. With no font found, those letters are question marks —
-// `hex doctor` says so, and `deploy/README.md` says what to install.
-export function pdfDocument(options: Parameters<typeof Pdf.document>[0]): PdfDocument {
-  const document = Pdf.document(options);
-  const fonts = pdfFonts();
+// The fonts' bytes, or none.
+export function pdfFonts(): { regular: Buffer; bold: Buffer | null } | null {
+  const files = pdfFontFiles();
 
-  if(fonts)
-    document.registerFont("Fallback", { regular: fonts.regular, ...fonts.bold ? { bold: fonts.bold } : {} }, { fallback: true });
+  return files && { regular: readFileSync(files.regular), bold: files.bold ? readFileSync(files.bold) : null };
+}
+
+// A document that can set the letters of Ghana's names: Helvetica for what it has, the font above for what it lacks (`files` says where, in a worker that has no config). With no font found, those letters are question marks —
+// `hex doctor` says so, and `deploy/README.md` says what to install.
+export function pdfDocument(options: Parameters<typeof Pdf.document>[0], files: FontFiles | null = pdfFontFiles()): PdfDocument {
+  const document = Pdf.document(options);
+
+  if(files)
+    document.registerFont("Fallback", { regular: readFileSync(files.regular), ...files.bold ? { bold: readFileSync(files.bold) } : {} }, { fallback: true });
 
   return document;
 }

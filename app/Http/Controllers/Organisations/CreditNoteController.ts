@@ -1,5 +1,8 @@
 import type { Request } from "@hex-js/hex";
-import { Gate, ValidationError } from "@hex-js/hex";
+import { Gate, HttpError, Mail, ValidationError } from "@hex-js/hex";
+import DocumentFiles from "#app/Exports/DocumentFiles";
+import EmailDocumentRequest from "#app/Http/Requests/Documents/EmailDocumentRequest";
+import InvoiceMail from "#app/Mail/InvoiceMail";
 import CreditNoteRequest from "#app/Http/Requests/Documents/CreditNoteRequest";
 import CreditNoteResource from "#app/Http/Resources/CreditNoteResource";
 import type CurrentOrganisation from "#app/Support/CurrentOrganisation";
@@ -12,7 +15,7 @@ import { PER_PAGE, signedIn } from "#app/Http/internal";
 // createSupplierCreditNote() and voidCreditNote()). Anyone in the organisation reads them; those who record make and void
 // them. Each is found through the organisation, so another's id is a 404.
 export default class CreditNoteController {
-  static readonly requests = { store: CreditNoteRequest };
+  static readonly requests = { store: CreditNoteRequest, email: EmailDocumentRequest };
 
   private readonly current: CurrentOrganisation;
 
@@ -42,6 +45,44 @@ export default class CreditNoteController {
     const note = await CreditNotes.create(organisation, await signedIn(request), kind, document, request.credit());
 
     return (await this.view(await CreditNotes.find(organisation, note.id))).status(201);
+  }
+
+  // Sends a credit note of ours to the customer it credits, as a PDF attached (H46): queued, as an invoice's is (H44). A void one isn't sent, nor to a customer with no address; a supplier's isn't ours to send.
+  async email(request: EmailDocumentRequest) {
+    const organisation = this.current.organisation;
+    const found = await CreditNotes.find(organisation, Number(request.route("creditNote")));
+    const sender = await signedIn(request);
+
+    if(found.kind != "invoice")
+      throw new HttpError(404, "That credit note isn't there.");
+
+    if(found.voided_at !== null)
+      throw new HttpError(422, `${found.number} is void.`);
+
+    const contact = await organisation.related("contacts").where("id", found.contact_id).firstOrFail();
+    const address = contact.email.trim();
+
+    if(!address)
+      throw new ValidationError({ email: [`${contact.name} has no email address: add one to the contact first.`] });
+
+    const { printed, bytes } = await DocumentFiles.creditNote(organisation, found.id, sender.name);
+    const fact = (label: string) => printed.facts.find((each) => each.label == label)?.value ?? "";
+    const mail = new InvoiceMail({
+      kind: "credit note",
+      organisation: organisation.name,
+      customer: contact.name,
+      number: printed.number,
+      due: fact("Credits"),
+      amount: fact("Credit"),
+      message: request.validated("message")?.toString().trim() ?? "",
+      replyTo: organisation.email || sender.email,
+      file: bytes,
+      fileName: printed.fileName,
+    });
+
+    await (request.validated("copy") === true ? Mail.to(address).cc(sender.email) : Mail.to(address)).queue(mail);
+
+    return this.view(found);
   }
 
   async void(request: Request) {

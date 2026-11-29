@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { after, afterEach, beforeEach, test } from "node:test";
+import { DB } from "@hex-js/hex";
 import { createTestClient, useDatabase } from "@hex-js/testing";
 import { pdfFonts } from "#app/Exports/internal";
 import Today from "#app/Support/Today";
@@ -250,23 +251,45 @@ test("what can't be exported: no format, a format that isn't one, a report that 
   (await client.getJson(path(bakery, "/reports/profit-and-loss/export?format=xlsx&period=this-year"))).assertNotFound();
 });
 
-test("a report too long for a PDF is refused, saying what to do instead — and still comes as a workbook or CSV", async () => {
+test("a report too long for a PDF (25,000 rows) is refused, saying what to do instead — and still comes as a workbook or CSV", async () => {
   const { mensah, people } = await world();
 
   await who.signIn(people.Ama);
   await book(client, mensah);
 
+  // 13,000 entries of two lines each, put in by the database itself: a ledger of 26,000-odd lines in one go.
   const cash = (await account(mensah, "1000")).id;
   const sales = (await account(mensah, "4000")).id;
 
-  await record(client, mensah, Array.from({ length: 2600 }, (_, index) => ["2026-02-" + String(1 + index % 27).padStart(2, "0"), `Row ${index} end`, [line(cash, 100), line(sales, 0, 100)], null] as const), 100);
+  await DB.statement("SET SESSION cte_max_recursion_depth = 20000");
+  await DB.insert(`INSERT INTO entries (organisation_id, date, reference, description, is_opening, created_at, updated_at)
+    WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 13000)
+    SELECT ?, DATE_ADD('2026-02-01', INTERVAL (i % 27) DAY), CONCAT('CAP-', i), CONCAT('Row ', i, ' end'), 0, NOW(), NOW() FROM n`, [mensah.id]);
+  await DB.insert("INSERT INTO entry_lines (entry_id, organisation_id, account_id, memo, debit, credit, base_debit, base_credit) SELECT id, ?, ?, '', 100, 0, 100, 0 FROM entries WHERE reference LIKE 'CAP-%'", [mensah.id, cash]);
+  await DB.insert("INSERT INTO entry_lines (entry_id, organisation_id, account_id, memo, debit, credit, base_debit, base_credit) SELECT id, ?, ?, '', 0, 100, 0, 100 FROM entries WHERE reference LIKE 'CAP-%'", [mensah.id, sales]);
 
   const refused = await client.getJson(path(mensah, "/reports/general-ledger/export?format=pdf&period=this-year"));
 
   refused.assertJsonValidationErrors(["report"]);
-  assert.match(String(refused.json("errors.report.0")), /too many for a PDF \(5,000 at most\): choose a shorter period or one account, or export it as xlsx or csv\./);
-  assert.ok(workbook((await client.getJson(path(mensah, "/reports/general-ledger/export?format=xlsx&period=this-year"))).assertOk().bytes()).rows.size > 5000, "the workbook has every row");
+  assert.match(String(refused.json("errors.report.0")), /too many for a PDF \(25,000 at most\): choose a shorter period or one account, or export it as xlsx or csv\./);
+  assert.ok(workbook((await client.getJson(path(mensah, "/reports/general-ledger/export?format=xlsx&period=this-year"))).assertOk().bytes()).rows.size > 26000, "the workbook has every row");
   (await client.getJson(path(mensah, "/reports/general-ledger/export?format=csv&period=this-year"))).assertOk();
+
+  // A PDF of a few thousand rows takes a second or more to lay out; it's laid out on a thread of its own, so this process goes on meanwhile: a timer on it ticks through.
+  let stall = 0;
+  let last = performance.now();
+  const timer = setInterval(() => {
+    stall = Math.max(stall, performance.now() - last - 10);
+    last = performance.now();
+  }, 10);
+  const started = performance.now();
+  const made = await client.getJson(path(mensah, "/reports/general-ledger/export?format=pdf&period=custom&from=2026-02-01&to=2026-02-06"));
+
+  clearInterval(timer);
+  made.assertOk();
+  assert.ok(pdf(made.bytes()).pages.length > 20, "a long PDF");
+  assert.ok(performance.now() - started > 700, `it took a while: ${Math.round(performance.now() - started)} ms`);
+  assert.ok(stall < 400, `this process stalled for ${Math.round(stall)} ms while the PDF was made`);
 });
 
 test("a viewer reads the reports and so exports them", async () => {

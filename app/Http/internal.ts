@@ -118,8 +118,9 @@ export function userInvitationNotFound() {
 
 export const TAX_NUMBER = "regex:/^[A-Z0-9-]+$/";
 
-// The most rows a report file may have (H43). A file is made inside the API's own process, which does nothing else while it's making it: a PDF of 5,000 rows takes about 0.8 seconds, of
-// 20,000 nearly 5; a workbook of 50,000 about 3. Past these the request says what to do instead, rather than stopping everyone else's.
-export const MOST_PDF_ROWS = 5_000;
-export const MOST_FILE_ROWS = 50_000;
+// The most rows a report file may have (H43, H45). A file is made on a thread of its own (`ReportFiles.make()`), so the API answers others meanwhile; what bounds it is the worker's time and
+// memory (config/exports.ts) and the wait of the one who asked (nginx gives a request 120 seconds). Measured: a PDF of 5,000 rows takes 1.3 seconds, of 20,000 6, of 30,000 8, with about 30 MB
+// of heap for every thousand rows; a workbook of 250,000 rows 20 seconds, a CSV of 250,000 6. Past these the request says what to do instead.
+export const MOST_PDF_ROWS = 25_000;
+export const MOST_FILE_ROWS = 250_000;
 

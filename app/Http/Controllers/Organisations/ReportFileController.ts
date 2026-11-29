@@ -32,19 +32,13 @@ export default class ReportFileController {
     if(!sheet)
       throw new ValidationError({ report: ["Nothing was recorded in that period, so there's nothing to export."] });
 
-    // A file is made in this process, which does nothing else meanwhile: a report too long for one says what to do, and is not made.
+    // A report beyond the most rows a file can have is a 422 that says what to do, and isn't made; within them it's made on a thread of its own (H45), so the API answers others meanwhile.
     if(sheet.rows.length > MOST_FILE_ROWS || (format == "pdf" && sheet.rows.length > MOST_PDF_ROWS))
       throw new ValidationError({ report: [`That report has ${sheet.rows.length.toLocaleString("en-GH")} rows, too many for a ${format == "pdf" ? "PDF" : "file"} (${(format == "pdf" ? MOST_PDF_ROWS : MOST_FILE_ROWS).toLocaleString("en-GH")} at most): ${format == "pdf" ? "choose a shorter period or one account, or export it as xlsx or csv." : "choose a shorter period or one account."}`] });
 
     const user = await signedIn(request);
 
-    if(format == "csv")
-      return Response.download(ReportFiles.csv(sheet), `${sheet.filename}.csv`);
-
-    if(format == "xlsx")
-      return Response.download(ReportFiles.workbook(sheet, user.name), `${sheet.filename}.xlsx`);
-
-    return Response.download(ReportFiles.pdf(sheet, `Printed from Ledger on ${fullDate(Today.date())} by ${user.name}`, user.name), `${sheet.filename}.pdf`);
+    return Response.download(await ReportFiles.make(format, sheet, { author: user.name, foot: `Printed from Ledger on ${fullDate(Today.date())} by ${user.name}` }), `${sheet.filename}.${format}`);
   }
 
   private async sheet(request: Request): Promise<ReportSheet | null> {

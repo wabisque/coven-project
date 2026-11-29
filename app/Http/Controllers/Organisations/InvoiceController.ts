@@ -1,7 +1,10 @@
 import type { Request } from "@hex-js/hex";
-import { Gate, ValidationError } from "@hex-js/hex";
+import { Gate, HttpError, Mail, ValidationError } from "@hex-js/hex";
+import EmailDocumentRequest from "#app/Http/Requests/Documents/EmailDocumentRequest";
 import InvoiceRequest from "#app/Http/Requests/Documents/InvoiceRequest";
 import DocumentResource from "#app/Http/Resources/DocumentResource";
+import DocumentFiles from "#app/Exports/DocumentFiles";
+import InvoiceMail from "#app/Mail/InvoiceMail";
 import type CurrentOrganisation from "#app/Support/CurrentOrganisation";
 import DocumentViews from "#app/Support/DocumentViews";
 import Documents from "#app/Support/Documents";
@@ -13,7 +16,7 @@ import { PER_PAGE, signedIn } from "#app/Http/internal";
 // the owner, admins and accountants — change them. Each is found through the organisation, so another's id is a 404. A draft
 // isn't in the books and has no number; issuing it makes its entry and numbers it (I5, I8).
 export default class InvoiceController {
-  static readonly requests = { store: InvoiceRequest, update: InvoiceRequest };
+  static readonly requests = { store: InvoiceRequest, update: InvoiceRequest, email: EmailDocumentRequest };
 
   private readonly current: CurrentOrganisation;
 
@@ -73,6 +76,48 @@ export default class InvoiceController {
     await Gate.authorise("record", this.current.organisation);
 
     return this.view(await Documents.markSent(await signedIn(request), await this.target(request)));
+  }
+
+  // Sends an issued invoice to its customer by email, the invoice attached as a PDF (H44): queued, so the request doesn't wait on the mail
+  // server. A draft or a void one isn't sent, and a customer with no email address has none to send it to — each said in words, as a 422.
+  // Sending it marks it as sent, by whoever sent it, unless it already was; a copy goes to the sender if they ask.
+  async email(request: EmailDocumentRequest) {
+    const organisation = this.current.organisation;
+    const found = await this.target(request);
+    const sender = await signedIn(request);
+
+    if(found.isDraft)
+      throw new HttpError(422, "Issue the invoice before emailing it.");
+
+    if(found.voided_at !== null)
+      throw new HttpError(422, `${found.number} is void.`);
+
+    const contact = await organisation.related("contacts").where("id", found.contact_id).firstOrFail();
+    const address = contact.email.trim();
+
+    if(!address)
+      throw new ValidationError({ email: [`${contact.name} has no email address: add one to the contact first.`] });
+
+    const { printed, bytes } = await DocumentFiles.invoice(organisation, found, sender.name);
+    const fact = (label: string) => printed.facts.find((each) => each.label == label)?.value ?? "";
+    const mail = new InvoiceMail({
+      organisation: organisation.name,
+      customer: contact.name,
+      number: printed.number,
+      due: fact("Due"),
+      amount: fact("Amount due"),
+      message: request.validated("message")?.toString().trim() ?? "",
+      replyTo: organisation.email || sender.email,
+      file: bytes,
+      fileName: printed.fileName,
+    });
+
+    await (request.validated("copy") === true ? Mail.to(address).cc(sender.email) : Mail.to(address)).queue(mail);
+
+    if(found.sent_at === null)
+      await Documents.markSent(sender, found);
+
+    return this.view(found);
   }
 
   async markNotSent(request: Request) {

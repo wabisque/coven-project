@@ -152,8 +152,14 @@ export default class Statements {
       .get();
     const byAccount = new Map<number, LedgerRow[]>();
 
-    for(const row of within)
-      byAccount.set(row.account_id, [...byAccount.get(row.account_id) ?? [], row]);
+    for(const row of within) {
+      const rows = byAccount.get(row.account_id);
+
+      if(rows)
+        rows.push(row);
+      else
+        byAccount.set(row.account_id, [row]);
+    }
 
     const ledger = [];
 

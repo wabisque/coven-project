@@ -39,6 +39,8 @@ sudo -u ledger mkdir -p /srv/ledger/api/shared/storage/logs /srv/ledger/api/shar
 
 `mysqldump` comes with `mysql-server` (or `mysql-client`): the nightly backup runs it, from the scheduler's process. `fonts-dejavu-core` (a few hundred kilobytes) is what PDFs set the letters Helvetica lacks in — ɛ, ɔ, ŋ and ₵ in a customer's name or address; without a font those print as question marks, and `hex doctor` says so.
 
+**Memory for files.** A report as a file is laid out on a thread of its own, which may take up to `EXPORT_MEMORY` MB (1536 unless set; a PDF of 25,000 rows, the most allowed, wants about 1.2 GB), and `EXPORT_WORKERS` (2) of them may run at once, so the API process can use up to about 3 GB more at its worst. On a server with less than 4 GB set `EXPORT_WORKERS=1`; a request that needs more than its thread may have, or longer than `EXPORT_TIMEOUT` (90 seconds, under nginx's 120), is refused with a message to choose a shorter period.
+
 ## 2. The database
 
 Edit `mysql.sql` (a long random password in place of `CHANGE-ME`: `openssl rand -base64 32`), then `sudo mysql < mysql.sql`. The app's user has every right on its database and none on any other, and

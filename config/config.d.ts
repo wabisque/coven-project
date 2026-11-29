@@ -7,6 +7,7 @@ declare module "@hex-js/hex" {
     backup: typeof import("./backup.ts").default;
     cache: typeof import("./cache.ts").default;
     cors: typeof import("./cors.ts").default;
+    exports: typeof import("./exports.ts").default;
     health: typeof import("./health.ts").default;
     http: typeof import("./http.ts").default;
     database: typeof import("./database.ts").default;

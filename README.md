@@ -101,5 +101,5 @@ whether it's working (`GET /up` and `GET /health` are the same for a monitor), a
 **Files.** The reports and documents come as files from the API (H43), for anyone in the organisation: `GET /api/organisations/{id}/reports/{report}/export?format=csv|xlsx|pdf` — `profit-and-loss`, `balance-sheet`,
 `cash-flow`, `trial-balance`, `general-ledger`, `vat-summary`, `ageing` — with the query the report takes (`period`, `from`, `to`, `as_at`, `compare`, `account`, `side`) and the pages' `summary=1` and `zeros=1`; and
 `GET …/invoices/{id}/pdf`, `GET …/credit-notes/{id}/pdf`. What's in a file is what the report's endpoint answers. A PDF's letters outside Helvetica's (ɛ, ɔ, ŋ, ₵) come from a font on the server (`apt-get install
-fonts-dejavu-core`, or `PDF_FONT`; `hex doctor` checks). A report over 5,000 rows as a PDF (50,000 as a file) is refused with what to do instead: a file is made in the API's own process.
+fonts-dejavu-core`, or `PDF_FONT`; `hex doctor` checks). A file is laid out on a thread of its own (H45), so the API answers others meanwhile (`config/exports.ts`: `EXPORT_WORKERS`, `EXPORT_TIMEOUT`, `EXPORT_MEMORY`); a report over 25,000 rows as a PDF (250,000 as a file) is refused with what to do instead. An invoice can be emailed to its customer with its PDF attached: `POST …/invoices/{id}/email` (H44).
 

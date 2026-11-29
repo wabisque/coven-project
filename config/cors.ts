@@ -8,7 +8,7 @@ export default {
   allowedOrigins: env("CORS_ORIGINS", ""),
   allowedMethods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
   allowedHeaders: ["Content-Type", "Accept", "X-XSRF-TOKEN", "X-Requested-With"],
-  exposedHeaders: ["X-Request-Id"],
+  exposedHeaders: ["X-Request-Id", "Content-Disposition"],
   maxAge: 600,
   supportsCredentials: true,
 };

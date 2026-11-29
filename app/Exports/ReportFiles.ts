@@ -1,11 +1,26 @@
-import { Csv, Workbook } from "@hex-js/hex";
-import type { ReportSheet, SheetCell } from "#app/Exports/internal";
-import { html, minorDigits, pdfDocument, plainAmount, reportAmount } from "#app/Exports/internal";
+import { config, Csv, Threads, ThreadError, ValidationError, Workbook } from "@hex-js/hex";
+import type { FontFiles, ReportFileTask, ReportSheet, SheetCell } from "#app/Exports/internal";
+import { html, minorDigits, pdfDocument, pdfFontFiles, plainAmount, reportAmount } from "#app/Exports/internal";
 
 // A report's sheet as a file (P7, P8): CSV, an Excel workbook or a PDF, made by Hex (`@hex-js/spreadsheets`, `@hex-js/pdf`) as the browser's Export menu makes them — a title and what it covers
 // above the columns, headings and totals bold, amounts as numbers in the currency's main unit so they add up in Excel (brackets for a negative), the columns as wide as what's in them, and
 // in the PDF the columns again at the top of each page, and who printed it and when at the foot of every one.
 export default class ReportFiles {
+  // The sheet as a file's bytes, made on a thread of its own (H45) — laying out thousands of rows takes seconds, and the API answers others meanwhile. What a worker has no
+  // way to ask for, the fonts' files, goes with it. One that takes longer than `exports.timeout` (90 seconds; nginx waits 120) or more memory than `exports.memory` is stopped, and says to choose less.
+  static async make(format: ReportFileTask["format"], sheet: ReportSheet, who: { author: string; foot: string }): Promise<Uint8Array> {
+    const task: ReportFileTask = { format, sheet, author: who.author, foot: who.foot, fonts: format == "pdf" ? pdfFontFiles() : null };
+
+    try {
+      return await Threads.run<ReportFileTask, Uint8Array>(new URL("./tasks/reportFile.ts", import.meta.url), task, { timeout: config("exports.timeout"), memory: config("exports.memory") });
+    } catch(error) {
+      if(error instanceof ThreadError && (error.reason == "timeout" || error.reason == "memory"))
+        throw new ValidationError({ report: [`That report is too large to make as a ${format == "pdf" ? "PDF" : "file"} in the time there is: choose a shorter period or one account${format == "pdf" ? ", or export xlsx or csv" : ""}.`] });
+
+      throw error;
+    }
+  }
+
   // The sheet as CSV (RFC 4180): its title and subtitle, a blank line, the columns, then the rows. A byte order mark leads, so Excel reads "₵" and "–"; amounts are plain (-1250.50);
   // text a spreadsheet would run as a formula (an account called `=HYPERLINK(…)`) has a quote mark put before it.
   static csv(sheet: ReportSheet): string {
@@ -48,7 +63,7 @@ export default class ReportFiles {
 
   // The sheet as a PDF: A4, portrait — or landscape when its columns need the width — its columns repeated at the top of every page, a total's rule above it, amounts right-aligned as the
   // report writes them; `foot` and "Page 2 of 5" at the foot of each.
-  static pdf(sheet: ReportSheet, foot: string, author: string): Buffer {
+  static pdf(sheet: ReportSheet, foot: string, author: string, fonts: FontFiles | null): Buffer {
     const texts = sheet.rows.map(row => row.cells.map(value => value === null ? "" : typeof value == "number" ? reportAmount(value, sheet.currency) : value));
     // A column of amounts, or of changes in percent ("+6.1%", "—"), is right-aligned.
     const numeric = sheet.columns.map((_, column) => {
@@ -75,6 +90,6 @@ export default class ReportFiles {
     </style></head><body><h1>${html(sheet.title)}</h1><p class="sub">${html(sheet.subtitle)}</p>
     <table><thead><tr>${cells(sheet.columns, "th")}</tr></thead><tbody>${body}</tbody></table></body></html>`;
 
-    return pdfDocument({ title: sheet.title, author, creator: "Ledger", fontSize: 8 }).html(markup).footer({ text: (page, pages) => `${foot}   ·   Page ${page} of ${pages}`, align: "centre", size: 7.5 }).toBuffer();
+    return pdfDocument({ title: sheet.title, author, creator: "Ledger", fontSize: 8 }, fonts).html(markup).footer({ text: (page, pages) => `${foot}   ·   Page ${page} of ${pages}`, align: "centre", size: 7.5 }).toBuffer();
   }
 }

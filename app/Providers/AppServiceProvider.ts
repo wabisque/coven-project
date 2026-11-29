@@ -1,4 +1,4 @@
-import { Gate, ServiceProvider } from "@hex-js/hex";
+import { config, Gate, ServiceProvider, Threads } from "@hex-js/hex";
 import EnsureOrganisationMember from "#app/Http/Middleware/EnsureOrganisationMember";
 import AccountController from "#app/Http/Controllers/Organisations/AccountController";
 import BooksController from "#app/Http/Controllers/Organisations/BooksController";
@@ -49,5 +49,7 @@ export default class AppServiceProvider extends ServiceProvider {
 
   override boot() {
     Gate.policies(MembershipPolicy, OrganisationPolicy);
+    // How many files are laid out at once (H45), by what the server can hold.
+    Threads.limit(config("exports.workers"));
   }
 }

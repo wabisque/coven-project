@@ -161,6 +161,7 @@ Route.post("/logout", [AuthenticatedSessionController, "destroy"]).name("logout"
     Route.delete("/invoices/{invoice}", [InvoiceController, "destroy"]).name("organisations.invoices.destroy").whereNumber("invoice");
     Route.post("/invoices/{invoice}/issue", [InvoiceController, "issue"]).name("organisations.invoices.issue").whereNumber("invoice");
     Route.post("/invoices/{invoice}/void", [InvoiceController, "void"]).name("organisations.invoices.void").whereNumber("invoice");
+    Route.post("/invoices/{invoice}/email", [InvoiceController, "email"]).name("organisations.invoices.email").whereNumber("invoice");
     Route.post("/invoices/{invoice}/sent", [InvoiceController, "markSent"]).name("organisations.invoices.markSent").whereNumber("invoice");
     Route.delete("/invoices/{invoice}/sent", [InvoiceController, "markNotSent"]).name("organisations.invoices.markNotSent").whereNumber("invoice");
     Route.get("/bills", [BillController, "index"]).name("organisations.bills.index");
@@ -180,6 +181,7 @@ Route.post("/logout", [AuthenticatedSessionController, "destroy"]).name("logout"
     Route.get("/credit-notes", [CreditNoteController, "index"]).name("organisations.creditNotes.index");
     Route.get("/supplier-credit-notes", [CreditNoteController, "suppliers"]).name("organisations.supplierCreditNotes.index");
     Route.get("/credit-notes/{creditNote}", [CreditNoteController, "show"]).name("organisations.creditNotes.show").whereNumber("creditNote");
+    Route.post("/credit-notes/{creditNote}/email", [CreditNoteController, "email"]).name("organisations.creditNotes.email").whereNumber("creditNote");
     Route.post("/credit-notes/{creditNote}/void", [CreditNoteController, "void"]).name("organisations.creditNotes.void").whereNumber("creditNote");
     Route.post("/invoices/{invoice}/credit-notes", [CreditNoteController, "store"]).name("organisations.invoices.creditNotes.store").whereNumber("invoice");
     Route.post("/bills/{bill}/credit-notes", [CreditNoteController, "store"]).name("organisations.bills.creditNotes.store").whereNumber("bill");
