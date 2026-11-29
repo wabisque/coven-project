@@ -11,7 +11,7 @@ npm run hex key:generate  # the app's key, in .env's APP_KEY, which signs its li
 npm run hex migrate     # makes the tables in DB_DATABASE (hex_ledger), and writes database/tables.d.ts
 npm run hex db:seed     # the stub's world: ama@mensah.test and the rest, each with "password"
 npm run dev        # serves it on APP_PORT, restarting on changes
-npm run dev:all    # the server, the queue worker and the scheduler together, each restarted on changes
+npm run dev:all    # the server, the queue worker, the scheduler and the WebSocket server together, each restarted on changes
 npm test           # its tests, on the test database (hex_ledger_testing), each rolled back
 npm run typecheck  # TypeScript's check; Node runs the code without building it
 npm run hex        # Hex's commands, as Laravel's artisan: `npm run hex migrate`
@@ -58,8 +58,8 @@ Ledger's pages, at FRONTEND_URL (`http://localhost:5173`, Vite's, unless said).
 that queues it, which needs nothing set up; with `QUEUE_CONNECTION=database` it waits in the `jobs` table for a worker, so the
 request never waits on a mail server and a failed mail is tried again (after 10 seconds, then 60) before it's kept in `failed_jobs`.
 For that, once: `npm run hex make:queue-table` if the migrations aren't there, `npm run hex migrate`, and set
-`QUEUE_CONNECTION=database`; then `npm run dev:all` runs the server, `queue:work` and `schedule:work` side by side. In production they're
-three processes under a supervisor (`node server.ts`, `node hex.ts queue:work`, and `node hex.ts schedule:work` or a cron entry
+`QUEUE_CONNECTION=database`; then `npm run dev:all` runs the server, `queue:work`, `schedule:work` and `websockets:start` side by side. In production they're
+four processes under a supervisor (`node server.ts`, `node hex.ts queue:work`, `node hex.ts websockets:start` and `node hex.ts schedule:work` or a cron entry
 `* * * * * cd /path/to/app && node hex.ts schedule:run`), each started again if it ends — which is what happens, deliberately, on
 an error nothing caught (`Log.handleUncaught()`: logged as critical, exit code 1). `npm run hex queue:failed` lists what failed for
 good, `queue:retry all` pushes it again, `schedule:list` shows what's scheduled (`routes/console.ts`); a task marked `onOneServer()` runs on one of several servers that run the schedule,
@@ -85,3 +85,10 @@ writes them where it answers with one:
   minute's wait), `POST /api/forgot-password` (mailing the link), `POST /api/reset-password`.
 - `POST /api/verify-email/{id}/{hash}?expires=…&signature=…` — the confirmation link, signed in or not.
 - Signed in (`auth`; 401 otherwise): `GET /api/user`, `POST /api/logout`, `POST /api/email/verification-notification`.
+
+**The push.** Ledger's bell hears a notification the moment it's made, over Hex's WebSocket server (a process of its own, `npm run hex websockets:start`,
+on `BROADCAST_PORT`, 7778). Set `BROADCAST_CONNECTION=websockets` in `.env` (the default, `null`, pushes nothing, and Ledger's pages ask now and then instead);
+the pages connect to `/ws` on their own origin, which Vite passes on while developing (`LEDGER_WS`, `http://localhost:7778` unless said) and which in
+production the reverse proxy must pass through as a WebSocket (`Upgrade`, `Connection: upgrade`) to the same port, ending TLS as it does for the API.
+A page may listen to its own user's channel only (`routes/channels.ts`, asked at `POST /api/broadcasting/auth`), and only from `FRONTEND_URL`'s origin.
+The server and the app share a secret derived from `APP_KEY` (or `BROADCAST_SECRET`); the queue worker publishes to it, so both need the same one.

@@ -3,6 +3,7 @@ declare module "@hex-js/hex" {
   interface HexConfig {
     app: typeof import("./app.ts").default;
     auth: typeof import("./auth.ts").default;
+    broadcasting: typeof import("./broadcasting.ts").default;
     cache: typeof import("./cache.ts").default;
     database: typeof import("./database.ts").default;
     logging: typeof import("./logging.ts").default;

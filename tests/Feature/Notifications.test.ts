@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, afterEach, beforeEach, test } from "node:test";
 import type { EventFake, MailFake } from "@hex-js/hex";
-import { Event, Mail, MailMessage, Notifications } from "@hex-js/hex";
+import { ArrayBroadcaster, BroadcastManager, Event, Mail, MailMessage, Notifications } from "@hex-js/hex";
 import { createTestClient, useDatabase } from "@hex-js/testing";
 import InvitationAccepted from "#app/Events/InvitationAccepted";
 import MemberRemoved from "#app/Events/MemberRemoved";
@@ -243,4 +243,67 @@ test("deleting one: theirs, 204; another's or none, a 404", async () => {
   (await client.deleteJson(`/api/user/notifications/${mine}`)).assertNoContent();
   (await client.deleteJson(`/api/user/notifications/${mine}`)).assertNotFound();
   assert.equal((await inbox()).total, 0);
+});
+
+// ---------- Broadcasting ----------
+
+const pushed = () => {
+  const connection = app.make(BroadcastManager).connection();
+
+  assert.ok(connection instanceof ArrayBroadcaster);
+
+  return connection.broadcasts.filter((one) => one.event == "notification");
+};
+const sign = (channel: string, socket = "123.456") => client.postJson("/api/broadcasting/auth", { socket_id: socket, channel_name: channel });
+
+test("a notification is pushed to the page of whoever it's for: their private channel, as the event notification, with its id and what it says", async () => {
+  const { mensah, ama, yaw } = await world();
+  const { invitation: invited } = await invitation(mensah, ama, "yaw@example.com", "accountant");
+  const before = pushed().length;
+
+  await signIn(yaw);
+  (await client.postJson(`/api/user/invitations/${invited.id}/accept`)).assertOk();
+
+  const [one] = pushed().slice(before);
+  const data = one?.data as { id: string; type: string; message: string };
+
+  assert.equal(pushed().length - before, 1);
+  assert.deepEqual(one?.channels, [`private-user.${ama.id}`]);
+  assert.equal(data.type, "InviteeJoined");
+  assert.equal(data.message, "Yaw Asante accepted your invitation and joined Mensah & Sons Trading as an accountant.");
+
+  await signIn(ama);
+  assert.equal((await inbox()).notifications[0]?.id, data.id, "the page can tell the pushed one from the one it lists");
+});
+
+test("…a member removed is pushed theirs", async () => {
+  const { mensah, ama, kofi } = await world();
+  const before = pushed().length;
+
+  await signIn(ama);
+  (await client.deleteJson(`/api/organisations/${mensah.id}/members/${kofi.id}`)).assertNoContent();
+
+  assert.deepEqual(pushed().slice(before).map((one) => one.channels), [[`private-user.${kofi.id}`]]);
+});
+
+test("a page asks to listen to its own private channel and is signed: an answer the WebSocket server can check", async () => {
+  const { ama } = await world();
+
+  (await sign(`private-user.${ama.id}`)).assertUnauthorised();
+  await signIn(ama);
+
+  const answer = (await sign(`private-user.${ama.id}`, "123.456")).assertOk().json("auth") as string;
+
+  assert.match(answer, /^[^:]+:[0-9a-f]{64}$/);
+  assert.equal(answer, app.make(BroadcastManager).signature("123.456", `private-user.${ama.id}`).toString());
+});
+
+test("…not another user's channel (403), not a channel that's no one's, not a public one; and what's malformed is a 422", async () => {
+  const { ama, kofi } = await world();
+
+  await signIn(ama);
+  (await sign(`private-user.${kofi.id}`)).assertForbidden();
+  (await sign("private-organisation.1")).assertForbidden();
+  (await sign("user.1")).assertForbidden();
+  (await client.postJson("/api/broadcasting/auth", { socket_id: "nope", channel_name: `private-user.${ama.id}` })).assertStatus(422);
 });

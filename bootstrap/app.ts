@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import {
   Application,
   AuthServiceProvider,
+  BroadcastServiceProvider,
   CacheServiceProvider,
   DatabaseServiceProvider,
   LogServiceProvider,
@@ -33,6 +34,7 @@ export function createApp(): Application {
       AuthServiceProvider,
       MailServiceProvider,
       NotificationServiceProvider,
+      BroadcastServiceProvider,
       AppEventServiceProvider,
       AppServiceProvider,
       RouteServiceProvider,

@@ -1,4 +1,4 @@
-import { Response, Route } from "@hex-js/hex";
+import { Broadcast, Response, Route } from "@hex-js/hex";
 import NotificationController from "#app/Http/Controllers/NotificationController";
 import AuthenticatedSessionController from "#app/Http/Controllers/Auth/AuthenticatedSessionController";
 import ContactController from "#app/Http/Controllers/Organisations/ContactController";
@@ -67,6 +67,9 @@ export default function api() {
   // For someone signed in (401 otherwise).
   Route.middleware("auth").group(() => {
     Route.get("/user", [UserController, "show"]).name("user");
+
+    // Where a page asks to listen to its own private channel (H38): POST /api/broadcasting/auth, answered with what the WebSocket server checks.
+    Broadcast.routes({ middleware: ["throttle:60,1,broadcasting"] });
 
     // Profile (S13): the name and email — a new email waits for its link (S3), which can be sent again or given up
     // — and the password.

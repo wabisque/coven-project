@@ -14,7 +14,7 @@ export default class InviteeJoined extends Notification {
   }
 
   via() {
-    return ["mail", "database"];
+    return ["mail", "database", "broadcast"];
   }
 
   private get message() {
