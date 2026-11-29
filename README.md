@@ -62,7 +62,8 @@ For that, once: `npm run hex make:queue-table` if the migrations aren't there, `
 three processes under a supervisor (`node server.ts`, `node hex.ts queue:work`, and `node hex.ts schedule:work` or a cron entry
 `* * * * * cd /path/to/app && node hex.ts schedule:run`), each started again if it ends — which is what happens, deliberately, on
 an error nothing caught (`Log.handleUncaught()`: logged as critical, exit code 1). `npm run hex queue:failed` lists what failed for
-good, `queue:retry all` pushes it again, `schedule:list` shows what's scheduled (`routes/console.ts`).
+good, `queue:retry all` pushes it again, `schedule:list` shows what's scheduled (`routes/console.ts`). A deploy puts the new code down and runs
+`npm run hex queue:restart`: each worker finishes its job and stops, and the supervisor starts it again on the new code (that needs the `database` cache, the default).
 
 Things that happen in the app are events (`app/Events`), and what follows them is written in `app/Providers/AppEventServiceProvider.ts`: an accepted
 invitation tells whoever sent it, and a removed member is told so, each by mail and in Ledger's notifications. The listeners (`app/Listeners`) are
@@ -71,7 +72,9 @@ queued, so the person acting isn't kept waiting; the notifications (`app/Notific
 `QUEUE_CONNECTION=sync` they happen in the request; with `database` a worker does them.
 
 Logging (`config/logging.ts`) writes a file for each day, `storage/logs/hex-2026-11-29.log`, the last 14 kept, and the console;
-LOG_CHANNEL and LOG_LEVEL change that.
+LOG_CHANNEL and LOG_LEVEL change that. Each request gets a line (`POST /api/login 200 198ms`, never its query) and an id, which is the
+response's `X-Request-Id` header and is on the record of any error it caused: LOG_REQUESTS=false turns the lines off, LOG_SLOW_REQUESTS is the
+milliseconds that make one a warning.
 
 What it answers so far, as Laravel Breeze's API — each answering with the user as `app/Http/Resources/UserResource.ts`
 writes them where it answers with one:
