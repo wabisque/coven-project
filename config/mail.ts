@@ -1,6 +1,6 @@
-import { env } from "@hex-js/hex";
+import { env } from "@coven-js/coven";
 
-// Mail (H21), as Laravel's config/mail.php: written out to the console while developing (the `log` mailer), so a
+// Mail, as Laravel's config/mail.php: written out to the console while developing (the `log` mailer), so a
 // reset link can be read and followed; kept for the tests to read (`array`); sent to a mail server for real (`smtp`),
 // by setting MAIL_MAILER=smtp and the MAIL_* settings of the service sending it (its host, port, username and password).
 // Unless MAIL_ENCRYPTION says otherwise, port 465 is `tls`, 587 `starttls`, and any other `starttls` if there's a
@@ -22,7 +22,7 @@ export default {
     },
   },
   from: {
-    address: env("MAIL_FROM_ADDRESS", "hello@ledger.test"),
-    name: env("MAIL_FROM_NAME", "Ledger"),
+    address: env("MAIL_FROM_ADDRESS", "hello@example.com"),
+    name: env("MAIL_FROM_NAME", "Coven Starter"),
   },
 };

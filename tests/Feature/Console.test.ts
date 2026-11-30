@@ -1,17 +1,22 @@
-import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ConsoleKernel } from "@hex-js/hex";
-import { createApp } from "#bootstrap/app";
+import { test } from "node:test";
+import { spawnSync } from "node:child_process";
 
-// Hex's command line, as hex.ts runs it: the database's commands are there.
-test("hex lists the database's commands", async () => {
-  let text = "";
-  const stdout = { write: (written: string) => void (text += written) };
-  const code = await new ConsoleKernel(createApp(), { stdout, stderr: stdout, name: "npm run hex" }).handle(["list"]);
+// The command line, as `npm run coven`: `list` names the commands, and a command that doesn't exist says so.
+const coven = (...args: string[]) => spawnSync(process.execPath, ["coven.ts", ...args], { encoding: "utf8", env: { ...process.env, APP_ENV: "testing" } });
 
-  assert.equal(code, 0);
-  assert.match(text, /npm run hex <command>/);
+test("`coven list` names the commands the packages bring, among them migrate, queue:work and schedule:run", () => {
+  const listed = coven("list");
 
-  for(const command of ["migrate", "migrate:rollback", "migrate:fresh", "migrate:status", "make:migration", "db:seed", "db:types"])
-    assert.match(text, new RegExp(`\\n  ${command} `));
+  assert.equal(listed.status, 0, listed.stderr);
+
+  for(const name of ["migrate", "queue:work", "schedule:run", "key:generate"])
+    assert.ok(listed.stdout.includes(name), `${name} is listed`);
+});
+
+test("a command that isn't there fails, saying so", () => {
+  const missing = coven("nonsense:command");
+
+  assert.notEqual(missing.status, 0);
+  assert.match(missing.stdout + missing.stderr, /nonsense:command/);
 });

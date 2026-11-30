@@ -1,0 +1,39 @@
+# The API: `node server.ts`, behind nginx, on 127.0.0.1:3000 (APP_HOST, APP_PORT in .env).
+# On stop (SIGTERM) it stops listening, closes idle connections and gives the requests being answered up to HTTP_SHUTDOWN_TIMEOUT (25 s), so TimeoutStopSec is longer.
+# An error nothing caught ends the process with 1 (Log.handleUncaught), and Restart=always starts it again; `StartLimit…` keeps a crash loop from going on for ever.
+[Unit]
+Description=Coven Starter API
+After=network-online.target mysql.service
+Wants=network-online.target
+PartOf=coven_starter.target
+StartLimitIntervalSec=120
+StartLimitBurst=8
+
+[Service]
+Type=simple
+User=coven_starter
+Group=coven_starter
+WorkingDirectory=/srv/coven_starter/api/current
+Environment=APP_ENV=production
+ExecStart=/usr/bin/node server.ts
+Restart=always
+RestartSec=2
+TimeoutStopSec=35
+KillSignal=SIGTERM
+SyslogIdentifier=coven_starter-api
+
+# What it may touch: its own folder, read-only, and the shared storage (logs, and the dumps of Backups) to write.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/coven_starter/api/shared
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+UMask=0077
+
+[Install]
+WantedBy=coven_starter.target

@@ -1,0 +1,22 @@
+import { JsonResource } from "@coven-js/coven";
+import type Invitation from "#app/Models/Invitation";
+import type User from "#app/Models/User";
+import { day } from "#app/Http/Resources/internal";
+
+// An invitation waiting, as the organisation's admins see it: its email, its role, who sent it and the days
+// it was sent and expires on. Never its token: that went in the mail. Needs `inviter` loaded.
+export default class InvitationResource extends JsonResource<Invitation & { readonly inviter: User | null }> {
+  override toArray() {
+    const invitation = this.resource;
+
+    return {
+      id: invitation.id,
+      email: invitation.email,
+      role: invitation.role,
+      invited_by: invitation.inviter?.name ?? null,
+      sent_at: day(invitation.sent_at),
+      expires_at: day(invitation.expiresAt),
+    };
+  }
+}
+

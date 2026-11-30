@@ -1,8 +1,8 @@
 {
-  "name": "hex-project",
+  "name": "coven_starter",
   "version": "0.0.0",
   "private": true,
-  "description": "Ledger's API, on Hex",
+  "description": "Coven Starter, on Coven",
   "type": "module",
   "imports": {
     "#app/*": "./app/*.ts",
@@ -16,30 +16,23 @@
     "start": "node server.ts",
     "dev": "node --watch server.ts",
     "dev:all": "node dev.ts",
-    "hex": "node hex.ts",
-    "pretest": "APP_ENV=testing node hex.ts migrate:fresh",
+    "coven": "node coven.ts",
+    "pretest": "APP_ENV=testing node coven.ts migrate:fresh",
     "test": "APP_ENV=testing node --test --test-concurrency=1 \"tests/**/*.test.ts\"",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "verify": "node installer/lib/verify.mjs",
+    "matrix": "node installer/lib/matrix.mjs"
   },
   "engines": {
     "node": ">=22.18"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/innova-ghx/hex-project.git"
-  },
-  "author": "Innova GHX",
-  "license": "UNLICENSED",
-  "bugs": {
-    "url": "https://github.com/innova-ghx/hex-project/issues"
-  },
-  "homepage": "https://github.com/innova-ghx/hex-project#readme",
   "dependencies": {
-    "@hex-js/hex": "file:../hex-framework/packages/hex"
+    "@coven-js/coven": "file:../coven-framework/packages/coven"
   },
   "devDependencies": {
-    "@hex-js/testing": "file:../hex-framework/packages/testing",
+    "@coven-js/testing": "file:../coven-framework/packages/testing",
     "@types/node": "^25.7.0",
     "typescript": "^7.0.2"
-  }
+  },
+  "license": "MIT"
 }

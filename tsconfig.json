@@ -30,7 +30,7 @@
     "database",
     "routes",
     "tests",
-    "hex.ts",
+    "coven.ts",
     "server.ts"
   ]
 }

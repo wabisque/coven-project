@@ -1,28 +1,24 @@
 import { fileURLToPath } from "node:url";
 import {
   Application,
-  AuthServiceProvider,
-  BackupServiceProvider,
-  BroadcastServiceProvider,
   CacheServiceProvider,
   DatabaseServiceProvider,
   HealthServiceProvider,
   LogServiceProvider,
   MailServiceProvider,
-  NotificationServiceProvider,
   QueueServiceProvider,
   RoutingServiceProvider,
   ScheduleServiceProvider,
   SessionServiceProvider,
-} from "@hex-js/hex";
+  // @coven:coven-imports
+} from "@coven-js/coven";
 import ErrorServiceProvider from "#app/Providers/ErrorServiceProvider";
-import AppEventServiceProvider from "#app/Providers/AppEventServiceProvider";
 import AppServiceProvider from "#app/Providers/AppServiceProvider";
 import RouteServiceProvider from "#app/Providers/RouteServiceProvider";
+// @coven:imports
 
-// Makes Ledger's API, as Laravel's bootstrap/app.php does: the app, its base path this project's folder (where
-// `.env` and config/ are), and its providers. server.ts serves it, hex.ts runs its commands, and each test
-// file makes its own.
+// Makes the app, as Laravel's bootstrap/app.php does: its base path this project's folder (where `.env` and config/ are), and its providers. server.ts serves it, coven.ts runs its
+// commands, and each test file makes its own. What `coven new` added (a starter kit, an option) is registered here; so is what you add.
 export function createApp(): Application {
   return new Application({
     basePath: fileURLToPath(new URL("..", import.meta.url)),
@@ -35,13 +31,9 @@ export function createApp(): Application {
       DatabaseServiceProvider,
       SessionServiceProvider,
       CacheServiceProvider,
-      AuthServiceProvider,
       MailServiceProvider,
-      NotificationServiceProvider,
-      BroadcastServiceProvider,
-      BackupServiceProvider,
       HealthServiceProvider,
-      AppEventServiceProvider,
+      // @coven:providers
       AppServiceProvider,
       RouteServiceProvider,
     ],

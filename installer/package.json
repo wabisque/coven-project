@@ -1,0 +1,38 @@
+{
+  "name": "@coven-js/installer",
+  "version": "0.1.0",
+  "description": "The Coven installer: `coven new school` starts a new Coven application",
+  "type": "module",
+  "bin": {
+    "coven": "bin/coven.mjs"
+  },
+  "files": [
+    "bin",
+    "lib/compose.mjs",
+    "lib/new.mjs",
+    "lib/prompts.mjs",
+    "template",
+    "kits",
+    "versions.json"
+  ],
+  "scripts": {
+    "prepack": "node scripts/prepack.mjs",
+    "postpack": "node scripts/prepack.mjs --clean",
+    "test": "node --test \"tests/**/*.test.mjs\""
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "keywords": [
+    "coven",
+    "installer",
+    "scaffold",
+    "starter"
+  ],
+  "author": "Innova GHX",
+  "license": "MIT",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  }
+}

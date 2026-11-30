@@ -1,0 +1,107 @@
+{
+  "id": "auth",
+  "type": "kit",
+  "title": "Auth",
+  "description": "Registering, signing in and out, forgot and reset password, email confirmation and a profile — the API for a front end's sign-in pages.",
+  "requires": [],
+  "patches": [
+    {
+      "file": "bootstrap/app.ts",
+      "marker": "coven-imports",
+      "insert": [
+        "  AuthServiceProvider,"
+      ]
+    },
+    {
+      "file": "bootstrap/app.ts",
+      "marker": "providers",
+      "insert": [
+        "      AuthServiceProvider,"
+      ]
+    },
+    {
+      "file": "config/config.d.ts",
+      "marker": "config",
+      "insert": [
+        "    auth: typeof import(\"./auth.ts\").default;"
+      ]
+    },
+    {
+      "file": "routes/api.ts",
+      "marker": "imports",
+      "insert": [
+        "import AuthenticatedSessionController from \"#app/Http/Controllers/Auth/AuthenticatedSessionController\";",
+        "import EmailVerificationNotificationController from \"#app/Http/Controllers/Auth/EmailVerificationNotificationController\";",
+        "import NewPasswordController from \"#app/Http/Controllers/Auth/NewPasswordController\";",
+        "import PasswordResetLinkController from \"#app/Http/Controllers/Auth/PasswordResetLinkController\";",
+        "import RegisteredUserController from \"#app/Http/Controllers/Auth/RegisteredUserController\";",
+        "import VerifyEmailController from \"#app/Http/Controllers/Auth/VerifyEmailController\";",
+        "import PasswordController from \"#app/Http/Controllers/PasswordController\";",
+        "import ProfileController from \"#app/Http/Controllers/ProfileController\";",
+        "import UserController from \"#app/Http/Controllers/UserController\";"
+      ]
+    },
+    {
+      "file": "routes/api.ts",
+      "marker": "routes",
+      "insert": [
+        "  // For someone not signed in (409 for someone who is). Each controller names the form request its method takes, which checks what's sent before the method runs.",
+        "  Route.middleware(\"guest\").group(() => {",
+        "    Route.post(\"/register\", [RegisteredUserController, \"store\"]).name(\"register\");",
+        "    Route.post(\"/login\", [AuthenticatedSessionController, \"store\"]).name(\"login\");",
+        "    Route.post(\"/forgot-password\", [PasswordResetLinkController, \"store\"]).name(\"password.email\").middleware(\"throttle:6,1,forgot\");",
+        "    Route.post(\"/reset-password\", [NewPasswordController, \"store\"]).name(\"password.store\");",
+        "  });",
+        "",
+        "  // A confirmation link, signed or not: its signature proves the app sent it.",
+        "  Route.post(\"/verify-email/{id}/{hash}\", [VerifyEmailController, \"store\"])",
+        "    .name(\"verification.verify\")",
+        "    .whereNumber(\"id\")",
+        "    .middleware(\"signed\", \"throttle:6,1,verify\");",
+        "",
+        "  // For someone signed in (401 otherwise). Add `\"verified\"` to the middleware to make a group of routes wait for a confirmed email.",
+        "  Route.middleware(\"auth\").group(() => {",
+        "    Route.get(\"/user\", [UserController, \"show\"]).name(\"user\");",
+        "    Route.post(\"/logout\", [AuthenticatedSessionController, \"destroy\"]).name(\"logout\");",
+        "    Route.post(\"/email/verification-notification\", [EmailVerificationNotificationController, \"store\"]).name(\"verification.send\").middleware(\"throttle:6,1,resend\");",
+        "",
+        "    // Their profile: the name, and an email — a new one waits for its link, which can be sent again or given up — and the password.",
+        "    Route.patch(\"/user\", [ProfileController, \"update\"]).name(\"user.update\").middleware(\"throttle:10,1,profile\");",
+        "    Route.post(\"/user/email/resend\", [ProfileController, \"resend\"]).name(\"user.email.resend\").middleware(\"throttle:6,1,email-change\");",
+        "    Route.delete(\"/user/email/pending\", [ProfileController, \"cancel\"]).name(\"user.email.cancel\");",
+        "    Route.put(\"/user/password\", [PasswordController, \"update\"]).name(\"user.password\").middleware(\"throttle:6,1,password\");",
+        "",
+        "    // @coven:routes-auth",
+        "  });",
+        ""
+      ]
+    },
+    {
+      "file": "database/seeders/DatabaseSeeder.ts",
+      "marker": "imports",
+      "insert": [
+        "import UserFactory from \"#database/factories/UserFactory\";"
+      ]
+    },
+    {
+      "file": "database/seeders/DatabaseSeeder.ts",
+      "marker": "seed",
+      "insert": [
+        "    // An administrator, who signs in with the password \"password\".",
+        "    await UserFactory.new().create({ name: \"Administrator\", email: \"admin@example.test\" });"
+      ]
+    },
+    {
+      "file": "routes/console.ts",
+      "marker": "schedule",
+      "insert": [
+        "  // `onOneServer()`: with several servers each running the schedule, one of them clears the tokens, not all.",
+        "  schedule.command(\"auth:clear-resets\").everyFifteenMinutes().onOneServer();",
+        ""
+      ]
+    }
+  ],
+  "notes": [
+    "Sign in as admin@example.test with the password \"password\" after `npm run coven db:seed`."
+  ]
+}

@@ -1,0 +1,13 @@
+# the app's four processes as one: `systemctl start|stop|restart|status coven_starter.target`. Each service below is wanted by it, and stops with it.
+[Unit]
+# {{#if realtime}}
+Description=Coven Starter (API, queue worker, scheduler, WebSocket server)
+Wants=coven_starter-api.service coven_starter-queue.service coven_starter-schedule.service coven_starter-websockets.service
+# {{/if}}
+# {{#unless realtime}}
+Description=Coven Starter (API, queue worker, scheduler)
+Wants=coven_starter-api.service coven_starter-queue.service coven_starter-schedule.service
+# {{/unless}}
+
+[Install]
+WantedBy=multi-user.target

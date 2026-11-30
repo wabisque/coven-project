@@ -1,6 +1,6 @@
-import { env } from "@hex-js/hex";
+import { env } from "@coven-js/coven";
 
-// The cache (H18), as Laravel's config/cache.php: values kept in the database's `cache` table unless another
+// The cache, as Laravel's config/cache.php: values kept in the database's `cache` table unless another
 // store is named — "array" keeps them in memory — and the rate limiter's counts with them.
 export default {
   default: env("CACHE_STORE", "database"),

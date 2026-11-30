@@ -1,0 +1,94 @@
+{
+  "id": "files",
+  "type": "option",
+  "title": "Files",
+  "requires": [],
+  "description": "PDF, Excel and CSV files, laid out on a worker thread so the app answers others meanwhile, with a PDF that can set the letters Helvetica lacks (needs a font on the server).",
+  "patches": [
+    {
+      "file": "app/Providers/AppServiceProvider.ts",
+      "marker": "coven-imports",
+      "insert": [
+        "  config,",
+        "  Threads,"
+      ]
+    },
+    {
+      "file": "app/Providers/AppServiceProvider.ts",
+      "marker": "boot",
+      "insert": [
+        "    // How many files are laid out at once (config/exports.ts), by what the server can hold.",
+        "    Threads.limit(config(\"exports.workers\"));"
+      ]
+    },
+    {
+      "file": "config/config.d.ts",
+      "marker": "config",
+      "insert": [
+        "    exports: typeof import(\"./exports.ts\").default;",
+        "    pdf: typeof import(\"./pdf.ts\").default;"
+      ]
+    },
+    {
+      "file": "app/Providers/AppServiceProvider.ts",
+      "marker": "imports",
+      "if": "organisations",
+      "insert": [
+        "import MemberExportController from \"#app/Http/Controllers/Organisations/MemberExportController\";"
+      ]
+    },
+    {
+      "file": "app/Providers/AppServiceProvider.ts",
+      "marker": "register",
+      "if": "organisations",
+      "insert": [
+        "    this.app.bind(MemberExportController, (scope) => new MemberExportController(scope.make(CurrentOrganisation)));"
+      ]
+    },
+    {
+      "file": "routes/api.ts",
+      "marker": "imports",
+      "if": "organisations",
+      "insert": [
+        "import MemberExportController from \"#app/Http/Controllers/Organisations/MemberExportController\";"
+      ]
+    },
+    {
+      "file": "routes/api.ts",
+      "marker": "routes-organisation",
+      "if": "organisations",
+      "insert": [
+        "    // The members as a file, an example of Files: for its owner and admins.",
+        "    Route.get(\"/members/export\", [MemberExportController, \"show\"]).name(\"organisations.members.export\");",
+        ""
+      ]
+    }
+  ],
+  "env": [
+    {
+      "key": "EXPORT_WORKERS",
+      "value": "2",
+      "comment": "Files are laid out on threads of their own: how many at once, the milliseconds and the megabytes of heap one may have before it's stopped.\nA PDF of 25,000 rows wants about 1.2 GB; with less than 4 GB on the server, set EXPORT_WORKERS=1."
+    },
+    {
+      "key": "EXPORT_TIMEOUT",
+      "value": "90000"
+    },
+    {
+      "key": "EXPORT_MEMORY",
+      "value": "1536"
+    },
+    {
+      "key": "PDF_FONT",
+      "value": "",
+      "comment": "PDFs need a font with the letters Helvetica lacks (ɛ, ɔ, ŋ, ₵): `apt-get install fonts-dejavu-core` and it's found by itself; or name a .ttf here."
+    },
+    {
+      "key": "PDF_FONT_BOLD",
+      "value": ""
+    }
+  ],
+  "notes": [
+    "PDFs set letters Helvetica lacks in a font found on the server: `apt-get install fonts-dejavu-core` (Debian, Ubuntu); `npm run coven doctor` says if there is none."
+  ]
+}

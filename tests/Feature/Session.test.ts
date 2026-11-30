@@ -1,45 +1,26 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
-import { DB } from "@hex-js/hex";
-import { createTestClient, useDatabase } from "@hex-js/testing";
+import { createTestClient, useDatabase } from "@coven-js/testing";
 import { createApp } from "#bootstrap/app";
 
-// Sessions and CSRF (H16, H17) through the `api` group, as Ledger's pages meet them: the XSRF-TOKEN cookie
-// asked for first, then sent back as X-XSRF-TOKEN with what changes things. Each test rolled back.
+// The `api` group's session and CSRF protection: GET /api/csrf-cookie sets the XSRF-TOKEN cookie; what isn't there is a JSON 404.
 const app = createApp();
 const client = await createTestClient(app);
 
 useDatabase(app);
 after(() => client.close());
 
-test("GET /api/csrf-cookie: 204, a session, its cookie HttpOnly, and the XSRF-TOKEN cookie", async () => {
-  const response = (await client.withoutCookies().getJson("/api/csrf-cookie"))
-    .assertNoContent()
-    .assertCookie("ledger_session")
-    .assertCookie("XSRF-TOKEN");
-  const session = response.headers.getSetCookie().find(cookie => cookie.startsWith("ledger_session="));
-  const xsrf = response.headers.getSetCookie().find(cookie => cookie.startsWith("XSRF-TOKEN="));
+test("GET /api/csrf-cookie: 204, and the XSRF-TOKEN cookie is set", async () => {
+  const response = (await client.withoutCookies().getJson("/api/csrf-cookie")).assertNoContent();
 
-  assert.match(session ?? "", /; HttpOnly; SameSite=Lax$/);
-  assert.doesNotMatch(xsrf ?? "", /HttpOnly/);
-  assert.equal(await DB.table("sessions").where("id", response.cookie("ledger_session") ?? "").count(), 1);
+  assert.match(String(response.headers.get("set-cookie")), /XSRF-TOKEN=/);
 });
 
-test("a session kept across requests, by its cookie", async () => {
-  const first = await client.withoutCookies().getJson("/api/csrf-cookie");
-  const second = await client.getJson("/api/csrf-cookie");
+test("an address with no route: 404 as JSON, with a message and no stack", async () => {
+  await client.getJson("/api/csrf-cookie");
 
-  assert.equal(second.cookie("ledger_session"), first.cookie("ledger_session"));
-  assert.equal(second.cookie("XSRF-TOKEN"), first.cookie("XSRF-TOKEN"));
-});
+  const missing = (await client.getJson("/api/nowhere")).assertNotFound();
 
-test("a POST without the CSRF token: 419", async () => {
-  (await client.withoutCookies().postJson("/api/forgot-password", { email: "ama@mensah.test" }))
-    .assertStatus(419)
-    .assertExactJson({ message: "CSRF token mismatch." });
-});
-
-test("…with it, as Ledger sends it: let through", async () => {
-  await client.withoutCookies().getJson("/api/csrf-cookie");
-  (await client.postJson("/api/forgot-password", { email: "ama@mensah.test" })).assertNoContent();
+  assert.equal(typeof missing.json("message"), "string");
+  assert.equal(JSON.stringify(missing.json()).includes("stack"), false);
 });

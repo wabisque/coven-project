@@ -1,6 +1,6 @@
-import { env } from "@hex-js/hex";
+import { env } from "@coven-js/coven";
 
-// The database (H9): the connection used unless another is named, and each connection, read from `.env`.
+// The database: the connection used unless another is named, and each connection, read from `.env`.
 export default {
   default: env("DB_CONNECTION", "mysql"),
   connections: {
@@ -8,7 +8,7 @@ export default {
       driver: "mysql",
       host: env("DB_HOST", "127.0.0.1"),
       port: env("DB_PORT", 3306),
-      database: env("DB_DATABASE", "ledger"),
+      database: env("DB_DATABASE", "coven_starter"),
       username: env("DB_USERNAME", "root"),
       password: env("DB_PASSWORD", ""),
     },
