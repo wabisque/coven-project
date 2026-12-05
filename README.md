@@ -1,6 +1,6 @@
 # Coven starter
 
-The project [`coven new`](installer/README.md) makes new Coven applications from: a small, working API on [Coven](https://github.com/innova-ghx/coven-framework) — the server, health checks, sessions, a queue, mail, the config
+The project [`coven new`](installer/README.md) makes new Coven applications from: a small, working API on [Coven](https://github.com/wabisque/coven-framework) — the server, health checks, sessions, a queue, mail, the config
 for each, and tests — that runs and passes its tests as it stands.
 
 ```sh

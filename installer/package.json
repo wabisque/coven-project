@@ -1,6 +1,6 @@
 {
   "name": "@coven-js/installer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "The Coven installer: `coven new school` starts a new Coven application",
   "type": "module",
   "bin": {

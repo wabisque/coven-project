@@ -1,6 +1,6 @@
 # Coven Starter
 
-An API on [Coven](https://github.com/innova-ghx/coven-framework), made by `coven new`. Node runs the TypeScript itself: there's nothing to build.
+An API on [Coven](https://github.com/wabisque/coven-framework), made by `coven new`. Node runs the TypeScript itself: there's nothing to build.
 
 ## First run
 
@@ -77,4 +77,4 @@ a font found on the server (`apt-get install fonts-dejavu-core`); `node coven do
 ## Before you go live
 
 `node coven doctor` checks the production settings (debug off, a Secure cookie, a database user that isn't root, trusted proxies behind nginx, and so on) and says what to change. The framework's own guides:
-<https://github.com/innova-ghx/coven-framework/tree/main/packages/coven#readme>.
+<https://github.com/wabisque/coven-framework/tree/main/packages/coven#readme>.

@@ -12,6 +12,8 @@ const root = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const args = process.argv.slice(2);
 const tarballs = args.includes("--tarballs") ? resolve(args[args.indexOf("--tarballs") + 1]) : null;
 const keep = args.includes("--keep");
+// The Coven the project asks for: the framework's own version (the folder beside this repository), or COVEN_VERSION, as `coven new` does.
+const covenVersion = process.env.COVEN_VERSION ?? JSON.parse(readFileSync(join(root, "..", "coven-framework", "packages", "coven", "package.json"), "utf8")).version;
 // `--write-tables`: the kit's own tables.d.ts is written from what migrating makes, instead of checked against it (for a kit alone, with no options).
 const writeTables = args.includes("--write-tables");
 const words = args.filter((arg, index) => !arg.startsWith("--") && args[index - 1] != "--tarballs");
@@ -36,13 +38,18 @@ const step = (label, result) => {
 
 console.log(`\n== ${kit}${options.length ? ` + ${options.join(", ")}` : ""}  (${target})`);
 
-const { applied } = compose({ skeleton: root, kits: join(root, "kits"), target, answers: { name: "Verify App", slug, kit, options }, frameworkRange: "^0.1.0" });
+const { applied } = compose({ skeleton: root, kits: join(root, "kits"), target, answers: { name: "Verify App", slug, kit, options }, frameworkRange: `^${covenVersion}` });
 
 console.log(`   applied: ${applied.join(", ") || "nothing"}`);
 
 if(tarballs) {
   const manifest = JSON.parse(readFileSync(join(target, "package.json"), "utf8"));
-  const files = Object.fromEntries(readdirSync(tarballs).map(file => [`@coven-js/${file.replace(/^coven-js-/, "").replace(/-\d+\.\d+\.\d+\.tgz$/, "")}`, join(tarballs, file)]));
+  // `coven-js-coven-0.2.0.tgz` is `@coven-js/coven`, `mana-js-mana-0.2.0.tgz` is `@mana-js/mana` (views use Mana, so its packages are in the folder too).
+  const files = Object.fromEntries(readdirSync(tarballs).flatMap(file => {
+    const found = /^(coven|mana)-js-(.+)-\d+\.\d+\.\d+\.tgz$/.exec(file);
+
+    return found ? [[`@${found[1]}-js/${found[2]}`, join(tarballs, file)]] : [];
+  }));
 
   for(const section of ["dependencies", "devDependencies"])
     for(const name of Object.keys(manifest[section] ?? {}))
