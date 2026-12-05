@@ -56,7 +56,7 @@
     {
       "key": "BROADCAST_CONNECTION",
       "value": "websockets",
-      "comment": "BROADCAST_CONNECTION: null pushes nothing (the front end asks now and then instead); websockets publishes to the WebSocket server, which\n`npm run coven websockets:start` (and `npm run dev:all`) runs, on BROADCAST_PORT, for the pages to connect to at /ws; log, array."
+      "comment": "BROADCAST_CONNECTION: null pushes nothing (the front end asks now and then instead); websockets publishes to the WebSocket server, which\n`node coven websockets:start` (and `npm run dev:all`) runs, on BROADCAST_PORT, for the pages to connect to at /ws; log, array."
     },
     {
       "key": "BROADCAST_PORT",

@@ -102,6 +102,6 @@
     }
   ],
   "notes": [
-    "Sign in as admin@example.test with the password \"password\" after `npm run coven db:seed`."
+    "Sign in as admin@example.test with the password \"password\" after `node coven db:seed`."
   ]
 }

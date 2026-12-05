@@ -225,7 +225,7 @@ export async function run(argv, io = {}) {
 
   const relative = target.startsWith("/") ? folder : target;
 
-  say(`\n Next:\n\n   cd ${relative}${installed ? "" : "\n   npm install"}${migrated ? "" : `\n   # make the database ${database} (and ${database}_testing, for the tests) in MySQL — set DB_USERNAME and DB_PASSWORD in .env if it isn't root with no password\n   npm run coven migrate`}\n   npm run dev          ${dim("# http://localhost:3000 — GET /up")}\n   npm test\n`);
+  say(`\n Next:\n\n   cd ${relative}${installed ? "" : "\n   npm install"}${migrated ? "" : `\n   # make the database ${database} (and ${database}_testing, for the tests) in MySQL — set DB_USERNAME and DB_PASSWORD in .env if it isn't root with no password\n   node coven migrate`}\n   npm run dev          ${dim("# http://localhost:3000 — GET /up")}\n   npm test\n`);
 
   for(const note of notes)
     say(` ${dim("•")} ${note}`);

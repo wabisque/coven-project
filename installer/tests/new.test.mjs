@@ -44,7 +44,7 @@ test("with everything said: the project, its .env with a key of its own and the 
   assert.notEqual(read(path, ".env").match(/^APP_KEY=(.*)$/m)[1], read(path, ".env.testing").match(/^APP_KEY=(.*)$/m)[1], "the app's key isn't the tests'");
   assert.match(io.text(), /North Star School is in/);
   assert.match(io.text(), /npm install/);
-  assert.match(io.text(), /npm run coven migrate/);
+  assert.match(io.text(), /node coven migrate/);
 });
 
 test("--db names the database; --name the app", async () => {

@@ -1,0 +1,10 @@
+<template>
+  <main>
+    <h1>{{ title }}</h1>
+    <p>This page is a Mana view: <code>resources/views/welcome.mana</code>, rendered on the server.</p>
+  </main>
+</template>
+
+<script setup lang="ts">
+defineProps<{ title: string }>();
+</script>

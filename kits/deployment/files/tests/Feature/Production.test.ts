@@ -16,7 +16,7 @@ async function coven(...argv: string[]) {
   let text = "";
   const stdout = { write: (written: string) => void (text += written) };
   const [name = "", ...rest] = argv;
-  const kernel = new ConsoleKernel(app, { stdout, stderr: stdout, name: "npm run coven" });
+  const kernel = new ConsoleKernel(app, { stdout, stderr: stdout, name: "node coven" });
 
   await app.boot();
 

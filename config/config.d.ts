@@ -12,6 +12,7 @@ declare module "@coven-js/coven" {
     queue: typeof import("./queue.ts").default;
     security: typeof import("./security.ts").default;
     session: typeof import("./session.ts").default;
+    view: typeof import("./view.ts").default;
     // @coven:config
   }
 }

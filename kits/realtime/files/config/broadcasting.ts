@@ -2,7 +2,7 @@ import { env } from "@coven-js/coven";
 
 // Broadcasting, as Laravel's config/broadcasting.php: what happens in the app pushed to the pages open at the time, instead of
 // the pages asking (the bell's count, first). BROADCAST_CONNECTION says where it goes: `null` pushes nothing, and the front end asks now and then instead (what a first run uses); `websockets` publishes to Coven's own WebSocket server, a process of its own
-// (`npm run coven websockets:start`, as `npm run dev:all` does), which the pages connect to at `/ws` and listen on a private channel
+// (`node coven websockets:start`, as `npm run dev:all` does), which the pages connect to at `/ws` and listen on a private channel
 // to, the app having signed that they may (`POST /api/broadcasting/auth`); `log` writes it to the log; `array` keeps it, for tests.
 // The server's secret is APP_KEY, hashed, unless BROADCAST_SECRET says otherwise; `allowedOrigins` are the pages that may connect.
 export default {

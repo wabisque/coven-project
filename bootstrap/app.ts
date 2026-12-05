@@ -10,6 +10,7 @@ import {
   RoutingServiceProvider,
   ScheduleServiceProvider,
   SessionServiceProvider,
+  ViewServiceProvider,
   // @coven:coven-imports
 } from "@coven-js/coven";
 import ErrorServiceProvider from "#app/Providers/ErrorServiceProvider";
@@ -33,6 +34,7 @@ export function createApp(): Application {
       CacheServiceProvider,
       MailServiceProvider,
       HealthServiceProvider,
+      ViewServiceProvider,
       // @coven:providers
       AppServiceProvider,
       RouteServiceProvider,

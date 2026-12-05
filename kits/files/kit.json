@@ -89,6 +89,6 @@
     }
   ],
   "notes": [
-    "PDFs set letters Helvetica lacks in a font found on the server: `apt-get install fonts-dejavu-core` (Debian, Ubuntu); `npm run coven doctor` says if there is none."
+    "PDFs set letters Helvetica lacks in a font found on the server: `apt-get install fonts-dejavu-core` (Debian, Ubuntu); `node coven doctor` says if there is none."
   ]
 }

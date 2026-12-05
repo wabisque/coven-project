@@ -15,7 +15,7 @@ async function coven(...argv: string[]) {
   const stdout = { write: (written: string) => void (text += written) };
   const [name = "", ...rest] = argv;
   // call(), not handle(): handle() ends by terminating the app, which closes the connection the test is still using.
-  const kernel = new ConsoleKernel(app, { stdout, stderr: stdout, name: "npm run coven" });
+  const kernel = new ConsoleKernel(app, { stdout, stderr: stdout, name: "node coven" });
 
   await app.boot();
 
