@@ -1,0 +1,36 @@
+// Type-checking only (`npm run typecheck`): Node runs the TypeScript itself, stripping the types, so nothing
+// is built, a relative import names its `.ts` file (the `#app/…` aliases in package.json add it), and only
+// syntax Node can erase is allowed.
+{
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "lib": [
+      "ES2024"
+    ],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "noEmit": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "es2024",
+    "types": [
+      "node"
+    ],
+    "verbatimModuleSyntax": true
+  },
+  "include": [
+    "app",
+    "bootstrap",
+    "config",
+    "database",
+    "routes",
+    "tests",
+    "coven.ts",
+    "server.ts"
+  ]
+}

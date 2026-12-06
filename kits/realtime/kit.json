@@ -1,0 +1,75 @@
+{
+  "id": "realtime",
+  "type": "option",
+  "title": "Realtime",
+  "requires": [
+    "auth"
+  ],
+  "description": "A WebSocket server and broadcasting: what happens in the app is pushed to the pages open at the time, on private channels the app has signed that they may listen to.",
+  "patches": [
+    {
+      "file": "bootstrap/app.ts",
+      "marker": "coven-imports",
+      "insert": [
+        "  BroadcastServiceProvider,"
+      ]
+    },
+    {
+      "file": "bootstrap/app.ts",
+      "marker": "providers",
+      "insert": [
+        "      BroadcastServiceProvider,"
+      ]
+    },
+    {
+      "file": "config/config.d.ts",
+      "marker": "config",
+      "insert": [
+        "    broadcasting: typeof import(\"./broadcasting.ts\").default;"
+      ]
+    },
+    {
+      "file": "routes/api.ts",
+      "marker": "coven-imports",
+      "insert": [
+        "  Broadcast,"
+      ]
+    },
+    {
+      "file": "routes/api.ts",
+      "marker": "routes-auth",
+      "insert": [
+        "    // Where a page asks to listen to its own private channel: POST /api/broadcasting/auth, answered with what the WebSocket server checks (who may listen to what is routes/channels.ts).",
+        "    Broadcast.routes({ middleware: [\"throttle:60,1,broadcasting\"] });",
+        ""
+      ]
+    },
+    {
+      "file": "dev.ts",
+      "marker": "processes",
+      "insert": [
+        "  { name: \"websockets\", args: [\"--watch\", \"coven.ts\", \"websockets:start\"] },"
+      ]
+    }
+  ],
+  "env": [
+    {
+      "key": "BROADCAST_CONNECTION",
+      "value": "websockets",
+      "comment": "BROADCAST_CONNECTION: null pushes nothing (the front end asks now and then instead); websockets publishes to the WebSocket server, which\n`node coven websockets:start` (and `npm run dev:all`) runs, on BROADCAST_PORT, for the pages to connect to at /ws; log, array."
+    },
+    {
+      "key": "BROADCAST_PORT",
+      "value": "7778"
+    }
+  ],
+  "envTesting": [
+    {
+      "key": "BROADCAST_CONNECTION",
+      "value": "array"
+    }
+  ],
+  "notes": [
+    "The WebSocket server runs as its own process: `npm run dev:all` starts it beside the API; in production it's a unit of its own."
+  ]
+}

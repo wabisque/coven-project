@@ -1,0 +1,11 @@
+{
+  "id": "deployment",
+  "type": "option",
+  "title": "Deployment",
+  "requires": [],
+  "description": "What running it for real needs, as files: systemd units, an nginx config, a MySQL setup, a release builder and a deploy script that rolls back, and the guide — for one Linux server.",
+  "patches": [],
+  "notes": [
+    "deploy/README.md is the whole of putting it on a server: Node, MySQL, nginx and a certificate, then `deploy/build-release.sh` and `deploy/deploy.sh`."
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "id": "base",
+  "type": "base",
+  "title": "Base",
+  "description": "What every project has beyond the skeleton's own files: its README, which says what was chosen.",
+  "requires": []
+}

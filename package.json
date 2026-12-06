@@ -1,43 +1,38 @@
 {
-  "name": "@ighx/hex-project",
+  "name": "coven_starter",
   "version": "0.0.0",
-  "description": "The basic project template for employing the Hex framework",
+  "private": true,
+  "description": "Coven Starter, on Coven",
   "type": "module",
-  "main": "index.js",
   "imports": {
-    "#~/*": "./*",
-    "#app/*": "./app/*",
-    "#bootstrap/*": "./bootstrap/*",
-    "#config/*": "./config/*",
-    "#providers/*": "./app/providers/*",
-    "#routes/*": "./routes/*"
+    "#app/*": "./app/*.ts",
+    "#bootstrap/*": "./bootstrap/*.ts",
+    "#config/*": "./config/*.ts",
+    "#database/*": "./database/*.ts",
+    "#routes/*": "./routes/*.ts",
+    "#tests/*": "./tests/*.ts"
   },
   "scripts": {
-    "start": "node ."
+    "start": "node server.ts",
+    "dev": "node --watch server.ts",
+    "dev:all": "node dev.ts",
+    "coven": "node coven.ts",
+    "pretest": "APP_ENV=testing node coven.ts migrate:fresh",
+    "test": "APP_ENV=testing node --test --test-concurrency=1 \"tests/**/*.test.ts\"",
+    "typecheck": "tsc",
+    "verify": "node installer/lib/verify.mjs",
+    "matrix": "node installer/lib/matrix.mjs"
   },
   "engines": {
-    "node": ">=25.6.0"
+    "node": ">=22.18"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/innova-ghx/hex-project.git"
-  },
-  "keywords": [
-    "hex",
-    "project",
-    "web",
-    "client",
-    "application",
-    "app",
-    "frontend"
-  ],
-  "author": "Innova GHX",
-  "license": "UNLICENSED",
-  "bugs": {
-    "url": "https://github.com/innova-ghx/hex-project/issues"
-  },
-  "homepage": "https://github.com/innova-ghx/hex-project#readme",
   "dependencies": {
-    "@ighx/hex": "file:/Users/wabisque/Documents/GitHub/innova-ghx/hex-framework"
-  }
+    "@coven-js/coven": "file:../coven-framework/packages/coven"
+  },
+  "devDependencies": {
+    "@coven-js/testing": "file:../coven-framework/packages/testing",
+    "@types/node": "^25.7.0",
+    "typescript": "^7.0.2"
+  },
+  "license": "MIT"
 }

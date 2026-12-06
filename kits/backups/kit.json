@@ -1,0 +1,53 @@
+{
+  "id": "backups",
+  "type": "option",
+  "title": "Backups",
+  "requires": [],
+  "description": "A nightly mysqldump — compressed, checked, the newest kept — with commands to list, clean and restore, and a health check that says when the last one is too old.",
+  "patches": [
+    {
+      "file": "bootstrap/app.ts",
+      "marker": "coven-imports",
+      "insert": [
+        "  BackupServiceProvider,"
+      ]
+    },
+    {
+      "file": "bootstrap/app.ts",
+      "marker": "providers",
+      "insert": [
+        "      BackupServiceProvider,"
+      ]
+    },
+    {
+      "file": "config/config.d.ts",
+      "marker": "config",
+      "insert": [
+        "    backup: typeof import(\"./backup.ts\").default;"
+      ]
+    },
+    {
+      "file": "routes/console.ts",
+      "marker": "schedule",
+      "insert": [
+        "  // The database, dumped every night at 02:00 (the schedule's time zone, APP_TIMEZONE) and kept for BACKUP_KEEP days; `withoutOverlapping()` if a dump runs into the next night.",
+        "  schedule.command(\"backup:run\").dailyAt(\"02:00\").onOneServer().withoutOverlapping(180);",
+        ""
+      ]
+    }
+  ],
+  "env": [
+    {
+      "key": "BACKUP_PATH",
+      "value": "storage/backups",
+      "comment": "The nightly dump of the database: where the dumps go, and how many to keep. Copy them off this machine too."
+    },
+    {
+      "key": "BACKUP_KEEP",
+      "value": "14"
+    }
+  ],
+  "notes": [
+    "Backups need `mysqldump` (it comes with MySQL or its client) and a place to copy the dumps off the machine."
+  ]
+}
