@@ -10,7 +10,7 @@ const root = resolve(here, "..");
 const LEFT_OUT = new Set(["installer", "kits", ".git", ".github", "node_modules", "graphify-out", "dist-release", "package-lock.json", ".env", ".DS_Store"]);
 
 if(process.argv.includes("--clean")) {
-  for(const path of ["template", "kits", "versions.json"])
+  for(const path of ["template", "kits", "versions.json", "CHANGELOG.md"])
     rmSync(join(here, path), { recursive: true, force: true });
 
   process.exit(0);
@@ -38,6 +38,12 @@ const version = process.env.COVEN_VERSION ?? (existsSync(framework) ? JSON.parse
 
 if(!version)
   throw new Error("The version of Coven the starter asks for isn't known: put coven-framework beside this repository, or set COVEN_VERSION.");
+
+// What changed between the versions: the framework's changelog, which `coven upgrade` reads.
+const changelog = join(root, "..", "coven-framework", "CHANGELOG.md");
+
+if(existsSync(changelog))
+  cpSync(changelog, join(here, "CHANGELOG.md"));
 
 writeFileSync(join(here, "versions.json"), `${JSON.stringify({ coven: version }, null, 2)}\n`);
 console.log(`Packed the starter (${readdirSync(join(here, "template")).length} entries), ${readdirSync(join(here, "kits")).length} kits and options, for Coven ${version}.`);

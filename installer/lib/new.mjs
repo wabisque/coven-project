@@ -8,11 +8,11 @@ import { fileURLToPath } from "node:url";
 import { check, compose, KITS, OPTIONS } from "./compose.mjs";
 import { confirm, multiselect, select, text } from "./prompts.mjs";
 
-const here = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+export const here = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // Published, the starter and the kits are beside this file's folder (`template/`, `kits/`, made by `npm pack`); in the repository they're the repository itself.
-const packed = existsSync(join(here, "template"));
-const skeleton = packed ? join(here, "template") : resolve(here, "..");
-const kitsFolder = packed ? join(here, "kits") : resolve(here, "..", "kits");
+export const packed = existsSync(join(here, "template"));
+export const skeleton = packed ? join(here, "template") : resolve(here, "..");
+export const kitsFolder = packed ? join(here, "kits") : resolve(here, "..", "kits");
 
 const TITLES = { none: "None", auth: "Auth", organisations: "Organisations" };
 const dim = text => `\x1b[2m${text}\x1b[22m`;
@@ -184,6 +184,12 @@ export async function run(argv, io = {}) {
   const versions = packed ? JSON.parse(readFileSync(join(here, "versions.json"), "utf8")) : { coven: JSON.parse(readFileSync(resolve(here, "..", "..", "coven-framework", "packages", "coven", "package.json"), "utf8")).version };
   const { applied, notes } = compose({ skeleton, kits: kitsFolder, target: folder, answers: { name, slug, kit, options: withs }, frameworkRange: `^${versions.coven}` });
   const key = newKey();
+
+  // What it was made of, kept in package.json: `coven upgrade` compares the project with the starter these choices make.
+  const made = JSON.parse(readFileSync(join(folder, "package.json"), "utf8"));
+
+  made.coven = { starter: versions.coven, kit, with: withs, name };
+  writeFileSync(join(folder, "package.json"), `${JSON.stringify(made, null, 2)}\n`);
 
   writeFileSync(join(folder, ".env"), environment(readFileSync(join(folder, ".env.example"), "utf8"), { key, database }));
 

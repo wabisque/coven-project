@@ -8,7 +8,7 @@ import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSy
 import { dirname, join, relative } from "node:path";
 
 // What the skeleton has that a new project doesn't: the installer and the kits themselves, the repository's own, and what's made as it runs.
-const LEFT_OUT = new Set(["installer", "kits", ".git", ".github", "node_modules", "graphify-out", "dist-release", "package-lock.json", ".env", ".DS_Store"]);
+export const LEFT_OUT = new Set(["installer", "kits", ".git", ".github", "node_modules", "graphify-out", "dist-release", "package-lock.json", ".env", ".DS_Store"]);
 
 // The order they're laid over the project in: starter kits first (each after the kit it needs), then the options.
 export const KITS = ["none", "auth", "organisations"];
@@ -17,7 +17,7 @@ export const OPTIONS = ["realtime", "backups", "files", "deployment"];
 const TEXT = /\.(ts|mjs|js|json|md|sh|service|target|conf|sql|example|d\.ts|txt|yml|yaml)$|(^|\/)(\.gitignore|\.nvmrc|\.env\.[a-z]+)$/;
 const isText = path => TEXT.test(path) || /(^|\/)\.env/.test(path);
 
-function walk(folder) {
+export function walk(folder) {
   return readdirSync(folder).flatMap(name => statSync(join(folder, name)).isDirectory() ? walk(join(folder, name)) : [join(folder, name)]);
 }
 

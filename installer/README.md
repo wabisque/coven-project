@@ -28,6 +28,21 @@ coven new school-management --kit=organisations --with=backups,files --db=school
 | `--yes`, `-y` | ask nothing: the Auth kit and no options, unless said |
 | `--force` | make it in a folder that has things in it |
 
+## Upgrading a project
+
+```sh
+cd school-management
+npx @coven-js/installer@latest upgrade        # or: coven upgrade, if the installer you have is the newest
+```
+
+It moves an existing project to the Coven this installer is made for (`--to=0.4.0` for another; it never goes back), and tells you what to look at. It runs the project's own checks, and changes its `package.json` and nothing else.
+
+1. Points every `@coven-js/*` dependency at `^version` (a `file:` or link one is yours, and left), runs `npm install` and the project's `typecheck` script.
+2. Prints what the changelog says between the project's version and the new one that an app may rely on: **Changed**, **Removed**, **Deprecated**, **Security** and any **Upgrading** section — not what was added or fixed.
+3. Compares the project with the starter it would make with the same kit and options (read from `package.json`, where `coven new` writes them; worked out from its files for a project made before that, or said with `--kit` and `--with`) and lists the files the starter has and the project lacks, `.env` keys, `package.json` scripts, `imports` and packages it lacks, and the starter's lines that the wiring files (`bootstrap/`, `config/`, `server.ts`, `coven.ts`, `dev.ts`, `tsconfig.json`) don't have. Your own code isn't compared: a project's `app/` and `routes/` are its own. `--keep` leaves the starter it compared with, to `diff -ru` yourself.
+
+`--dry-run` changes nothing; `--no-install` and `--no-check` skip npm's install and the typecheck.
+
 ## How it's made
 
 This folder is part of the starter's own repository: the repository *is* the project a kit and options are laid over, so it runs and is tested as it stands. `kits/<id>/` is each kit's and option's `kit.json` (what it
