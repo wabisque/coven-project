@@ -2,6 +2,11 @@
   "name": "@coven-js/installer",
   "version": "0.3.0",
   "description": "The Coven installer: `coven new school` starts a new Coven application",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wabisque/coven-project.git",
+    "directory": "installer"
+  },
   "type": "module",
   "bin": {
     "coven": "bin/coven.mjs"
