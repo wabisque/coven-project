@@ -196,7 +196,7 @@ export function drift({ folder, starter, manifest }) {
     missing,
     differing,
     env: envFile ? [...keysOf(readFileSync(join(starter, ".env.example"), "utf8"))].filter(key => !have.has(key)) : [],
-    scripts: absent(made.scripts, manifest.scripts).filter(name => !["verify", "matrix"].includes(name)),
+    scripts: absent(made.scripts, manifest.scripts),
     imports: absent(made.imports, manifest.imports),
     dependencies: absent(dependencies, own).filter(name => !name.startsWith("@coven-js/"))
   };

@@ -191,6 +191,10 @@ export function compose({ skeleton, kits, target, answers, frameworkRange, onFil
   manifest.name = slug;
   manifest.description = `${name}, on Coven`;
 
+  // The starter's own scripts for making and testing every combination (`installer/` isn't in a project) aren't a project's.
+  for(const script of ["verify", "matrix"])
+    delete manifest.scripts?.[script];
+
   for(const section of ["dependencies", "devDependencies"])
     for(const [dependency, range] of Object.entries(manifest[section] ?? {}))
       if(dependency.startsWith("@coven-js/") && String(range).startsWith("file:"))

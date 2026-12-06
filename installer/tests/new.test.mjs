@@ -47,6 +47,17 @@ test("with everything said: the project, its .env with a key of its own and the 
   assert.match(io.text(), /node coven migrate/);
 });
 
+test("the starter's own verify and matrix scripts, which need installer/, aren't in a project", async () => {
+  const path = folder();
+
+  await run([path, "--kit=none", "--no-install"], terminal());
+
+  const { scripts } = JSON.parse(read(path, "package.json"));
+
+  assert.ok(scripts.test && scripts.typecheck && scripts.coven);
+  assert.ok(!("verify" in scripts) && !("matrix" in scripts), JSON.stringify(scripts));
+});
+
 test("--db names the database; --name the app", async () => {
   const path = folder();
   const io = terminal();
