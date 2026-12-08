@@ -1,4 +1,4 @@
-// Every combination of starter kit and options, each composed, installed, typechecked, migrated and tested by verify.mjs — what has to be green before a release. `node installer/lib/matrix.mjs
+// Every combination of the starter kit and options, each composed, installed, typechecked, migrated and tested by verify.mjs — what has to be green before a release. `node installer/lib/matrix.mjs
 // --tarballs <folder> [--jobs 3]`. Options that need a kit that isn't chosen (Realtime needs Auth) are left out of those combinations. Needs MySQL (root, no password).
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -16,7 +16,7 @@ const combos = [];
 for(const kit of KITS)
   for(let mask = 0; mask < 1 << OPTIONS.length; mask++) {
     const options = OPTIONS.filter((_, index) => mask & (1 << index));
-    const have = new Set(kit == "none" ? [] : kit == "auth" ? ["auth"] : ["auth", "organisations"]);
+    const have = new Set([kit]);
 
     if(options.every(option => needs[option].every(need => have.has(need))))
       combos.push([kit, ...options]);

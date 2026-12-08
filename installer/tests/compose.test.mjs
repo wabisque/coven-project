@@ -6,15 +6,16 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { chosen, compose, conditionals, patched } from "../lib/compose.mjs";
+import { check, chosen, compose, conditionals, patched } from "../lib/compose.mjs";
 
 const root = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 
-test("a starter kit means itself and the kits it's built on, then the options in their own order", () => {
-  assert.deepEqual(chosen({ kit: "none" }), []);
+test("a choice is the starter kit, then the options in their own order; the kits that are gone are said to be", () => {
   assert.deepEqual(chosen({ kit: "auth" }), ["auth"]);
-  assert.deepEqual(chosen({ kit: "organisations", options: ["files", "realtime"] }), ["auth", "organisations", "realtime", "files"]);
-  assert.throws(() => chosen({ kit: "teams" }), /starter kit must be one of/);
+  assert.deepEqual(chosen({ options: ["files", "realtime"] }), ["auth", "realtime", "files"], "Auth is the kit unless another is said");
+  assert.throws(() => chosen({ kit: "teams" }), /starter kit must be one of auth/);
+  assert.throws(() => chosen({ kit: "none" }), /none kit is gone: Auth is the basic kit/);
+  assert.throws(() => chosen({ kit: "organisations" }), /organisations kit is gone/);
   assert.throws(() => chosen({ kit: "auth", options: ["magic"] }), /Unknown option: magic/);
 });
 
@@ -28,7 +29,7 @@ test("a patch goes in front of its marker, which stays for the next; a marker th
 test("conditionals keep or drop lines and words, nested, whatever comment marker the file uses", () => {
   const on = new Set(["auth"]);
 
-  assert.equal(conditionals("a\n// {{#if auth}}\nb\n// {{#if organisations}}\nX\n// {{/if}}\nc\n// {{/if}}\n# {{#unless auth}}\nNO\n# {{/unless}}\nz", on), "a\nb\nc\nz");
+  assert.equal(conditionals("a\n// {{#if auth}}\nb\n// {{#if realtime}}\nX\n// {{/if}}\nc\n// {{/if}}\n# {{#unless auth}}\nNO\n# {{/unless}}\nz", on), "a\nb\nc\nz");
   assert.equal(conditionals("One {{#if auth}}four{{/if}}{{#unless auth}}three{{/unless}} x{{#if realtime}} and /ws{{/if}}.", on), "One four x.");
   assert.throws(() => conditionals("{{#if x}}\na", on), /never closed/);
   assert.throws(() => conditionals("{{/if}}", on), /nothing to close/);
@@ -58,10 +59,16 @@ test("a project: the skeleton named for the app, the kit's files and patches, th
   assert.equal(manifest.devDependencies["@coven-js/testing"], "^0.1.0");
 });
 
-test("an option that needs a kit that isn't chosen is refused, saying which", () => {
-  const target = mkdtempSync(join(tmpdir(), "coven-compose-"));
+test("an option that needs a kit or option that isn't chosen is refused, saying which", () => {
+  const kits = mkdtempSync(join(tmpdir(), "coven-kits-"));
 
-  assert.throws(() => compose({ skeleton: root, kits: join(root, "kits"), target, answers: { name: "X", slug: "x", kit: "none", options: ["realtime"] }, frameworkRange: "^0.1.0" }), /Realtime needs auth/);
+  for(const [id, manifest] of [["auth", {}], ["realtime", { title: "Realtime", requires: ["teams"] }]]) {
+    mkdirSync(join(kits, id));
+    writeFileSync(join(kits, id, "kit.json"), JSON.stringify(manifest));
+  }
+
+  assert.throws(() => check({ kit: "auth", options: ["realtime"] }, kits), /Realtime needs teams/);
+  assert.doesNotThrow(() => check({ kit: "auth" }, kits));
 });
 
 test("Deployment names the WebSocket server only when Realtime is chosen too", () => {
@@ -86,7 +93,9 @@ test("a `_gitignore` in the packed starter is a `.gitignore` in the project: npm
   writeFileSync(join(skeleton, "_gitignore"), "node_modules\n.env\n");
   writeFileSync(join(skeleton, "nested", "_gitignore"), "x\n");
   writeFileSync(join(skeleton, "package.json"), JSON.stringify({ name: "s", dependencies: {} }));
-  compose({ skeleton, kits, target, answers: { name: "X", slug: "x", kit: "none", options: [] }, frameworkRange: "^0.1.0" });
+  mkdirSync(join(kits, "auth"));
+  writeFileSync(join(kits, "auth", "kit.json"), "{}");
+  compose({ skeleton, kits, target, answers: { name: "X", slug: "x", kit: "auth", options: [] }, frameworkRange: "^0.1.0" });
 
   assert.equal(readFileSync(join(target, ".gitignore"), "utf8"), "node_modules\n.env\n");
   assert.equal(readFileSync(join(target, "nested", ".gitignore"), "utf8"), "x\n");

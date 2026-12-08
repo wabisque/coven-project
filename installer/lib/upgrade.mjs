@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
-import { check, compose, KITS, OPTIONS, walk } from "./compose.mjs";
+import { check, compose, KITS, OPTIONS, RETIRED, walk } from "./compose.mjs";
 import { here, kitsFolder, packed, skeleton, slugOf, titleOf } from "./new.mjs";
 
 const dim = text => `\x1b[2m${text}\x1b[22m`;
@@ -123,10 +123,10 @@ export function kitOf({ folder, manifest, flags = {}, skeleton: skeletonFolder =
   if(typeof flags.kit == "string" || typeof flags.with == "string") {
     const recorded = manifest.coven ?? {};
 
-    return { kit: typeof flags.kit == "string" ? flags.kit : recorded.kit ?? "none", options: typeof flags.with == "string" ? flags.with.split(",").map(word => word.trim()).filter(Boolean) : recorded.with ?? [], how: "said" };
+    return { kit: typeof flags.kit == "string" ? flags.kit : recorded.kit ?? KITS[0], options: typeof flags.with == "string" ? flags.with.split(",").map(word => word.trim()).filter(Boolean) : recorded.with ?? [], how: "said" };
   }
 
-  if(manifest.coven && KITS.includes(manifest.coven.kit))
+  if(manifest.coven && (KITS.includes(manifest.coven.kit) || manifest.coven.kit in RETIRED))
     return { kit: manifest.coven.kit, options: manifest.coven.with ?? [], how: "recorded" };
 
   // What a kit or option has that neither the skeleton nor a kit before it does: if the project has half of it or more, it was made with it.
@@ -134,7 +134,7 @@ export function kitOf({ folder, manifest, flags = {}, skeleton: skeletonFolder =
   const has = [];
   const taken = new Set(own);
 
-  for(const id of [...KITS.slice(1), ...OPTIONS]) {
+  for(const id of [...KITS, ...OPTIONS]) {
     const files = existsSync(join(kits, id, "files")) ? walk(join(kits, id, "files")).map(file => relative(join(kits, id, "files"), file).replaceAll("coven_starter", slug)) : [];
     const distinct = files.filter(file => !taken.has(file) && !file.endsWith(".gitkeep"));
 
@@ -144,7 +144,8 @@ export function kitOf({ folder, manifest, flags = {}, skeleton: skeletonFolder =
       has.push(id);
   }
 
-  const kit = has.includes("organisations") ? "organisations" : has.includes("auth") ? "auth" : "none";
+  // A project without the Auth kit's files was made with the "none" kit, which is gone; one with an Organisations' files can't be told from Auth now, and is compared as Auth.
+  const kit = has.includes("auth") ? "auth" : "none";
 
   return { kit, options: OPTIONS.filter(option => has.includes(option)), how: "worked out" };
 }
@@ -348,6 +349,12 @@ export async function run(argv, io = {}, env = {}) {
   const kitsDir = env.kits ?? kitsFolder;
   const skeletonDir = env.skeleton ?? skeleton;
   const made = kitOf({ folder, manifest, flags, skeleton: skeletonDir, kits: kitsDir, slug });
+
+  if(made.kit in RETIRED) {
+    say(`\n The ${made.kit} kit is gone from the starter (${RETIRED[made.kit]}), so there is no starter this project can be compared with: the packages and the changelog above are all there is to check.`);
+
+    return 0;
+  }
 
   try {
     check({ kit: made.kit, options: made.options }, kitsDir);

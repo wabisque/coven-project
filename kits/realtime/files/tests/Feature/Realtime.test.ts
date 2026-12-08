@@ -36,7 +36,7 @@ test("…not another user's channel (403), not a channel that's no one's, not a 
 
   await client.postJson("/api/login", { email: "ama@example.test", password: "password" });
   (await sign(`private-user.${kofi.id}`)).assertForbidden();
-  (await sign("private-organisation.1")).assertForbidden();
+  (await sign("private-team.1")).assertForbidden();
   (await sign("user.1")).assertForbidden();
   (await client.postJson("/api/broadcasting/auth", { socket_id: "nope", channel_name: `private-user.${ama.id}` })).assertStatus(422);
 });

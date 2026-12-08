@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { check, compose, KITS, OPTIONS } from "./compose.mjs";
-import { confirm, multiselect, select, text } from "./prompts.mjs";
+import { confirm, multiselect, text } from "./prompts.mjs";
 
 export const here = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // Published, the starter and the kits are beside this file's folder (`template/`, `kits/`, made by `npm pack`); in the repository they're the repository itself.
@@ -14,7 +14,6 @@ export const packed = existsSync(join(here, "template"));
 export const skeleton = packed ? join(here, "template") : resolve(here, "..");
 export const kitsFolder = packed ? join(here, "kits") : resolve(here, "..", "kits");
 
-const TITLES = { none: "None", auth: "Auth", organisations: "Organisations" };
 const dim = text => `\x1b[2m${text}\x1b[22m`;
 const bold = text => `\x1b[1m${text}\x1b[22m`;
 
@@ -55,16 +54,15 @@ export const USAGE = `Usage: coven new <folder> [options]
 
   <folder>            where to make the application; its name makes the app's and its database's
   --name="My School"  the app's name as people see it, if the folder's isn't it
-  --kit=<kit>         none, auth or organisations (what the first page of questions asks)
+  --kit=<kit>         the starter kit: auth, the only one, which every project has
   --with=<options>    realtime, backups, files, deployment — a comma-separated list
   --db=<name>         the database's name (the folder's, unless said)
   --no-install        don't run npm install
   --migrate           make the database and its tables when installed
-  --yes, -y           ask nothing: take what's said, and the defaults for the rest (the Auth kit, no options)
+  --yes, -y           ask nothing: take what's said, and the defaults for the rest (no options)
   --force             make it in a folder that has things in it, writing over files of the same name
 
-The kits: none (the server, health checks, sessions, queue, mail), auth (+ registering, signing in, password reset, email confirmation, a profile), organisations (+ workspaces with members, roles and
-invitations). The options: realtime (a WebSocket server; needs auth), backups, files (PDF, Excel and CSV), deployment (systemd, nginx and deploy scripts).`;
+Every project has the Auth kit: the server, health checks, sessions, queue and mail, and registering, signing in, password reset and email confirmation. The options: realtime (a WebSocket server; needs auth), backups, files (PDF, Excel and CSV), deployment (systemd, nginx and deploy scripts).`;
 
 // A new key for the app: 32 random bytes, as `coven key:generate` makes one.
 const newKey = () => `base64:${randomBytes(32).toString("base64")}`;
@@ -139,22 +137,13 @@ export async function run(argv, io = {}) {
   const name = typeof flags.name == "string" ? flags.name : titleOf(basename(folder));
 
   // The starter kit.
-  let kit = typeof flags.kit == "string" ? flags.kit : null;
-
-  if(kit !== null && !KITS.includes(kit)) {
-    say(`The starter kit must be one of ${KITS.join(", ")}; "${kit}" isn't.`);
-
-    return 1;
-  }
-
-  if(kit === null)
-    kit = interactive ? await select("Which starter kit would you like?", KITS.map(id => ({ value: id, label: TITLES[id], hint: id == "none" ? "The server, health checks, sessions, queue and mail: nothing about users." : about(id).description })), { ...options, initial: 1 }) : "auth";
+  const kit = typeof flags.kit == "string" ? flags.kit : KITS[0];
 
   // The options.
   let withs = typeof flags.with == "string" ? flags.with.split(",").map(word => word.trim()).filter(Boolean) : null;
 
   if(withs === null && interactive) {
-    const have = new Set(kit == "none" ? [] : kit == "auth" ? ["auth"] : ["auth", "organisations"]);
+    const have = new Set([kit]);
 
     withs = await multiselect("Which optional features?", OPTIONS.map(id => {
       const needs = (about(id).requires ?? []).filter(need => !have.has(need));
