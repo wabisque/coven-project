@@ -133,8 +133,8 @@ export function compose({ skeleton, kits, target, answers, frameworkRange, onFil
   for(const file of walk(skeleton)) {
     const path = relative(skeleton, file);
 
-    // Not the logs a developer's own machine has written into storage/logs (the folder itself stays, by its .gitkeep).
-    if(!LEFT_OUT.has(path.split("/")[0]) && !path.endsWith(".DS_Store") && !(path.startsWith("storage/logs/") && !path.endsWith(".gitkeep")))
+    // Not the logs a developer's own machine has written into storage/logs, nor the files it has uploaded into storage/app (each folder itself stays, by its .gitkeep).
+    if(!LEFT_OUT.has(path.split("/")[0]) && !path.endsWith(".DS_Store") && !(/^storage\/(logs|app|framework)\//.test(path) && !path.endsWith(".gitkeep")))
       put(path, file);
   }
 
