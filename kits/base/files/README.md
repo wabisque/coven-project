@@ -11,7 +11,7 @@ An API on [Coven](https://github.com/wabisque/coven-framework), made by `coven n
 4. `npm test` migrates the test database afresh, then runs every test, each rolled back. `npm run typecheck` checks the types.
 5. `node coven db:seed` makes an administrator: `admin@example.test`, with the password `password`.
 
-`node coven` lists every command (`make:model`, `make:migration`, `make:controller`, `make:request`, `make:resource`, `make:command`, `route:list`, `schedule:list`, `queue:work`, `doctor`, …); `./coven` does too. They're run as `node coven`, not `npm run coven`, which would take flags such as `--seed` for itself. `npm run dev:all` runs the server, the queue worker and the scheduler{{#if realtime}} and the WebSocket server{{/if}} together.
+`node coven` lists every command (`make:model`, `make:migration`, `make:controller`, `make:request`, `make:resource`, `make:command`, `make:policy`, `make:job`, `make:listener`, `make:mail`, `make:middleware`, …, `route:list`, `schedule:list`, `queue:work`, `doctor`, …); `./coven` does too. They're run as `node coven`, not `npm run coven`, which would take flags such as `--seed` for itself. `npm run dev:all` runs the server, the queue worker and the scheduler{{#if realtime}} and the WebSocket server{{/if}} together.
 
 ## What's here
 
@@ -20,7 +20,10 @@ An API on [Coven](https://github.com/wabisque/coven-framework), made by `coven n
 | `routes/api.ts` | The routes, under `/api`. Registering, signing in and out, forgot and reset password and email confirmation are there; yours go where it says. |
 | `app/Http/Controllers`, `app/Http/Requests` | Controllers, and the form requests that check what's sent before a controller runs. Make them with `node coven make:controller` and `node coven make:request`. |
 | `app/Models`, `database/` | Models, migrations, factories and seeders. |
-| `app/Providers`, `bootstrap/app.ts` | What's registered, and in what order. |
+| `app/Policies`, `app/Http/Middleware`, `app/Rules` | Who may do what to a model, what runs around a route, and validation rules of your own. `node coven make:policy StudentPolicy`, `make:middleware`, `make:rule` write them, and say what's left to do (a policy is registered with `Gate.policies()`, a middleware named with `router.aliasMiddleware()`). |
+| `app/Jobs`, `app/Listeners`, `app/Handlers`, `app/Events` | Work for the queue worker (`make:job`), what listens for an event (`make:listener`: a plain one in `app/Handlers`, a queued one with `--queued` in `app/Listeners`, the two folders the worker reads), and the events (`make:event`). The worker refuses a file in `app/Jobs` or `app/Listeners` that isn't a job, which is why a plain listener isn't there. |
+| `app/Mail`, `app/Notifications` | Emails and notifications: `make:mail`, `make:notification`. |
+| `app/Providers`, `bootstrap/app.ts` | What's registered, and in what order. `make:provider` writes a provider; add it to the list in `bootstrap/app.ts`. |
 | `config/` | One file for each part of Coven (`config/config.d.ts` types them: add a line when you add one). Settings come from `.env`. |
 | `routes/console.ts` | What the app does on its own, and when (`node coven schedule:list`). |
 | `tests/` | Tests, each rolled back, to copy the style of. |
