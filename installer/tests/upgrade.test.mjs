@@ -9,6 +9,7 @@ import { test } from "node:test";
 import { run as make } from "../lib/new.mjs";
 import { bump, compareVersions, currentVersion, noteworthy, releases, run as upgrade } from "../lib/upgrade.mjs";
 
+// 9.9.0 is a release that doesn't exist, newer than the installer's own version whichever that is: a project just made is at the installer's, and `coven upgrade` moves it up to this.
 const CHANGELOG = `# Changelog
 
 ## [Unreleased]
@@ -17,7 +18,7 @@ const CHANGELOG = `# Changelog
 
 - Not out yet.
 
-## [0.4.0] - 2027-01-02
+## [9.9.0] - 2027-01-02
 
 ### Added
 
@@ -61,7 +62,7 @@ function terminal() {
 const folder = () => join(mkdtempSync(join(tmpdir(), "coven-upgrade-test-")), "north-star-school");
 const read = (path, file) => readFileSync(join(path, file), "utf8");
 const manifestOf = path => JSON.parse(read(path, "package.json"));
-const env = (extra = {}) => ({ changelog: CHANGELOG, version: "0.4.0", latest: () => null, ...extra });
+const env = (extra = {}) => ({ changelog: CHANGELOG, version: "9.9.0", latest: () => null, ...extra });
 
 async function made(...flags) {
   const path = folder();
@@ -74,32 +75,32 @@ async function made(...flags) {
 test("versions compare by number, not by text", () => {
   assert.equal(compareVersions("0.10.0", "0.9.0"), 1);
   assert.equal(compareVersions("1.0.0", "1.0.0"), 0);
-  assert.equal(compareVersions("v0.3.1", "0.4.0"), -1);
+  assert.equal(compareVersions("v0.3.1", "9.9.0"), -1);
 });
 
 test("the changelog is read by release; [Unreleased] isn't one, and a bullet runs over its indented lines", () => {
   const found = releases(CHANGELOG);
 
-  assert.deepEqual(found.map(release => release.version), ["0.4.0", "0.3.1", "0.3.0"]);
+  assert.deepEqual(found.map(release => release.version), ["9.9.0", "0.3.1", "0.3.0"]);
   assert.deepEqual(found[0].sections.Changed, ["**A flex row no longer shares its room.** Use `justify-content` instead."]);
 });
 
 test("what's noteworthy is what's after the version the project has, up to the one it moves to: Upgrading, Changed, Removed — not Added or Fixed", () => {
-  const notes = noteworthy(CHANGELOG, "0.3.0", "0.4.0");
+  const notes = noteworthy(CHANGELOG, "0.3.0", "9.9.0");
 
-  assert.deepEqual(notes.map(note => `${note.version} ${note.section}`), ["0.4.0 Upgrading", "0.4.0 Changed"]);
+  assert.deepEqual(notes.map(note => `${note.version} ${note.section}`), ["9.9.0 Upgrading", "9.9.0 Changed"]);
   assert.deepEqual(noteworthy(CHANGELOG, "0.2.0", "0.3.1").map(note => note.section), ["Changed", "Removed"]);
-  assert.deepEqual(noteworthy(CHANGELOG, "0.4.0", "0.4.0"), []);
+  assert.deepEqual(noteworthy(CHANGELOG, "9.9.0", "9.9.0"), []);
 });
 
 test("bump points @coven-js ranges at the version, and leaves a path or a link to its owner", () => {
   const manifest = { dependencies: { "@coven-js/coven": "^0.2.0", mysql2: "^3.0.0", "@coven-js/pdf": "file:../pdf" }, devDependencies: { "@coven-js/testing": "~0.2.0" } };
-  const { bumped, left } = bump(manifest, "0.4.0");
+  const { bumped, left } = bump(manifest, "9.9.0");
 
   assert.deepEqual(bumped, ["@coven-js/coven", "@coven-js/testing"]);
   assert.deepEqual(left, ["@coven-js/pdf (file:../pdf)"]);
-  assert.equal(manifest.dependencies["@coven-js/coven"], "^0.4.0");
-  assert.equal(manifest.devDependencies["@coven-js/testing"], "^0.4.0");
+  assert.equal(manifest.dependencies["@coven-js/coven"], "^9.9.0");
+  assert.equal(manifest.devDependencies["@coven-js/testing"], "^9.9.0");
   assert.equal(manifest.dependencies.mysql2, "^3.0.0");
   assert.equal(currentVersion("/nowhere", { dependencies: { "@coven-js/coven": "^0.2.1" } }), "0.2.1");
 });
@@ -117,12 +118,12 @@ test("a project just made: its ranges are bumped, the changelog is shown, and no
   const before = manifestOf(path);
 
   assert.equal(await upgrade([path, "--no-install"], io, env()), 0, io.text());
-  assert.equal(manifestOf(path).dependencies["@coven-js/coven"], "^0.4.0");
-  assert.equal(manifestOf(path).devDependencies["@coven-js/testing"], "^0.4.0");
+  assert.equal(manifestOf(path).dependencies["@coven-js/coven"], "^9.9.0");
+  assert.equal(manifestOf(path).devDependencies["@coven-js/testing"], "^9.9.0");
   assert.deepEqual(manifestOf(path).coven, before.coven, "what it was made of is left as it was");
-  assert.match(io.text(), /Pointed @coven-js\/coven, @coven-js\/testing at \^0\.4\.0/);
-  assert.match(io.text(), /0\.4\.0 Upgrading\s+Run `node coven migrate`/);
-  assert.match(io.text(), /0\.4\.0 Changed\s+A flex row no longer shares its room\. Use `justify-content` instead\./);
+  assert.match(io.text(), /Pointed @coven-js\/coven, @coven-js\/testing at \^9\.9\.0/);
+  assert.match(io.text(), /9\.9\.0 Upgrading\s+Run `node coven migrate`/);
+  assert.match(io.text(), /9\.9\.0 Changed\s+A flex row no longer shares its room\. Use `justify-content` instead\./);
   assert.match(io.text(), /auth \+ files, backups, recorded in package.json/);
   assert.match(io.text(), /Nothing: it has what the starter has\./);
   assert.ok(!/Not out yet/.test(io.text()), "[Unreleased] isn't shown");
@@ -148,7 +149,7 @@ test("a file lost, an .env key missing and a wiring line the starter has: each i
   assert.match(text, /\.env\.example has and the project's \.env doesn't: SESSION_LIFETIME/);
   assert.ok(!/AuthenticationController/.test(text), "the app's own files aren't compared");
   assert.match(text, /nothing was changed/);
-  assert.equal(manifestOf(path).dependencies["@coven-js/coven"].startsWith("^0.4.0"), false, "a dry run changes nothing");
+  assert.equal(manifestOf(path).dependencies["@coven-js/coven"].startsWith("^9.9.0"), false, "a dry run changes nothing");
 });
 
 test("without a record, the kit and options are worked out from the project's files", async () => {
@@ -175,7 +176,7 @@ test("a project made with a kit that's gone (Organisations, or None) is bumped a
   const io = terminal();
 
   assert.equal(await upgrade([path, "--no-install"], io, env()), 0, io.text());
-  assert.equal(manifestOf(path).dependencies["@coven-js/coven"], "^0.4.0");
+  assert.equal(manifestOf(path).dependencies["@coven-js/coven"], "^9.9.0");
   assert.match(io.text(), /The organisations kit is gone from the starter/);
   assert.ok(!/Against the starter/.test(io.text()));
 
@@ -231,8 +232,8 @@ test("it only moves forward, leaves what isn't a Coven project, and says when np
 
   const behind = terminal();
 
-  assert.equal(await upgrade([path, "--dry-run"], behind, env({ latest: () => "0.9.0" })), 0);
-  assert.match(behind.text(), /Coven 0\.9\.0 is out, and this installer is for 0\.4\.0.*npx @coven-js\/installer@latest upgrade/);
+  assert.equal(await upgrade([path, "--dry-run"], behind, env({ latest: () => "9.10.0" })), 0);
+  assert.match(behind.text(), /Coven 9\.10\.0 is out, and this installer is for 9\.9\.0.*npx @coven-js\/installer@latest upgrade/);
 });
 
 test("--keep leaves the starter it compared with, and says where", async () => {
