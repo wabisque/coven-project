@@ -13,6 +13,7 @@
   },
   "files": [
     "bin",
+    "lib/add.mjs",
     "lib/compose.mjs",
     "lib/new.mjs",
     "lib/prompts.mjs",
