@@ -54,7 +54,7 @@ sudo -u coven_starter nano /srv/coven_starter/api/shared/.env        # the addre
 ```
 
 `APP_KEY` is made once, now: `echo "base64:$(openssl rand -base64 32)"`, pasted after `APP_KEY=` (a 32-byte key, base64: `doctor` checks it's one). It signs links, so **keep it safe, and never change it** on a running
-system: every signed link out in the world stops working. Likewise `DB_PASSWORD` (the one in `mysql.sql`) and `HEALTH_TOKEN` (`openssl rand -coven 16`).
+system: every signed link out in the world stops working. Likewise `DB_PASSWORD` (the one in `mysql.sql`) and `HEALTH_TOKEN` (`openssl rand -hex 16`).
 
 Everything in the file has a comment. The ones that bite: **`TRUSTED_PROXIES=loopback`** (without it every client has the address 127.0.0.1: the login throttle and the log can't tell them apart), **`APP_HOST=127.0.0.1`**
 (the API is reached through nginx only), **`SESSION_SECURE_COOKIE=true`**, and `QUEUE_CONNECTION=database` (mail and notifications are sent by the worker, not in the request).

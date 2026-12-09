@@ -11,7 +11,7 @@ An API on [Coven](https://github.com/wabisque/coven-framework), made by `coven n
 4. `npm test` migrates the test database afresh, then runs every test, each rolled back. `npm run typecheck` checks the types.
 5. `node coven db:seed` makes an administrator: `admin@example.test`, with the password `password`.
 
-`node coven` lists every command (`make:model`, `make:migration`, `make:controller`, `make:request`, `make:resource`, `make:command`, `make:policy`, `make:job`, `make:listener`, `make:mail`, `make:middleware`, …, `route:list`, `schedule:list`, `queue:work`, `doctor`, …); `./coven` does too. They're run as `node coven`, not `npm run coven`, which would take flags such as `--seed` for itself. `npm run dev:all` runs the server, the queue worker and the scheduler{{#if realtime}} and the WebSocket server{{/if}} together.
+`node coven` lists every command (`make:model`, `make:migration`, `make:controller`, `make:request`, `make:resource`, `make:command`, `make:policy`, `make:job`, `make:listener`, `make:mail`, `make:middleware`, …, `schedule:list`, `queue:work`, `doctor`, …); `./coven` does too. They're run as `node coven`, not `npm run coven`, which would take flags such as `--seed` for itself. `npm run dev:all` runs the server, the queue worker and the scheduler{{#if realtime}} and the WebSocket server{{/if}} together.
 
 ## What's here
 
