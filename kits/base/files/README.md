@@ -35,6 +35,18 @@ it wait for a confirmed email.
 That is for a front end on the API's own domain. A client elsewhere — another domain, a mobile app, a script — signs in with a personal access token instead (`Authorization: Bearer …`, no cookie, no CSRF
 token): add a `token` guard to `config/auth.ts`, `node coven make:token-table` and your own route that calls `Token.create(user, name)` — the framework's README has the whole of it (*API tokens*, under Authentication).
 
+## Uploading files
+
+A form with files (`multipart/form-data`) is read for you: validate the file and keep it in the action that gets it —
+
+```ts
+const { photo } = await request.validate({ photo: "required|image|max:2048" });   // max is kilobytes; `image` checks the file's own bytes, not its name
+
+await student.update({ photo_path: await photo.store("photos") });                 // `photos/3f9a….png`, under a name the app makes
+```
+
+Files go to `storage/app`, **which nothing serves**: give one back through a route of yours that has checked the user may have it (`return Storage.download(student.photo_path)`). `config/filesystems.ts` names the disks; `config/http.ts`'s `uploads` says how much a request may carry (20 MB, 20 files; set it as low as your largest upload, since a visitor who isn't signed in can send that much). Back up `storage/app`: it holds what users uploaded, and the database doesn't. The framework's README has the rest (*Files: uploads and storage*).
+
 {{#if realtime}}
 ## Realtime
 

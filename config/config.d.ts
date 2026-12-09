@@ -5,6 +5,7 @@ declare module "@coven-js/coven" {
     cache: typeof import("./cache.ts").default;
     cors: typeof import("./cors.ts").default;
     database: typeof import("./database.ts").default;
+    filesystems: typeof import("./filesystems.ts").default;
     health: typeof import("./health.ts").default;
     http: typeof import("./http.ts").default;
     logging: typeof import("./logging.ts").default;

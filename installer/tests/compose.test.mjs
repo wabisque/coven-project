@@ -1,7 +1,7 @@
 // Composing a project: which kits and options a choice means, the lines a patch adds at a marker (and only at one that's there once), the conditionals, a script that stays executable, and a
 // whole project made into a folder — the skeleton with a kit and an option over it, named for the app.
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
@@ -44,6 +44,9 @@ test("a project: the skeleton named for the app, the kit's files and patches, th
   assert.ok(files.includes("app/Models/User.ts") && files.includes("config/backup.ts") && files.includes("deploy/north_star-api.service"), "files from the kit, the option, and named for the slug");
   assert.ok(!files.some(path => path.startsWith("installer/") || path.startsWith("kits/") || path == "package-lock.json"), "the repository's own");
   assert.match(read("bootstrap/app.ts"), /AuthServiceProvider,\n\s+BackupServiceProvider,/s, "the providers, in order");
+  assert.match(read("bootstrap/app.ts"), /StorageServiceProvider,\n/, "files are kept: the storage provider is registered for every project");
+  assert.ok(files.includes("config/filesystems.ts") && existsSync(join(target, "storage/app/.gitkeep")), "the private disk's config and folder");
+  assert.match(read("deploy/nginx.conf"), /client_max_body_size 21m;/, "nginx lets an upload through");
   assert.match(read("routes/console.ts"), /auth:clear-resets[\s\S]*backup:run/, "both scheduled tasks, one marker serving both");
   assert.match(read("config/app.ts"), /"North Star"/);
   assert.match(read("config/session.ts"), /north_star_session/);
