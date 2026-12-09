@@ -25,8 +25,10 @@ sudo apt-get install -y nginx mysql-server certbot python3-certbot-nginx{{#if fi
 
 # The user the app runs as, and where it lives.
 sudo useradd --system --create-home --home-dir /srv/coven_starter --shell /usr/sbin/nologin coven_starter
-sudo -u coven_starter mkdir -p /srv/coven_starter/api/shared/storage/logs{{#if backups}} /srv/coven_starter/api/shared/storage/backups{{/if}} /srv/coven_starter/api/releases /srv/coven_starter/web/releases
+sudo -u coven_starter mkdir -p /srv/coven_starter/api/shared/storage/logs /srv/coven_starter/api/shared/storage/app{{#if backups}} /srv/coven_starter/api/shared/storage/backups{{/if}} /srv/coven_starter/api/releases /srv/coven_starter/web/releases
 ```
+
+**Uploaded files** are kept in `shared/storage/app`: private to the app's user, never served by nginx, and not in the database or its backups, so **copy that folder off the machine too** (the rsync cron below, with `storage/app` for `storage/backups`). The most one upload request may be is `UPLOAD_MAX_BYTES` (20 MB), which nginx's `client_max_body_size` (21m, in `nginx.conf`) is set just above: change both together. While an upload arrives, its file is in `shared/storage/framework/tmp`, and removed when the request has been answered.
 # {{#if backups}}
 
 `mysqldump` comes with `mysql-server` (or `mysql-client`): the nightly backup runs it, from the scheduler's process.
@@ -52,7 +54,7 @@ sudo -u coven_starter nano /srv/coven_starter/api/shared/.env        # the addre
 ```
 
 `APP_KEY` is made once, now: `echo "base64:$(openssl rand -base64 32)"`, pasted after `APP_KEY=` (a 32-byte key, base64: `doctor` checks it's one). It signs links, so **keep it safe, and never change it** on a running
-system: every signed link out in the world stops working. Likewise `DB_PASSWORD` (the one in `mysql.sql`) and `HEALTH_TOKEN` (`openssl rand -coven 16`).
+system: every signed link out in the world stops working. Likewise `DB_PASSWORD` (the one in `mysql.sql`) and `HEALTH_TOKEN` (`openssl rand -hex 16`).
 
 Everything in the file has a comment. The ones that bite: **`TRUSTED_PROXIES=loopback`** (without it every client has the address 127.0.0.1: the login throttle and the log can't tell them apart), **`APP_HOST=127.0.0.1`**
 (the API is reached through nginx only), **`SESSION_SECURE_COOKIE=true`**, and `QUEUE_CONNECTION=database` (mail and notifications are sent by the worker, not in the request).
@@ -148,7 +150,10 @@ node coven.ts backup:restore [name] --force
 
 ```
 15 2 * * * rsync -a --delete-after /srv/coven_starter/api/shared/storage/backups/ backup@other-host:/backups/coven_starter/
+30 2 * * * rsync -a /srv/coven_starter/api/shared/storage/app/ backup@other-host:/backups/coven_starter-files/
 ```
+
+(The second has no `--delete-after`: a file removed by mistake, or by someone who shouldn't, is still on the other host.)
 # {{/if}}
 
 ## Watching it

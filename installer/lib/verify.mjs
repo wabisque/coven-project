@@ -1,5 +1,5 @@
 // Composes a combination into a scratch folder and proves it: installs from the tarballs of the Coven packages given (`--tarballs <folder>`), or from the registry, typechecks, migrates a
-// fresh database and runs the tests. `node installer/lib/verify.mjs auth realtime` — the kit (none, auth, organisations) first, then options. Needs MySQL (root, no password, or DB_* in the
+// fresh database and runs the tests. `node installer/lib/verify.mjs auth realtime` — the kit (auth) first, then options. Needs MySQL (root, no password, or DB_* in the
 // environment) to make `<slug>` and `<slug>_testing`.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -17,7 +17,7 @@ const covenVersion = process.env.COVEN_VERSION ?? JSON.parse(readFileSync(join(r
 // `--write-tables`: the kit's own tables.d.ts is written from what migrating makes, instead of checked against it (for a kit alone, with no options).
 const writeTables = args.includes("--write-tables");
 const words = args.filter((arg, index) => !arg.startsWith("--") && args[index - 1] != "--tarballs");
-const kit = KITS.includes(words[0]) ? words[0] : "none";
+const kit = KITS.includes(words[0]) ? words[0] : KITS[0];
 const options = words.filter(word => !KITS.includes(word));
 const slug = `verify_${[kit, ...options].join("_")}`.replace(/[^a-z0-9_]/g, "_").slice(0, 40);
 const target = mkdtempSync(join(tmpdir(), `coven-${slug}-`));

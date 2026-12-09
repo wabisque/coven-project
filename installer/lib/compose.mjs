@@ -10,8 +10,10 @@ import { dirname, join, relative } from "node:path";
 // What the skeleton has that a new project doesn't: the installer and the kits themselves, the repository's own, and what's made as it runs.
 export const LEFT_OUT = new Set(["installer", "kits", ".git", ".github", "node_modules", "graphify-out", "dist-release", "package-lock.json", ".env", ".DS_Store"]);
 
-// The order they're laid over the project in: starter kits first (each after the kit it needs), then the options.
-export const KITS = ["none", "auth", "organisations"];
+// The order they're laid over the project in: the starter kit first, then the options. There is one kit, Auth, the basic one every project has; another would be added here when it's needed.
+export const KITS = ["auth"];
+// What were kits once, and aren't now: said so, rather than "must be one of auth".
+export const RETIRED = { none: "Auth is the basic kit now, which every project has", organisations: "it was removed; a kit comes back when it's needed" };
 export const OPTIONS = ["realtime", "backups", "files", "deployment"];
 
 const TEXT = /\.(ts|mjs|js|json|md|sh|service|target|conf|sql|example|d\.ts|txt|yml|yaml)$|(^|\/)(\.gitignore|\.nvmrc|\.env\.[a-z]+)$/;
@@ -21,25 +23,23 @@ export function walk(folder) {
   return readdirSync(folder).flatMap(name => statSync(join(folder, name)).isDirectory() ? walk(join(folder, name)) : [join(folder, name)]);
 }
 
-// The kits and options a choice means, in the order they're applied: `organisations` is `auth` then `organisations`.
-export function chosen({ kit, options = [] }) {
+// The kits and options a choice means, in the order they're applied: the kit, then the options.
+export function chosen({ kit = KITS[0], options = [] }) {
   if(!KITS.includes(kit))
-    throw new Error(`The starter kit must be one of ${KITS.join(", ")}; "${kit}" isn't.`);
+    throw new Error(kit in RETIRED ? `The ${kit} kit is gone: ${RETIRED[kit]}.` : `The starter kit must be one of ${KITS.join(", ")}; "${kit}" isn't.`);
 
   const unknown = options.filter(option => !OPTIONS.includes(option));
 
   if(unknown.length)
     throw new Error(`Unknown option${unknown.length == 1 ? "" : "s"}: ${unknown.join(", ")}. The options are ${OPTIONS.join(", ")}.`);
 
-  const kits = kit == "none" ? [] : KITS.slice(1, KITS.indexOf(kit) + 1);
-
-  return [...kits, ...OPTIONS.filter(option => options.includes(option))];
+  return [kit, ...OPTIONS.filter(option => options.includes(option))];
 }
 
 // Whether a choice can be made, before anything is: the kit and options exist, and each option has the kits it needs. Throws what to say.
 export function check(answers, kits) {
   const applied = chosen(answers);
-  const on = new Set([...(answers.kit == "none" ? [] : [answers.kit, ...(answers.kit == "organisations" ? ["auth"] : [])]), ...applied]);
+  const on = new Set(applied);
 
   for(const id of applied) {
     const manifest = JSON.parse(readFileSync(join(kits, id, "kit.json"), "utf8"));
@@ -102,7 +102,7 @@ export function patched(text, file, marker, lines) {
 export function compose({ skeleton, kits, target, answers, frameworkRange, onFile = () => {} }) {
   const { name, slug } = answers;
   const applied = chosen(answers);
-  const on = new Set([...(answers.kit == "none" ? [] : [answers.kit, ...(answers.kit == "organisations" ? ["auth"] : [])]), ...applied]);
+  const on = new Set(applied);
   const names = text => text.replaceAll("Coven Starter", name).replaceAll("coven_starter", slug).replaceAll("COVEN_STARTER", slug.toUpperCase());
   const written = new Map();
   const modes = new Map();
@@ -133,8 +133,8 @@ export function compose({ skeleton, kits, target, answers, frameworkRange, onFil
   for(const file of walk(skeleton)) {
     const path = relative(skeleton, file);
 
-    // Not the logs a developer's own machine has written into storage/logs (the folder itself stays, by its .gitkeep).
-    if(!LEFT_OUT.has(path.split("/")[0]) && !path.endsWith(".DS_Store") && !(path.startsWith("storage/logs/") && !path.endsWith(".gitkeep")))
+    // Not the logs a developer's own machine has written into storage/logs, nor the files it has uploaded into storage/app (each folder itself stays, by its .gitkeep).
+    if(!LEFT_OUT.has(path.split("/")[0]) && !path.endsWith(".DS_Store") && !(/^storage\/(logs|app|framework)\//.test(path) && !path.endsWith(".gitkeep")))
       put(path, file);
   }
 
@@ -151,7 +151,7 @@ export function compose({ skeleton, kits, target, answers, frameworkRange, onFil
       for(const file of walk(join(folder, "files")))
         put(relative(join(folder, "files"), file), file);
 
-    // `files-if/<id>/…` are copied only when the kit or option <id> is chosen too (a Realtime test of notifications needs Organisations).
+    // `files-if/<id>/…` are copied only when the kit or option <id> is chosen too (a test that needs two options).
     for(const other of on)
       if(existsSync(join(folder, "files-if", other)))
         for(const file of walk(join(folder, "files-if", other)))

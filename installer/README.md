@@ -7,25 +7,24 @@ coven new school-management          # asks what it's to have, then makes it
 
 Or without installing anything first: `npx @coven-js/installer new school-management`.
 
-It asks for a **starter kit** — None (the server, health checks, sessions, queue and mail), Auth (+ registering, signing in, password reset, email confirmation, a profile) or Organisations (+ workspaces with
-members, roles and invitations) — and any of the **options**: Realtime (a WebSocket server; needs Auth), Backups, Files (PDF, Excel, CSV) and Deployment (systemd, nginx, a deploy script that rolls back). Then it
+Every project has the **Auth kit** — the server, health checks, sessions, queue and mail, and registering, signing in, password reset and email confirmation, in one `AuthenticationController`. It asks for any of the **options**: Realtime (a WebSocket server), Backups, Files (PDF, Excel, CSV) and Deployment (systemd, nginx, a deploy script that rolls back). Then it
 makes the folder, writes `.env` with a key of its own, and — if you say so — runs `npm install` and makes the database and its tables.
 
 Everything it asks can be said on the command line, so it runs with no one there:
 
 ```sh
-coven new school-management --kit=organisations --with=backups,files --db=school --migrate -y
+coven new school-management --with=backups,files --db=school --migrate -y
 ```
 
 | | |
 |---|---|
 | `--name="My School"` | the app's name as people see it (the folder's, unless said) |
-| `--kit=none\|auth\|organisations` | the starter kit |
+| `--kit=auth` | the starter kit (the only one; every project has it) |
 | `--with=realtime,backups,files,deployment` | the options |
 | `--db=<name>` | the database's name |
 | `--no-install` | don't run npm install |
 | `--migrate` | make the database and its tables when installed |
-| `--yes`, `-y` | ask nothing: the Auth kit and no options, unless said |
+| `--yes`, `-y` | ask nothing: no options, unless said |
 | `--force` | make it in a folder that has things in it |
 
 ## Upgrading a project

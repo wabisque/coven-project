@@ -5,11 +5,11 @@ for each, and tests — that runs and passes its tests as it stands.
 
 ```sh
 npm install -g @coven-js/installer
-coven new school-management          # asks for a starter kit and options, makes the folder, its .env and (if you say) its tables
+coven new school-management          # asks for the options, makes the folder, its .env and (if you say) its tables
 ```
 
-A **starter kit** (None, Auth, Organisations) and **options** (Realtime, Backups, Files, Deployment) are laid over this project by the installer: each is in [`kits/`](kits) as the files it adds and the lines it
-adds to this project's at its markers (the comments `@coven:providers`, `@coven:routes` and the like). [`installer/`](installer/README.md) is the installer; `node installer/lib/matrix.mjs` makes all forty combinations and
+The **Auth kit** (registering, signing in, password reset, email confirmation — one `AuthenticationController`) and **options** (Realtime, Backups, Files, Deployment) are laid over this project by the installer: each is in [`kits/`](kits) as the files it adds and the lines it
+adds to this project's at its markers (the comments `@coven:providers`, `@coven:routes` and the like). [`installer/`](installer/README.md) is the installer; `node installer/lib/matrix.mjs` makes every combination of the options and
 runs each one's tests, which has to be green before a release.
 
 ## Working on the starter itself

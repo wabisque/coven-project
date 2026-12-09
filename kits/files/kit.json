@@ -28,40 +28,6 @@
         "    exports: typeof import(\"./exports.ts\").default;",
         "    pdf: typeof import(\"./pdf.ts\").default;"
       ]
-    },
-    {
-      "file": "app/Providers/AppServiceProvider.ts",
-      "marker": "imports",
-      "if": "organisations",
-      "insert": [
-        "import MemberExportController from \"#app/Http/Controllers/Organisations/MemberExportController\";"
-      ]
-    },
-    {
-      "file": "app/Providers/AppServiceProvider.ts",
-      "marker": "register",
-      "if": "organisations",
-      "insert": [
-        "    this.app.bind(MemberExportController, (scope) => new MemberExportController(scope.make(CurrentOrganisation)));"
-      ]
-    },
-    {
-      "file": "routes/api.ts",
-      "marker": "imports",
-      "if": "organisations",
-      "insert": [
-        "import MemberExportController from \"#app/Http/Controllers/Organisations/MemberExportController\";"
-      ]
-    },
-    {
-      "file": "routes/api.ts",
-      "marker": "routes-organisation",
-      "if": "organisations",
-      "insert": [
-        "    // The members as a file, an example of Files: for its owner and admins.",
-        "    Route.get(\"/members/export\", [MemberExportController, \"show\"]).name(\"organisations.members.export\");",
-        ""
-      ]
     }
   ],
   "env": [
