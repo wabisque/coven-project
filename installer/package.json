@@ -1,6 +1,6 @@
 {
   "name": "@coven-js/installer",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "The Coven installer: `coven new school` starts a new Coven application",
   "repository": {
     "type": "git",
