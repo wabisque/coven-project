@@ -48,7 +48,7 @@ const { photo } = await request.validate({ photo: "required|image|max:2048" }); 
 await student.update({ photo_path: await photo.store("photos") });                 // `photos/3f9a….png`, under a name the app makes
 ```
 
-Files go to `storage/app`, **which nothing serves**: give one back through a route of yours that has checked the user may have it (`return Storage.download(student.photo_path)`). `config/filesystems.ts` names the disks; `config/http.ts`'s `uploads` says how much a request may carry (20 MB, 20 files; set it as low as your largest upload, since a visitor who isn't signed in can send that much). Back up `storage/app`: it holds what users uploaded, and the database doesn't. The framework's README has the rest (*Files: uploads and storage*).
+Files go to `storage/app`, **which nothing serves**: give one back through a route of yours that has checked the user may have it (`return Storage.download(student.photo_path)`). `config/filesystems.ts` names the disks; `config/http.ts`'s `uploads` says how much a request may carry (20 MB, 20 files; set it as low as your largest upload, since a visitor who isn't signed in can send that much). Back up `storage/app`: it holds what users uploaded, and the database doesn't — or keep files in a bucket instead (`FILESYSTEM_DISK=s3` and the `AWS_` keys in `.env`: S3, MinIO, Cloudflare R2, Spaces), which needs no backup of a folder. The framework's README has the rest (*Files: uploads and storage*).
 
 {{#if realtime}}
 ## Realtime
