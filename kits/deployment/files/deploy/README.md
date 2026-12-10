@@ -28,7 +28,7 @@ sudo useradd --system --create-home --home-dir /srv/coven_starter --shell /usr/s
 sudo -u coven_starter mkdir -p /srv/coven_starter/api/shared/storage/logs /srv/coven_starter/api/shared/storage/app{{#if backups}} /srv/coven_starter/api/shared/storage/backups{{/if}} /srv/coven_starter/api/releases /srv/coven_starter/web/releases
 ```
 
-**Uploaded files** are kept in `shared/storage/app`: private to the app's user, never served by nginx, and not in the database or its backups, so **copy that folder off the machine too** (the rsync cron below, with `storage/app` for `storage/backups`). The most one upload request may be is `UPLOAD_MAX_BYTES` (20 MB), which nginx's `client_max_body_size` (21m, in `nginx.conf`) is set just above: change both together. While an upload arrives, its file is in `shared/storage/framework/tmp`, and removed when the request has been answered.
+**Uploaded files** are kept in `shared/storage/app`: private to the app's user, never served by nginx, and not in the database or its backups, so **copy that folder off the machine too** (the rsync cron below, with `storage/app` for `storage/backups`), **or keep files in a bucket instead**: `FILESYSTEM_DISK=s3` and the `AWS_` keys in `.env` (private bucket; `config/filesystems.ts` says what the key needs), and there is no folder to copy. The most one upload request may be is `UPLOAD_MAX_BYTES` (20 MB), which nginx's `client_max_body_size` (21m, in `nginx.conf`) is set just above: change both together. While an upload arrives, its file is in `shared/storage/framework/tmp`, and removed when the request has been answered.
 # {{#if backups}}
 
 `mysqldump` comes with `mysql-server` (or `mysql-client`): the nightly backup runs it, from the scheduler's process.

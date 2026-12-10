@@ -40,6 +40,13 @@ test("what isn't what it says is refused, by its bytes", async () => {
   assert.deepEqual(await disk.allFiles(), []);
 });
 
+test("an S3 disk is there to choose, from the environment, and says what's missing when it's asked for", () => {
+  assert.equal(config("filesystems.disks.s3.driver"), "s3");
+  assert.equal(config("filesystems.disks.s3.region"), "us-east-1");
+  // No bucket or keys in .env.testing: the disk isn't made until it's asked for, and then says which setting to give it.
+  assert.throws(() => Storage.disk("s3"), (error: Error) => error.message.includes("disks.s3.bucket"));
+});
+
 test("the default disk is private, in storage/app, and uploads are held to what the settings say", () => {
   assert.equal(config("filesystems.default"), "local");
   assert.equal(config("filesystems.disks.local.root"), "storage/app");
