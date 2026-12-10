@@ -27,6 +27,19 @@ coven new school-management --with=backups,files --db=school --migrate -y
 | `--yes`, `-y` | ask nothing: no options, unless said |
 | `--force` | make it in a folder that has things in it |
 
+## Adding an option to a project
+
+A project made without an option can have it later, from the project's folder:
+
+```sh
+npx @coven-js/installer add deployment        # or realtime, backups, files; a list: add backups,files
+npx @coven-js/installer add files --dry-run   # say what would be added, change nothing
+```
+
+It composes the starter with and without the option and gives the project the difference: the option's files the project doesn't have, its lines at the starter's markers (`@coven:providers`…) in the wiring files, its `.env` keys, and any scripts and packages package.json lacks. Adding an option to a project nobody has changed gives the files `coven new --with=<option>` makes.
+
+It never replaces a file the project has. A file of the same name that differs is left, and said; a marker it can't find is said, with the lines to put in by hand; an `.env` value the project sets stays. Lines already standing in front of a marker aren't put in again. `--no-install` and `--no-check` skip `npm install` and the project's `typecheck`, which run when a package is added. It needs what the project was made with, which `coven new` records in `package.json` (`"coven"`); a project without that has it worked out from its files, as `coven upgrade` does.
+
 ## Upgrading a project
 
 ```sh
